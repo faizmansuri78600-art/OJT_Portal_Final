@@ -1,0 +1,14 @@
+[
+  {
+    "_id": "CG01",
+    "userId": "U003",
+    "name": "Mr. Khan",
+    "department": "BCA"
+  },
+  {
+    "_id": "CG02",
+    "userId": "U004",
+    "name": "Ms. Patil",
+    "department": "BCA"
+  }
+]

@@ -1,0 +1,13 @@
+/* DESIGN TOKENS: fill after the design system arrives (colors, font, spacing, radius).
+   Every page must use these variables. Do not hardcode colors in pages. */
+:root {
+  --color-primary: #4338ca;
+  --color-bg: #ffffff;
+  --color-text: #0f172a;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --radius: 8px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}

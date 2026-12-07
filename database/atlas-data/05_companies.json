@@ -1,0 +1,150 @@
+[
+  {
+    "_id": "C001",
+    "verifiedByCoordinatorId": "CG01",
+    "companyName": "InfoTech Solutions",
+    "street": "12 MG Road",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "zipCode": "411001",
+    "website": "https://infotechsolutions.com",
+    "description": "Web and mobile app development.",
+    "isVerified": true,
+    "approvalStatus": "Approved",
+    "rejectReason": null,
+    "approvedOn": {
+      "$date": "2026-10-10T10:00:00Z"
+    },
+    "logoUrl": "uploads/logos/C001.png",
+    "proofUrl": "uploads/proofs/C001.pdf"
+  },
+  {
+    "_id": "C002",
+    "verifiedByCoordinatorId": "CG01",
+    "companyName": "NexaWave Technologies",
+    "street": "45 FC Road",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "zipCode": "411004",
+    "website": "https://nexawave.io",
+    "description": "Cloud and DevOps consulting.",
+    "isVerified": true,
+    "approvalStatus": "Approved",
+    "rejectReason": null,
+    "approvedOn": {
+      "$date": "2026-10-11T10:00:00Z"
+    },
+    "logoUrl": "uploads/logos/C002.png",
+    "proofUrl": "uploads/proofs/C002.pdf"
+  },
+  {
+    "_id": "C003",
+    "verifiedByCoordinatorId": "CG01",
+    "companyName": "PixelCraft Studio",
+    "street": "9 Camp Street",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "zipCode": "411011",
+    "website": "https://pixelcraft.design",
+    "description": "UI/UX design studio.",
+    "isVerified": true,
+    "approvalStatus": "Approved",
+    "rejectReason": null,
+    "approvedOn": {
+      "$date": "2026-10-12T10:00:00Z"
+    },
+    "logoUrl": "uploads/logos/C003.png",
+    "proofUrl": "uploads/proofs/C003.pdf"
+  },
+  {
+    "_id": "C004",
+    "verifiedByCoordinatorId": "CG01",
+    "companyName": "DataSense Analytics",
+    "street": "22 Baner Road",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "zipCode": "411045",
+    "website": "https://datasense.ai",
+    "description": "Data analytics and BI solutions.",
+    "isVerified": true,
+    "approvalStatus": "Approved",
+    "rejectReason": null,
+    "approvedOn": {
+      "$date": "2026-10-13T10:00:00Z"
+    },
+    "logoUrl": "uploads/logos/C004.png",
+    "proofUrl": "uploads/proofs/C004.pdf"
+  },
+  {
+    "_id": "C005",
+    "verifiedByCoordinatorId": "CG01",
+    "companyName": "CodeForge Labs",
+    "street": "3 Hinjewadi Phase 1",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "zipCode": "411057",
+    "website": "https://codeforgelabs.com",
+    "description": "Enterprise software solutions.",
+    "isVerified": true,
+    "approvalStatus": "Approved",
+    "rejectReason": null,
+    "approvedOn": {
+      "$date": "2026-10-14T10:00:00Z"
+    },
+    "logoUrl": "uploads/logos/C005.png",
+    "proofUrl": "uploads/proofs/C005.pdf"
+  },
+  {
+    "_id": "C006",
+    "verifiedByCoordinatorId": null,
+    "companyName": "GreenLeaf Softwares",
+    "street": "78 Aundh Road",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "zipCode": "411007",
+    "website": "https://greenleafsoft.com",
+    "description": "Sustainability-tech products.",
+    "isVerified": false,
+    "approvalStatus": "Pending",
+    "rejectReason": null,
+    "approvedOn": null,
+    "logoUrl": "uploads/logos/C006.png",
+    "proofUrl": "uploads/proofs/C006.pdf"
+  },
+  {
+    "_id": "C007",
+    "verifiedByCoordinatorId": null,
+    "companyName": "QuickBridge IT",
+    "street": "5 Wakad Road",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "zipCode": "411057",
+    "website": "https://quickbridgeit.com",
+    "description": "IT staffing and outsourcing.",
+    "isVerified": false,
+    "approvalStatus": "Rejected",
+    "rejectReason": "Registration proof is not readable",
+    "approvedOn": null,
+    "logoUrl": "uploads/logos/C007.png",
+    "proofUrl": "uploads/proofs/C007.pdf"
+  },
+  {
+    "_id": "C008",
+    "verifiedByCoordinatorId": null,
+    "companyName": "AppNest Studios",
+    "street": "18 Kothrud Road",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "zipCode": "411038",
+    "website": "https://appnest.co",
+    "description": "Mobile app product company.",
+    "isVerified": false,
+    "approvalStatus": "Suspended",
+    "rejectReason": null,
+    "approvedOn": {
+      "$date": "2026-10-17T10:00:00Z"
+    },
+    "logoUrl": "uploads/logos/C008.png",
+    "proofUrl": "uploads/proofs/C008.pdf"
+  }
+]

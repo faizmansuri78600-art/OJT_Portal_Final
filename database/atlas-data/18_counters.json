@@ -1,0 +1,104 @@
+[
+  {
+    "_id": "users",
+    "prefix": "U",
+    "pad": 3,
+    "seq": 33
+  },
+  {
+    "_id": "students",
+    "prefix": "S",
+    "pad": 4,
+    "seq": 1015
+  },
+  {
+    "_id": "companies",
+    "prefix": "C",
+    "pad": 3,
+    "seq": 8
+  },
+  {
+    "_id": "companycoordinators",
+    "prefix": "CC",
+    "pad": 2,
+    "seq": 9
+  },
+  {
+    "_id": "faculties",
+    "prefix": "F",
+    "pad": 3,
+    "seq": 5
+  },
+  {
+    "_id": "collegecoordinators",
+    "prefix": "CG",
+    "pad": 2,
+    "seq": 2
+  },
+  {
+    "_id": "administrators",
+    "prefix": "A",
+    "pad": 3,
+    "seq": 2
+  },
+  {
+    "_id": "ojtopportunities",
+    "prefix": "O",
+    "pad": 4,
+    "seq": 20
+  },
+  {
+    "_id": "applications",
+    "prefix": "AP",
+    "pad": 3,
+    "seq": 20
+  },
+  {
+    "_id": "assignedojts",
+    "prefix": "AJ",
+    "pad": 3,
+    "seq": 10
+  },
+  {
+    "_id": "weeklyreports",
+    "prefix": "WR",
+    "pad": 3,
+    "seq": 15
+  },
+  {
+    "_id": "evaluations",
+    "prefix": "E",
+    "pad": 3,
+    "seq": 5
+  },
+  {
+    "_id": "finalreports",
+    "prefix": "FR",
+    "pad": 3,
+    "seq": 5
+  },
+  {
+    "_id": "certificates",
+    "prefix": "CERT-",
+    "pad": 4,
+    "seq": 2
+  },
+  {
+    "_id": "announcements",
+    "prefix": "AN",
+    "pad": 3,
+    "seq": 10
+  },
+  {
+    "_id": "notifications",
+    "prefix": "N",
+    "pad": 4,
+    "seq": 12
+  },
+  {
+    "_id": "auditlogs",
+    "prefix": "AL",
+    "pad": 4,
+    "seq": 2
+  }
+]

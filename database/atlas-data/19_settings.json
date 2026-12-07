@@ -1,0 +1,14 @@
+[
+  {
+    "_id": "global",
+    "requiredHours": 120,
+    "dailyMaxHours": 8,
+    "mentorLimit": 10,
+    "passMark": 40,
+    "offerValidityDays": 7,
+    "academicYear": "2026-27",
+    "updatedAt": {
+      "$date": "2026-10-01T08:00:00Z"
+    }
+  }
+]

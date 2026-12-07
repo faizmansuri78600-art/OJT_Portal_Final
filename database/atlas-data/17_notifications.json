@@ -1,0 +1,134 @@
+[
+  {
+    "_id": "N0001",
+    "userId": "U019",
+    "message": "Mentor assigned: Dr. Sharma.",
+    "isRead": false,
+    "sentOn": {
+      "$date": "2026-10-14T09:00:00Z"
+    },
+    "type": "MentorAssigned",
+    "link": "/student/my-ojt"
+  },
+  {
+    "_id": "N0002",
+    "userId": "U020",
+    "message": "Mentor assigned: Prof. Farida Shaikh.",
+    "isRead": true,
+    "sentOn": {
+      "$date": "2026-10-14T09:05:00Z"
+    },
+    "type": "MentorAssigned",
+    "link": "/student/my-ojt"
+  },
+  {
+    "_id": "N0003",
+    "userId": "U021",
+    "message": "Your OJT has started.",
+    "isRead": false,
+    "sentOn": {
+      "$date": "2026-11-02T08:00:00Z"
+    },
+    "type": "OjtStarted",
+    "link": "/student/my-ojt"
+  },
+  {
+    "_id": "N0004",
+    "userId": "U005",
+    "message": "A diary is waiting for your review.",
+    "isRead": false,
+    "sentOn": {
+      "$date": "2026-11-13T18:00:00Z"
+    },
+    "type": "DiarySubmitted",
+    "link": "/mentor/diary"
+  },
+  {
+    "_id": "N0005",
+    "userId": "U006",
+    "message": "A diary was re-submitted for review.",
+    "isRead": true,
+    "sentOn": {
+      "$date": "2026-10-24T18:00:00Z"
+    },
+    "type": "DiarySubmitted",
+    "link": "/mentor/diary"
+  },
+  {
+    "_id": "N0006",
+    "userId": "U003",
+    "message": "Result is ready to finalise.",
+    "isRead": false,
+    "sentOn": {
+      "$date": "2026-12-02T10:05:00Z"
+    },
+    "type": "ResultReady",
+    "link": "/coordinator/tracking"
+  },
+  {
+    "_id": "N0007",
+    "userId": "U003",
+    "message": "New student to verify: Sameer Pathan.",
+    "isRead": false,
+    "sentOn": {
+      "$date": "2026-11-20T09:00:00Z"
+    },
+    "type": "StudentRegistered",
+    "link": "/coordinator/students"
+  },
+  {
+    "_id": "N0008",
+    "userId": "U003",
+    "message": "New company to approve: GreenLeaf Softwares.",
+    "isRead": false,
+    "sentOn": {
+      "$date": "2026-11-21T09:00:00Z"
+    },
+    "type": "CompanyRegistered",
+    "link": "/coordinator/companies"
+  },
+  {
+    "_id": "N0009",
+    "userId": "U010",
+    "message": "New applicant for Web Development Intern.",
+    "isRead": true,
+    "sentOn": {
+      "$date": "2026-10-08T09:00:00Z"
+    },
+    "type": "NewApplicant",
+    "link": "/company/applications"
+  },
+  {
+    "_id": "N0010",
+    "userId": "U029",
+    "message": "You are selected for Frontend Developer Intern.",
+    "isRead": false,
+    "sentOn": {
+      "$date": "2026-12-03T09:00:00Z"
+    },
+    "type": "ApplicationSelected",
+    "link": "/student/applications"
+  },
+  {
+    "_id": "N0011",
+    "userId": "U025",
+    "message": "Your certificate has been issued.",
+    "isRead": false,
+    "sentOn": {
+      "$date": "2026-11-05T12:00:00Z"
+    },
+    "type": "CertificateIssued",
+    "link": "/student/certificates"
+  },
+  {
+    "_id": "N0012",
+    "userId": "U001",
+    "message": "Settings were updated.",
+    "isRead": true,
+    "sentOn": {
+      "$date": "2026-10-01T08:00:00Z"
+    },
+    "type": "SettingsUpdated",
+    "link": "/admin/settings"
+  }
+]

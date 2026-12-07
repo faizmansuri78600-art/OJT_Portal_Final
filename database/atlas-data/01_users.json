@@ -1,0 +1,398 @@
+[
+  {
+    "_id": "U001",
+    "email": "ahmed.hod@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Administrator",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-01T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U002",
+    "email": "sheikh.admin@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Administrator",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-01T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U003",
+    "email": "khan.coordinator@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "CollegeCoordinator",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-01T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U004",
+    "email": "patil.coordinator@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "CollegeCoordinator",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-01T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U005",
+    "email": "sharma.faculty@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Faculty",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-01T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U006",
+    "email": "farida.faculty@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Faculty",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-01T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U007",
+    "email": "rahman.faculty@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Faculty",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-01T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U008",
+    "email": "nilesh.faculty@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Faculty",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-01T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U009",
+    "email": "meera.faculty@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Faculty",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": true,
+    "createdAt": {
+      "$date": "2026-10-01T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U010",
+    "email": "rao@infotech.com",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "CompanyCoordinator",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-02T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U011",
+    "email": "priya@nexawave.com",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "CompanyCoordinator",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-02T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U012",
+    "email": "karan@pixelcraft.design",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "CompanyCoordinator",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-02T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U013",
+    "email": "anjali@datasense.ai",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "CompanyCoordinator",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-02T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U014",
+    "email": "aditya@codeforgelabs.com",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "CompanyCoordinator",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-02T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U015",
+    "email": "kavita@greenleafsoft.com",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "CompanyCoordinator",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-02T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U016",
+    "email": "salman@quickbridgeit.com",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "CompanyCoordinator",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-02T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U017",
+    "email": "trisha@appnest.co",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "CompanyCoordinator",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-02T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U018",
+    "email": "sunita@infotech.com",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "CompanyCoordinator",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-02T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U019",
+    "email": "ayesha.khan@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Student",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-03T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U020",
+    "email": "rohan.mehta@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Student",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-03T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U021",
+    "email": "sana.iqbal@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Student",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-03T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U022",
+    "email": "imran.baig@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Student",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-03T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U023",
+    "email": "zoya.ansari@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Student",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-03T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U024",
+    "email": "ravi.patil@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Student",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-03T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U025",
+    "email": "aman.shaikh@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Student",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-03T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U026",
+    "email": "nida.kulkarni@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Student",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-03T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U027",
+    "email": "arjun.desai@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Student",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-03T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U028",
+    "email": "fatima.sheikh@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Student",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-03T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U029",
+    "email": "kabir.joshi@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Student",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-03T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U030",
+    "email": "meera.nair@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Student",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-03T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U031",
+    "email": "sameer.pathan@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Student",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-03T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U032",
+    "email": "hina.qureshi@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Student",
+    "status": "Active",
+    "emailVerified": true,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-03T09:00:00Z"
+    }
+  },
+  {
+    "_id": "U033",
+    "email": "omar.farooqui@aisc.edu",
+    "passwordHash": "$2b$12$s5fJHkkC3iO1EA2KhYvrvOCAOX/3uxYKb8XhNpzeOwYW5kBcpDXHa",
+    "role": "Student",
+    "status": "PendingEmail",
+    "emailVerified": false,
+    "mustChangePassword": false,
+    "createdAt": {
+      "$date": "2026-10-03T09:00:00Z"
+    }
+  }
+]

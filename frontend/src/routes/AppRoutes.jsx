@@ -1,0 +1,167 @@
+import { Routes, Route, Navigate } from "react-router-dom";
+import ProtectedRoute from "./ProtectedRoute.jsx";
+import { ROLES } from "../constants/roles.js";
+import PublicLayout from "../layouts/PublicLayout.jsx";
+import AuthLayout from "../layouts/AuthLayout.jsx";
+import StudentLayout from "../layouts/StudentLayout.jsx";
+import CompanyLayout from "../layouts/CompanyLayout.jsx";
+import MentorLayout from "../layouts/MentorLayout.jsx";
+import CoordinatorLayout from "../layouts/CoordinatorLayout.jsx";
+import AdminLayout from "../layouts/AdminLayout.jsx";
+import PublicHome from "../pages/public/Home.jsx";
+import PublicAbout from "../pages/public/About.jsx";
+import PublicContact from "../pages/public/Contact.jsx";
+import AuthLogin from "../pages/auth/Login.jsx";
+import AuthRegister from "../pages/auth/Register.jsx";
+import AuthVerifyEmail from "../pages/auth/VerifyEmail.jsx";
+import AuthForgotPassword from "../pages/auth/ForgotPassword.jsx";
+import AuthResetPassword from "../pages/auth/ResetPassword.jsx";
+import AuthChangePassword from "../pages/auth/ChangePassword.jsx";
+import SharedForbidden from "../pages/shared/Forbidden.jsx";
+import SharedNotFound from "../pages/shared/NotFound.jsx";
+import StudentDashboard from "../pages/student/Dashboard.jsx";
+import StudentProfile from "../pages/student/Profile.jsx";
+import StudentBrowseOpportunities from "../pages/student/BrowseOpportunities.jsx";
+import StudentOpportunityDetails from "../pages/student/OpportunityDetails.jsx";
+import StudentMyApplications from "../pages/student/MyApplications.jsx";
+import StudentMyOJT from "../pages/student/MyOJT.jsx";
+import StudentAttendance from "../pages/student/Attendance.jsx";
+import StudentWeeklyDiary from "../pages/student/WeeklyDiary.jsx";
+import StudentDiaryEntry from "../pages/student/DiaryEntry.jsx";
+import StudentReports from "../pages/student/Reports.jsx";
+import StudentCertificates from "../pages/student/Certificates.jsx";
+import StudentNotifications from "../pages/student/Notifications.jsx";
+import StudentSettings from "../pages/student/Settings.jsx";
+import CompanyApprovalPending from "../pages/company/ApprovalPending.jsx";
+import CompanyDashboard from "../pages/company/Dashboard.jsx";
+import CompanyCompanyProfile from "../pages/company/CompanyProfile.jsx";
+import CompanyManageOpportunities from "../pages/company/ManageOpportunities.jsx";
+import CompanyPostOpportunity from "../pages/company/PostOpportunity.jsx";
+import CompanyEditOpportunity from "../pages/company/EditOpportunity.jsx";
+import CompanyApplications from "../pages/company/Applications.jsx";
+import CompanyApplicantDetail from "../pages/company/ApplicantDetail.jsx";
+import CompanySelectedStudents from "../pages/company/SelectedStudents.jsx";
+import CompanyAttendanceApproval from "../pages/company/AttendanceApproval.jsx";
+import CompanyEvaluation from "../pages/company/Evaluation.jsx";
+import CompanyCertificates from "../pages/company/Certificates.jsx";
+import CompanyNotifications from "../pages/company/Notifications.jsx";
+import CompanySettings from "../pages/company/Settings.jsx";
+import MentorDashboard from "../pages/mentor/Dashboard.jsx";
+import MentorAssignedStudents from "../pages/mentor/AssignedStudents.jsx";
+import MentorStudentDetail from "../pages/mentor/StudentDetail.jsx";
+import MentorDiaryReview from "../pages/mentor/DiaryReview.jsx";
+import MentorReportReview from "../pages/mentor/ReportReview.jsx";
+import MentorEvaluation from "../pages/mentor/Evaluation.jsx";
+import MentorNotifications from "../pages/mentor/Notifications.jsx";
+import CoordinatorDashboard from "../pages/coordinator/Dashboard.jsx";
+import CoordinatorStudents from "../pages/coordinator/Students.jsx";
+import CoordinatorCompanies from "../pages/coordinator/Companies.jsx";
+import CoordinatorMentorAssignment from "../pages/coordinator/MentorAssignment.jsx";
+import CoordinatorTracking from "../pages/coordinator/Tracking.jsx";
+import CoordinatorAnnouncements from "../pages/coordinator/Announcements.jsx";
+import CoordinatorReports from "../pages/coordinator/Reports.jsx";
+import CoordinatorNotifications from "../pages/coordinator/Notifications.jsx";
+import AdminDashboard from "../pages/admin/Dashboard.jsx";
+import AdminUsers from "../pages/admin/Users.jsx";
+import AdminAnalytics from "../pages/admin/Analytics.jsx";
+import AdminReports from "../pages/admin/Reports.jsx";
+import AdminExportData from "../pages/admin/ExportData.jsx";
+import AdminSettings from "../pages/admin/Settings.jsx";
+import AdminAuditLog from "../pages/admin/AuditLog.jsx";
+
+// One route group per role, each wrapped by ProtectedRoute. No duplicate routes. No commented-out code.
+export default function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<PublicHome />} />
+        <Route path="/about" element={<PublicAbout />} />
+        <Route path="/contact" element={<PublicContact />} />
+      </Route>
+      <Route element={<AuthLayout />}>
+        <Route path="/login" element={<AuthLogin />} />
+        <Route path="/register" element={<AuthRegister />} />
+        <Route path="/verify-email/:token" element={<AuthVerifyEmail />} />
+        <Route path="/forgot-password" element={<AuthForgotPassword />} />
+        <Route path="/reset-password/:token" element={<AuthResetPassword />} />
+        <Route path="/change-password" element={<AuthChangePassword />} />
+      </Route>
+      <Route path="/403" element={<SharedForbidden />} />
+      <Route path="/student" element={<ProtectedRoute allowedRole={ROLES.STUDENT} />}>
+        <Route element={<StudentLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<StudentDashboard />} />
+          <Route path="profile" element={<StudentProfile />} />
+          <Route path="opportunities" element={<StudentBrowseOpportunities />} />
+          <Route path="opportunities/:id" element={<StudentOpportunityDetails />} />
+          <Route path="applications" element={<StudentMyApplications />} />
+          <Route path="my-ojt" element={<StudentMyOJT />} />
+          <Route path="attendance" element={<StudentAttendance />} />
+          <Route path="diary" element={<StudentWeeklyDiary />} />
+          <Route path="diary/:weekNo" element={<StudentDiaryEntry />} />
+          <Route path="reports" element={<StudentReports />} />
+          <Route path="certificates" element={<StudentCertificates />} />
+          <Route path="notifications" element={<StudentNotifications />} />
+          <Route path="settings" element={<StudentSettings />} />
+        </Route>
+      </Route>
+      <Route path="/company" element={<ProtectedRoute allowedRole={ROLES.COMPANY} />}>
+        <Route element={<CompanyLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="pending" element={<CompanyApprovalPending />} />
+          <Route path="dashboard" element={<CompanyDashboard />} />
+          <Route path="profile" element={<CompanyCompanyProfile />} />
+          <Route path="opportunities" element={<CompanyManageOpportunities />} />
+          <Route path="opportunities/new" element={<CompanyPostOpportunity />} />
+          <Route path="opportunities/:id/edit" element={<CompanyEditOpportunity />} />
+          <Route path="applications" element={<CompanyApplications />} />
+          <Route path="applications/:id" element={<CompanyApplicantDetail />} />
+          <Route path="students" element={<CompanySelectedStudents />} />
+          <Route path="attendance" element={<CompanyAttendanceApproval />} />
+          <Route path="evaluation" element={<CompanyEvaluation />} />
+          <Route path="certificates" element={<CompanyCertificates />} />
+          <Route path="notifications" element={<CompanyNotifications />} />
+          <Route path="settings" element={<CompanySettings />} />
+        </Route>
+      </Route>
+      <Route path="/mentor" element={<ProtectedRoute allowedRole={ROLES.MENTOR} />}>
+        <Route element={<MentorLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<MentorDashboard />} />
+          <Route path="students" element={<MentorAssignedStudents />} />
+          <Route path="students/:id" element={<MentorStudentDetail />} />
+          <Route path="diary" element={<MentorDiaryReview />} />
+          <Route path="reports" element={<MentorReportReview />} />
+          <Route path="evaluation" element={<MentorEvaluation />} />
+          <Route path="notifications" element={<MentorNotifications />} />
+        </Route>
+      </Route>
+      <Route path="/coordinator" element={<ProtectedRoute allowedRole={ROLES.COORDINATOR} />}>
+        <Route element={<CoordinatorLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<CoordinatorDashboard />} />
+          <Route path="students" element={<CoordinatorStudents />} />
+          <Route path="companies" element={<CoordinatorCompanies />} />
+          <Route path="mentors" element={<CoordinatorMentorAssignment />} />
+          <Route path="tracking" element={<CoordinatorTracking />} />
+          <Route path="announcements" element={<CoordinatorAnnouncements />} />
+          <Route path="reports" element={<CoordinatorReports />} />
+          <Route path="notifications" element={<CoordinatorNotifications />} />
+        </Route>
+      </Route>
+      <Route path="/admin" element={<ProtectedRoute allowedRole={ROLES.ADMIN} />}>
+        <Route element={<AdminLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="analytics" element={<AdminAnalytics />} />
+          <Route path="reports" element={<AdminReports />} />
+          <Route path="export" element={<AdminExportData />} />
+          <Route path="settings" element={<AdminSettings />} />
+          <Route path="audit-log" element={<AdminAuditLog />} />
+        </Route>
+      </Route>
+      <Route path="*" element={<SharedNotFound />} />
+    </Routes>
+  );
+}

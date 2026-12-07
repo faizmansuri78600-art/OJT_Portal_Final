@@ -1,0 +1,37 @@
+[
+  {
+    "_id": "F001",
+    "userId": "U005",
+    "name": "Dr. Sharma",
+    "department": "BCA",
+    "designation": "Associate Professor"
+  },
+  {
+    "_id": "F002",
+    "userId": "U006",
+    "name": "Prof. Farida Shaikh",
+    "department": "BCA",
+    "designation": "Assistant Professor"
+  },
+  {
+    "_id": "F003",
+    "userId": "U007",
+    "name": "Prof. Rahman",
+    "department": "BCA",
+    "designation": "Assistant Professor"
+  },
+  {
+    "_id": "F004",
+    "userId": "U008",
+    "name": "Dr. Nilesh Patil",
+    "department": "BCA",
+    "designation": "Professor"
+  },
+  {
+    "_id": "F005",
+    "userId": "U009",
+    "name": "Prof. Meera Joshi",
+    "department": "BCA",
+    "designation": "Assistant Professor"
+  }
+]

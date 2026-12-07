@@ -1,0 +1,22 @@
+[
+  {
+    "_id": "CERT-0001",
+    "assignedOjtId": "AJ007",
+    "issuedByCoordinatorId": "CC01",
+    "issueDate": "2026-11-05",
+    "certificateUrl": "uploads/certificates/CERT-0001.pdf",
+    "status": "Issued",
+    "revokedReason": null,
+    "verifyCode": "AISC-7K2M9Q"
+  },
+  {
+    "_id": "CERT-0002",
+    "assignedOjtId": "AJ008",
+    "issuedByCoordinatorId": "CC02",
+    "issueDate": "2026-11-12",
+    "certificateUrl": "uploads/certificates/CERT-0002.pdf",
+    "status": "Issued",
+    "revokedReason": null,
+    "verifyCode": "AISC-4P8X1D"
+  }
+]

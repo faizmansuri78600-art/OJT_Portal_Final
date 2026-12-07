@@ -1,0 +1,129 @@
+[
+  {
+    "_id": "E001",
+    "assignedOjtId": "AJ007",
+    "evaluatedByFacultyId": "F004",
+    "evaluatedByCoordinatorId": "CC01",
+    "hoursMarks": 20,
+    "performanceMarks": 18,
+    "punctualityMarks": 9,
+    "weeklyReportMarks": 13,
+    "finalReportMarks": 17,
+    "vivaMarks": 13,
+    "totalMarks": 90,
+    "evaluatedOn": "2026-11-04",
+    "companyStatus": "Submitted",
+    "collegeStatus": "Submitted",
+    "companySubmittedOn": {
+      "$date": "2026-11-02T10:00:00Z"
+    },
+    "collegeSubmittedOn": {
+      "$date": "2026-11-03T10:00:00Z"
+    },
+    "resultStatus": "Finalized",
+    "finalizedByCoordinatorId": "CG01",
+    "finalizedOn": {
+      "$date": "2026-11-04T11:30:00Z"
+    }
+  },
+  {
+    "_id": "E002",
+    "assignedOjtId": "AJ008",
+    "evaluatedByFacultyId": "F004",
+    "evaluatedByCoordinatorId": "CC02",
+    "hoursMarks": 20,
+    "performanceMarks": 16,
+    "punctualityMarks": 8,
+    "weeklyReportMarks": 12,
+    "finalReportMarks": 15,
+    "vivaMarks": 12,
+    "totalMarks": 83,
+    "evaluatedOn": "2026-11-10",
+    "companyStatus": "Submitted",
+    "collegeStatus": "Submitted",
+    "companySubmittedOn": {
+      "$date": "2026-11-08T10:00:00Z"
+    },
+    "collegeSubmittedOn": {
+      "$date": "2026-11-09T10:00:00Z"
+    },
+    "resultStatus": "Finalized",
+    "finalizedByCoordinatorId": "CG01",
+    "finalizedOn": {
+      "$date": "2026-11-10T11:30:00Z"
+    }
+  },
+  {
+    "_id": "E003",
+    "assignedOjtId": "AJ009",
+    "evaluatedByFacultyId": "F005",
+    "evaluatedByCoordinatorId": "CC04",
+    "hoursMarks": 20,
+    "performanceMarks": 5,
+    "punctualityMarks": 2,
+    "weeklyReportMarks": 4,
+    "finalReportMarks": 4,
+    "vivaMarks": 3,
+    "totalMarks": 38,
+    "evaluatedOn": "2026-11-17",
+    "companyStatus": "Submitted",
+    "collegeStatus": "Submitted",
+    "companySubmittedOn": {
+      "$date": "2026-11-15T10:00:00Z"
+    },
+    "collegeSubmittedOn": {
+      "$date": "2026-11-16T10:00:00Z"
+    },
+    "resultStatus": "Finalized",
+    "finalizedByCoordinatorId": "CG01",
+    "finalizedOn": {
+      "$date": "2026-11-17T11:30:00Z"
+    }
+  },
+  {
+    "_id": "E004",
+    "assignedOjtId": "AJ004",
+    "evaluatedByFacultyId": "F002",
+    "evaluatedByCoordinatorId": "CC04",
+    "hoursMarks": 20,
+    "performanceMarks": 15,
+    "punctualityMarks": 8,
+    "weeklyReportMarks": 11,
+    "finalReportMarks": 15,
+    "vivaMarks": 11,
+    "totalMarks": null,
+    "evaluatedOn": null,
+    "companyStatus": "Submitted",
+    "collegeStatus": "Submitted",
+    "companySubmittedOn": {
+      "$date": "2026-11-30T10:00:00Z"
+    },
+    "collegeSubmittedOn": {
+      "$date": "2026-12-02T10:00:00Z"
+    },
+    "resultStatus": "Ready",
+    "finalizedByCoordinatorId": null,
+    "finalizedOn": null
+  },
+  {
+    "_id": "E005",
+    "assignedOjtId": "AJ005",
+    "evaluatedByFacultyId": null,
+    "evaluatedByCoordinatorId": "CC05",
+    "hoursMarks": null,
+    "performanceMarks": 17,
+    "punctualityMarks": null,
+    "weeklyReportMarks": null,
+    "finalReportMarks": null,
+    "vivaMarks": null,
+    "totalMarks": null,
+    "evaluatedOn": null,
+    "companyStatus": "Draft",
+    "collegeStatus": "Draft",
+    "companySubmittedOn": null,
+    "collegeSubmittedOn": null,
+    "resultStatus": "Not Ready",
+    "finalizedByCoordinatorId": null,
+    "finalizedOn": null
+  }
+]

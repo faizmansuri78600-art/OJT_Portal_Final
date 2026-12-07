@@ -1,0 +1,12 @@
+[
+  {
+    "_id": "A001",
+    "userId": "U001",
+    "name": "Prof. Ahmed (HOD)"
+  },
+  {
+    "_id": "A002",
+    "userId": "U002",
+    "name": "Mr. Sheikh"
+  }
+]

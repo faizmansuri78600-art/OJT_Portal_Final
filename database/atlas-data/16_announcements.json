@@ -1,0 +1,92 @@
+[
+  {
+    "_id": "AN001",
+    "publishedByCoordinatorId": "CG01",
+    "title": "OJT Orientation",
+    "message": "All students must attend the OJT orientation on 1 October at 10 AM.",
+    "publishedOn": "2026-09-25",
+    "audience": "All",
+    "expiresOn": "2026-10-01"
+  },
+  {
+    "_id": "AN002",
+    "publishedByCoordinatorId": "CG01",
+    "title": "Resume Upload",
+    "message": "Upload your updated resume (PDF, max 5 MB) in My Profile.",
+    "publishedOn": "2026-09-26",
+    "audience": "Students",
+    "expiresOn": "2026-10-10"
+  },
+  {
+    "_id": "AN003",
+    "publishedByCoordinatorId": "CG01",
+    "title": "Company Registration Open",
+    "message": "Companies can now register and post opportunities.",
+    "publishedOn": "2026-09-27",
+    "audience": "Companies",
+    "expiresOn": null
+  },
+  {
+    "_id": "AN004",
+    "publishedByCoordinatorId": "CG02",
+    "title": "Weekly Diary Reminder",
+    "message": "Submit your weekly diary before Sunday 11:59 PM.",
+    "publishedOn": "2026-10-05",
+    "audience": "Students",
+    "expiresOn": null
+  },
+  {
+    "_id": "AN005",
+    "publishedByCoordinatorId": "CG01",
+    "title": "Mentor Allocation",
+    "message": "Mentors are assigned after you accept an offer. Check My OJT.",
+    "publishedOn": "2026-10-06",
+    "audience": "Students",
+    "expiresOn": null
+  },
+  {
+    "_id": "AN006",
+    "publishedByCoordinatorId": "CG02",
+    "title": "Mentor Guidelines",
+    "message": "Review diaries within 3 working days and add clear remarks.",
+    "publishedOn": "2026-10-07",
+    "audience": "Mentors",
+    "expiresOn": null
+  },
+  {
+    "_id": "AN007",
+    "publishedByCoordinatorId": "CG01",
+    "title": "Attendance Approval",
+    "message": "Approve pending attendance entries every week.",
+    "publishedOn": "2026-10-08",
+    "audience": "Companies",
+    "expiresOn": null
+  },
+  {
+    "_id": "AN008",
+    "publishedByCoordinatorId": "CG01",
+    "title": "Final Report Deadline",
+    "message": "Submit final reports within 7 days after completing 120 hours.",
+    "publishedOn": "2026-11-01",
+    "audience": "Students",
+    "expiresOn": "2026-12-31"
+  },
+  {
+    "_id": "AN009",
+    "publishedByCoordinatorId": "CG02",
+    "title": "New Opportunities",
+    "message": "Many new OJT opportunities are live. Apply soon.",
+    "publishedOn": "2026-11-10",
+    "audience": "Students",
+    "expiresOn": null
+  },
+  {
+    "_id": "AN010",
+    "publishedByCoordinatorId": "CG01",
+    "title": "Certificate Process",
+    "message": "Certificates are issued by the company after the result is finalised.",
+    "publishedOn": "2026-11-15",
+    "audience": "All",
+    "expiresOn": null
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "_id": "AL0001",
+    "actorUserId": "U001",
+    "action": "CREATE_USER",
+    "entity": "users",
+    "entityId": "U003",
+    "before": null,
+    "after": {
+      "role": "CollegeCoordinator",
+      "status": "Active"
+    },
+    "reason": "New coordinator account",
+    "at": {
+      "$date": "2026-09-20T10:00:00Z"
+    }
+  },
+  {
+    "_id": "AL0002",
+    "actorUserId": "U001",
+    "action": "UPDATE_SETTINGS",
+    "entity": "settings",
+    "entityId": "global",
+    "before": {
+      "passMark": 35
+    },
+    "after": {
+      "passMark": 40
+    },
+    "reason": "Aligned with guide approval",
+    "at": {
+      "$date": "2026-10-01T08:00:00Z"
+    }
+  }
+]

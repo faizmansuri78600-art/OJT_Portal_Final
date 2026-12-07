@@ -1,0 +1,65 @@
+[
+  {
+    "_id": "CC01",
+    "userId": "U010",
+    "companyId": "C001",
+    "name": "Mr. Rao",
+    "designation": "HR Manager"
+  },
+  {
+    "_id": "CC02",
+    "userId": "U011",
+    "companyId": "C002",
+    "name": "Ms. Priya Nair",
+    "designation": "Talent Acquisition Lead"
+  },
+  {
+    "_id": "CC03",
+    "userId": "U012",
+    "companyId": "C003",
+    "name": "Mr. Karan Seth",
+    "designation": "Creative Director"
+  },
+  {
+    "_id": "CC04",
+    "userId": "U013",
+    "companyId": "C004",
+    "name": "Ms. Anjali Kapoor",
+    "designation": "HR Executive"
+  },
+  {
+    "_id": "CC05",
+    "userId": "U014",
+    "companyId": "C005",
+    "name": "Mr. Aditya Rane",
+    "designation": "Engineering Manager"
+  },
+  {
+    "_id": "CC06",
+    "userId": "U015",
+    "companyId": "C006",
+    "name": "Ms. Kavita Joshi",
+    "designation": "HR Manager"
+  },
+  {
+    "_id": "CC07",
+    "userId": "U016",
+    "companyId": "C007",
+    "name": "Mr. Salman Pathan",
+    "designation": "Recruitment Head"
+  },
+  {
+    "_id": "CC08",
+    "userId": "U017",
+    "companyId": "C008",
+    "name": "Ms. Trisha Kapoor",
+    "designation": "Product Manager"
+  },
+  {
+    "_id": "CC09",
+    "userId": "U018",
+    "companyId": "C001",
+    "name": "Ms. Sunita Verma",
+    "designation": "Senior Developer"
+  }
+]

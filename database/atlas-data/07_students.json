@@ -1,0 +1,302 @@
+[
+  {
+    "_id": "S1001",
+    "userId": "U019",
+    "verifiedByCoordinatorId": "CG01",
+    "rollNumber": "BCA23-001",
+    "name": "Ayesha Khan",
+    "department": "BCA",
+    "cgpa": 8.2,
+    "profilePhotoUrl": null,
+    "resumeUrl": "uploads/resumes/S1001.pdf",
+    "isVerified": true,
+    "verificationStatus": "Verified",
+    "rejectReason": null,
+    "phone": "9876500001",
+    "year": "Third Year",
+    "skills": [
+      "React",
+      "Node.js"
+    ]
+  },
+  {
+    "_id": "S1002",
+    "userId": "U020",
+    "verifiedByCoordinatorId": "CG01",
+    "rollNumber": "BCA23-002",
+    "name": "Rohan Mehta",
+    "department": "BCA",
+    "cgpa": 7.6,
+    "profilePhotoUrl": null,
+    "resumeUrl": "uploads/resumes/S1002.pdf",
+    "isVerified": true,
+    "verificationStatus": "Verified",
+    "rejectReason": null,
+    "phone": "9876500002",
+    "year": "Third Year",
+    "skills": [
+      "AWS",
+      "Docker"
+    ]
+  },
+  {
+    "_id": "S1003",
+    "userId": "U021",
+    "verifiedByCoordinatorId": "CG01",
+    "rollNumber": "BCA23-003",
+    "name": "Sana Iqbal",
+    "department": "BCA",
+    "cgpa": 9,
+    "profilePhotoUrl": null,
+    "resumeUrl": "uploads/resumes/S1003.pdf",
+    "isVerified": true,
+    "verificationStatus": "Verified",
+    "rejectReason": null,
+    "phone": "9876500003",
+    "year": "Third Year",
+    "skills": [
+      "Figma",
+      "UI Design"
+    ]
+  },
+  {
+    "_id": "S1004",
+    "userId": "U022",
+    "verifiedByCoordinatorId": "CG01",
+    "rollNumber": "BCA23-004",
+    "name": "Imran Baig",
+    "department": "BCA",
+    "cgpa": 6.9,
+    "profilePhotoUrl": null,
+    "resumeUrl": "uploads/resumes/S1004.pdf",
+    "isVerified": true,
+    "verificationStatus": "Verified",
+    "rejectReason": null,
+    "phone": "9876500004",
+    "year": "Third Year",
+    "skills": [
+      "Python",
+      "SQL"
+    ]
+  },
+  {
+    "_id": "S1005",
+    "userId": "U023",
+    "verifiedByCoordinatorId": "CG01",
+    "rollNumber": "BCA23-005",
+    "name": "Zoya Ansari",
+    "department": "BCA",
+    "cgpa": 8.7,
+    "profilePhotoUrl": null,
+    "resumeUrl": "uploads/resumes/S1005.pdf",
+    "isVerified": true,
+    "verificationStatus": "Verified",
+    "rejectReason": null,
+    "phone": "9876500005",
+    "year": "Third Year",
+    "skills": [
+      "Selenium",
+      "Manual Testing"
+    ]
+  },
+  {
+    "_id": "S1006",
+    "userId": "U024",
+    "verifiedByCoordinatorId": "CG01",
+    "rollNumber": "BCA23-006",
+    "name": "Ravi Patil",
+    "department": "BCA",
+    "cgpa": 7.1,
+    "profilePhotoUrl": null,
+    "resumeUrl": "uploads/resumes/S1006.pdf",
+    "isVerified": true,
+    "verificationStatus": "Verified",
+    "rejectReason": null,
+    "phone": "9876500006",
+    "year": "Third Year",
+    "skills": [
+      "React",
+      "MongoDB"
+    ]
+  },
+  {
+    "_id": "S1007",
+    "userId": "U025",
+    "verifiedByCoordinatorId": "CG01",
+    "rollNumber": "BCA23-007",
+    "name": "Aman Shaikh",
+    "department": "BCA",
+    "cgpa": 7.8,
+    "profilePhotoUrl": null,
+    "resumeUrl": "uploads/resumes/S1007.pdf",
+    "isVerified": true,
+    "verificationStatus": "Verified",
+    "rejectReason": null,
+    "phone": "9876500007",
+    "year": "Third Year",
+    "skills": [
+      "Python",
+      "Pandas"
+    ]
+  },
+  {
+    "_id": "S1008",
+    "userId": "U026",
+    "verifiedByCoordinatorId": "CG01",
+    "rollNumber": "BCA23-008",
+    "name": "Nida Kulkarni",
+    "department": "BCA",
+    "cgpa": 8.9,
+    "profilePhotoUrl": null,
+    "resumeUrl": "uploads/resumes/S1008.pdf",
+    "isVerified": true,
+    "verificationStatus": "Verified",
+    "rejectReason": null,
+    "phone": "9876500008",
+    "year": "Third Year",
+    "skills": [
+      "Java",
+      "SQL"
+    ]
+  },
+  {
+    "_id": "S1009",
+    "userId": "U027",
+    "verifiedByCoordinatorId": "CG01",
+    "rollNumber": "BCA23-009",
+    "name": "Arjun Desai",
+    "department": "BCA",
+    "cgpa": 6.5,
+    "profilePhotoUrl": null,
+    "resumeUrl": "uploads/resumes/S1009.pdf",
+    "isVerified": true,
+    "verificationStatus": "Verified",
+    "rejectReason": null,
+    "phone": "9876500009",
+    "year": "Third Year",
+    "skills": [
+      "Node.js",
+      "Express"
+    ]
+  },
+  {
+    "_id": "S1010",
+    "userId": "U028",
+    "verifiedByCoordinatorId": "CG01",
+    "rollNumber": "BCA23-010",
+    "name": "Fatima Sheikh",
+    "department": "BCA",
+    "cgpa": 7.4,
+    "profilePhotoUrl": null,
+    "resumeUrl": "uploads/resumes/S1010.pdf",
+    "isVerified": true,
+    "verificationStatus": "Verified",
+    "rejectReason": null,
+    "phone": "9876500010",
+    "year": "Third Year",
+    "skills": [
+      "Flutter",
+      "Dart"
+    ]
+  },
+  {
+    "_id": "S1011",
+    "userId": "U029",
+    "verifiedByCoordinatorId": "CG01",
+    "rollNumber": "BCA23-011",
+    "name": "Kabir Joshi",
+    "department": "BCA",
+    "cgpa": 8.4,
+    "profilePhotoUrl": null,
+    "resumeUrl": "uploads/resumes/S1011.pdf",
+    "isVerified": true,
+    "verificationStatus": "Verified",
+    "rejectReason": null,
+    "phone": "9876500011",
+    "year": "Third Year",
+    "skills": [
+      "React",
+      "JavaScript"
+    ]
+  },
+  {
+    "_id": "S1012",
+    "userId": "U030",
+    "verifiedByCoordinatorId": "CG01",
+    "rollNumber": "BCA23-012",
+    "name": "Meera Nair",
+    "department": "BCA",
+    "cgpa": 7.9,
+    "profilePhotoUrl": null,
+    "resumeUrl": null,
+    "isVerified": true,
+    "verificationStatus": "Verified",
+    "rejectReason": null,
+    "phone": "9876500012",
+    "year": "Third Year",
+    "skills": [
+      "HTML",
+      "CSS"
+    ]
+  },
+  {
+    "_id": "S1013",
+    "userId": "U031",
+    "verifiedByCoordinatorId": null,
+    "rollNumber": "BCA23-013",
+    "name": "Sameer Pathan",
+    "department": "BCA",
+    "cgpa": 6.8,
+    "profilePhotoUrl": null,
+    "resumeUrl": "uploads/resumes/S1013.pdf",
+    "isVerified": false,
+    "verificationStatus": "Pending",
+    "rejectReason": null,
+    "phone": "9876500013",
+    "year": "Third Year",
+    "skills": [
+      "Linux",
+      "Networking"
+    ]
+  },
+  {
+    "_id": "S1014",
+    "userId": "U032",
+    "verifiedByCoordinatorId": null,
+    "rollNumber": "BCA23-014",
+    "name": "Hina Qureshi",
+    "department": "BCA",
+    "cgpa": 7.2,
+    "profilePhotoUrl": null,
+    "resumeUrl": "uploads/resumes/S1014.pdf",
+    "isVerified": false,
+    "verificationStatus": "Rejected",
+    "rejectReason": "Roll number not found in college records",
+    "phone": "9876500014",
+    "year": "Third Year",
+    "skills": [
+      "Python",
+      "Flask"
+    ]
+  },
+  {
+    "_id": "S1015",
+    "userId": "U033",
+    "verifiedByCoordinatorId": null,
+    "rollNumber": "BCA23-015",
+    "name": "Omar Farooqui",
+    "department": "BCA",
+    "cgpa": 8,
+    "profilePhotoUrl": null,
+    "resumeUrl": null,
+    "isVerified": false,
+    "verificationStatus": "Pending",
+    "rejectReason": null,
+    "phone": "9876500015",
+    "year": "Third Year",
+    "skills": [
+      "C++",
+      "SQL"
+    ]
+  }
+]

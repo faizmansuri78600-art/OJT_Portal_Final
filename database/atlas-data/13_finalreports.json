@@ -1,0 +1,42 @@
+[
+  {
+    "_id": "FR001",
+    "assignedOjtId": "AJ007",
+    "fileUrl": "uploads/reports/FR001.pdf",
+    "submittedOn": "2026-10-28",
+    "status": "Approved",
+    "facultyRemarks": "Well structured report"
+  },
+  {
+    "_id": "FR002",
+    "assignedOjtId": "AJ008",
+    "fileUrl": "uploads/reports/FR002.pdf",
+    "submittedOn": "2026-11-03",
+    "status": "Approved",
+    "facultyRemarks": "Good documentation"
+  },
+  {
+    "_id": "FR003",
+    "assignedOjtId": "AJ009",
+    "fileUrl": "uploads/reports/FR003.pdf",
+    "submittedOn": "2026-11-10",
+    "status": "Approved",
+    "facultyRemarks": "Needs more detail but acceptable"
+  },
+  {
+    "_id": "FR004",
+    "assignedOjtId": "AJ004",
+    "fileUrl": "uploads/reports/FR004.pdf",
+    "submittedOn": "2026-11-25",
+    "status": "Approved",
+    "facultyRemarks": "Clear and complete"
+  },
+  {
+    "_id": "FR005",
+    "assignedOjtId": "AJ005",
+    "fileUrl": "uploads/reports/FR005.pdf",
+    "submittedOn": "2026-12-02",
+    "status": "Submitted",
+    "facultyRemarks": null
+  }
+]

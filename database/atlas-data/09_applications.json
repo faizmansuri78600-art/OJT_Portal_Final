@@ -1,0 +1,222 @@
+[
+  {
+    "_id": "AP001",
+    "studentId": "S1001",
+    "opportunityId": "O0001",
+    "status": "Offer Accepted",
+    "appliedOn": "2026-10-08",
+    "reviewedOn": "2026-10-12",
+    "coverNote": "I enjoy full-stack work.",
+    "offerExpiresOn": "2026-10-19",
+    "rejectReason": null
+  },
+  {
+    "_id": "AP002",
+    "studentId": "S1002",
+    "opportunityId": "O0002",
+    "status": "Offer Accepted",
+    "appliedOn": "2026-10-08",
+    "reviewedOn": "2026-10-12",
+    "coverNote": null,
+    "offerExpiresOn": "2026-10-19",
+    "rejectReason": null
+  },
+  {
+    "_id": "AP003",
+    "studentId": "S1003",
+    "opportunityId": "O0003",
+    "status": "Offer Accepted",
+    "appliedOn": "2026-10-09",
+    "reviewedOn": "2026-10-20",
+    "coverNote": "Design is my passion.",
+    "offerExpiresOn": "2026-10-27",
+    "rejectReason": null
+  },
+  {
+    "_id": "AP004",
+    "studentId": "S1004",
+    "opportunityId": "O0004",
+    "status": "Offer Accepted",
+    "appliedOn": "2026-10-07",
+    "reviewedOn": "2026-10-08",
+    "coverNote": "Interested in backend.",
+    "offerExpiresOn": "2026-10-15",
+    "rejectReason": null
+  },
+  {
+    "_id": "AP005",
+    "studentId": "S1005",
+    "opportunityId": "O0005",
+    "status": "Offer Accepted",
+    "appliedOn": "2026-10-08",
+    "reviewedOn": "2026-10-09",
+    "coverNote": null,
+    "offerExpiresOn": "2026-10-16",
+    "rejectReason": null
+  },
+  {
+    "_id": "AP006",
+    "studentId": "S1006",
+    "opportunityId": "O0011",
+    "status": "Offer Accepted",
+    "appliedOn": "2026-11-05",
+    "reviewedOn": "2026-11-09",
+    "coverNote": "Keen on machine learning.",
+    "offerExpiresOn": "2026-11-16",
+    "rejectReason": null
+  },
+  {
+    "_id": "AP007",
+    "studentId": "S1007",
+    "opportunityId": "O0006",
+    "status": "Offer Accepted",
+    "appliedOn": "2026-07-05",
+    "reviewedOn": "2026-07-10",
+    "coverNote": null,
+    "offerExpiresOn": "2026-07-17",
+    "rejectReason": null
+  },
+  {
+    "_id": "AP008",
+    "studentId": "S1008",
+    "opportunityId": "O0007",
+    "status": "Offer Accepted",
+    "appliedOn": "2026-07-06",
+    "reviewedOn": "2026-07-14",
+    "coverNote": null,
+    "offerExpiresOn": "2026-07-21",
+    "rejectReason": null
+  },
+  {
+    "_id": "AP009",
+    "studentId": "S1009",
+    "opportunityId": "O0008",
+    "status": "Offer Accepted",
+    "appliedOn": "2026-07-08",
+    "reviewedOn": "2026-07-15",
+    "coverNote": null,
+    "offerExpiresOn": "2026-07-22",
+    "rejectReason": null
+  },
+  {
+    "_id": "AP010",
+    "studentId": "S1010",
+    "opportunityId": "O0009",
+    "status": "Offer Accepted",
+    "appliedOn": "2026-07-09",
+    "reviewedOn": "2026-07-28",
+    "coverNote": null,
+    "offerExpiresOn": "2026-08-04",
+    "rejectReason": null
+  },
+  {
+    "_id": "AP011",
+    "studentId": "S1011",
+    "opportunityId": "O0010",
+    "status": "Applied",
+    "appliedOn": "2026-11-25",
+    "reviewedOn": null,
+    "coverNote": null,
+    "offerExpiresOn": null,
+    "rejectReason": null
+  },
+  {
+    "_id": "AP012",
+    "studentId": "S1011",
+    "opportunityId": "O0012",
+    "status": "Under Review",
+    "appliedOn": "2026-11-26",
+    "reviewedOn": "2026-12-01",
+    "coverNote": null,
+    "offerExpiresOn": null,
+    "rejectReason": null
+  },
+  {
+    "_id": "AP013",
+    "studentId": "S1011",
+    "opportunityId": "O0013",
+    "status": "Selected",
+    "appliedOn": "2026-11-27",
+    "reviewedOn": "2026-12-03",
+    "coverNote": "React is my main skill.",
+    "offerExpiresOn": "2026-12-10",
+    "rejectReason": null
+  },
+  {
+    "_id": "AP014",
+    "studentId": "S1011",
+    "opportunityId": "O0018",
+    "status": "Selected",
+    "appliedOn": "2026-11-28",
+    "reviewedOn": "2026-12-02",
+    "coverNote": null,
+    "offerExpiresOn": "2026-12-09",
+    "rejectReason": null
+  },
+  {
+    "_id": "AP015",
+    "studentId": "S1003",
+    "opportunityId": "O0001",
+    "status": "Rejected",
+    "appliedOn": "2026-10-10",
+    "reviewedOn": "2026-10-15",
+    "coverNote": null,
+    "offerExpiresOn": null,
+    "rejectReason": "Skills do not match the role"
+  },
+  {
+    "_id": "AP016",
+    "studentId": "S1001",
+    "opportunityId": "O0002",
+    "status": "Withdrawn",
+    "appliedOn": "2026-10-08",
+    "reviewedOn": null,
+    "coverNote": null,
+    "offerExpiresOn": null,
+    "rejectReason": null
+  },
+  {
+    "_id": "AP017",
+    "studentId": "S1002",
+    "opportunityId": "O0005",
+    "status": "Offer Declined",
+    "appliedOn": "2026-10-08",
+    "reviewedOn": "2026-10-10",
+    "coverNote": null,
+    "offerExpiresOn": "2026-10-17",
+    "rejectReason": null
+  },
+  {
+    "_id": "AP018",
+    "studentId": "S1005",
+    "opportunityId": "O0003",
+    "status": "Rejected",
+    "appliedOn": "2026-10-09",
+    "reviewedOn": "2026-10-11",
+    "coverNote": null,
+    "offerExpiresOn": null,
+    "rejectReason": "Position filled internally"
+  },
+  {
+    "_id": "AP019",
+    "studentId": "S1004",
+    "opportunityId": "O0001",
+    "status": "Withdrawn",
+    "appliedOn": "2026-10-08",
+    "reviewedOn": null,
+    "coverNote": null,
+    "offerExpiresOn": null,
+    "rejectReason": null
+  },
+  {
+    "_id": "AP020",
+    "studentId": "S1011",
+    "opportunityId": "O0014",
+    "status": "Applied",
+    "appliedOn": "2026-11-12",
+    "reviewedOn": null,
+    "coverNote": null,
+    "offerExpiresOn": null,
+    "rejectReason": null
+  }
+]
