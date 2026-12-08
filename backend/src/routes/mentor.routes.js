@@ -3,6 +3,8 @@ const { authenticate } = require("../middleware/authenticate");
 const { authorize } = require("../middleware/authorize");
 const { ROLES } = require("../constants/roles");
 const todo = require("../utils/notImplemented");
+const mentor = require("../controllers/mentor.controller");
+const { noInput, ojtIdParam } = require("../validators/mentor.validator");
 
 // OWNER: Ayesha  (Faculty Mentor and Announcements)
 // Replace todo(...) with the real controller. Keep the middleware order: authenticate -> authorize -> validate -> controller.
