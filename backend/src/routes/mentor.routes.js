@@ -5,6 +5,8 @@ const { ROLES } = require("../constants/roles");
 const todo = require("../utils/notImplemented");
 const mentor = require("../controllers/mentor.controller");
 const { noInput, ojtIdParam } = require("../validators/mentor.validator");
+const report = require("../controllers/mentor-report.controller");
+const { reviewInput: reportReviewInput } = require("../validators/mentor-report.validator");
 
 
 
