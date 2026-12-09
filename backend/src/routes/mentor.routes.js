@@ -7,6 +7,8 @@ const mentor = require("../controllers/mentor.controller");
 const { noInput, ojtIdParam } = require("../validators/mentor.validator");
 const report = require("../controllers/mentor-report.controller");
 const { reviewInput: reportReviewInput } = require("../validators/mentor-report.validator");
+const evaluation = require("../controllers/mentor-evaluation.controller");
+const { ojtIdOnly, saveInput, submitInput } = require("../validators/mentor-evaluation.validator");
 
 
 
