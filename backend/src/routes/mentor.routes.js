@@ -9,6 +9,8 @@ const report = require("../controllers/mentor-report.controller");
 const { reviewInput: reportReviewInput } = require("../validators/mentor-report.validator");
 const evaluation = require("../controllers/mentor-evaluation.controller");
 const { ojtIdOnly, saveInput, submitInput } = require("../validators/mentor-evaluation.validator");
+const announcement = require("../controllers/announcement.controller");
+const { noInput, createInput, updateInput, deleteInput } = require("../validators/announcement.validator");
 
 
 
