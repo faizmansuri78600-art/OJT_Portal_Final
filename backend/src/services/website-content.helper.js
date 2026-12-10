@@ -3,8 +3,7 @@ const { auditLog } = require("../utils/auditLog");
 
 const fail = (status, code, message) => ({ error: { status, code, message } });
 
-// Today's date in India as YYYY-MM-DD
-const todayIST = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+const { todayIST } = require("../utils/dates");
 
 // publish: Draft or Archived -> Published. archive: Published -> Archived.
 const TRANSITIONS = {
