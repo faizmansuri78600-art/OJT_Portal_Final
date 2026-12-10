@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const nextId = require("../utils/nextId");
 const { notify } = require("./notification.service");
+const { todayIST } = require("../utils/dates");
 
 const model = (name) => mongoose.model(name);
 
@@ -19,7 +20,7 @@ const ROLE_AUDIENCE = {
 const fail = (status, code, message) => ({ error: { status, code, message } });
 
 async function listForRole(role) {
-  const notExpired = [{ expiresOn: null }, { expiresOn: { $exists: false } }, { expiresOn: { $gte: new Date() } }];
+  const notExpired = [{ expiresOn: null }, { expiresOn: { $exists: false } }, { expiresOn: { $gte: todayIST() } }];
   const filter = { $or: notExpired };
 
   const audience = ROLE_AUDIENCE[role];
@@ -46,6 +47,7 @@ async function notifyAudience(announcement) {
 }
 
 async function createAnnouncement(actor, { title, message, audience, expiresOn }) {
+  if (expiresOn && expiresOn < todayIST()) return fail(400, "VALIDATION_ERROR", "Expiry date cannot be before today");
   const _id = await nextId("announcements");
   const doc = await model("Announcement").create({
     _id,
@@ -54,13 +56,16 @@ async function createAnnouncement(actor, { title, message, audience, expiresOn }
     message,
     audience,
     expiresOn: expiresOn || null,
-    publishedOn: new Date(),
+    publishedOn: todayIST(),
   });
   await notifyAudience(doc);
   return { data: doc.toObject() };
 }
 
 async function updateAnnouncement(id, changes) {
+  if (changes.expiresOn && changes.expiresOn < todayIST()) {
+    return fail(400, "VALIDATION_ERROR", "Expiry date cannot be before today");
+  }
   const updated = await model("Announcement")
     .findByIdAndUpdate(id, { $set: changes }, { new: true, runValidators: true })
     .lean();

@@ -1,5 +1,14 @@
 const Joi = require("joi");
 
+const isRealDate = (value, helpers) => {
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : helpers.error("any.invalid");
+};
+const dateOnly = Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).custom(isRealDate).messages({
+  "string.pattern.base": "Date must be YYYY-MM-DD",
+  "any.invalid": "Not a real date",
+});
+
 const AUDIENCES = ["All", "Students", "Companies", "Mentors"];
 
 const idParam = Joi.object({ id: Joi.string().pattern(/^AN\d+$/).required() });
@@ -8,14 +17,14 @@ const createBody = Joi.object({
   title: Joi.string().trim().min(3).max(150).required(),
   message: Joi.string().trim().min(3).max(2000).required(),
   audience: Joi.string().valid(...AUDIENCES).required(),
-  expiresOn: Joi.date().iso().greater("now").allow(null),
+  expiresOn: dateOnly.allow(null),
 });
 
 const updateBody = Joi.object({
   title: Joi.string().trim().min(3).max(150),
   message: Joi.string().trim().min(3).max(2000),
   audience: Joi.string().valid(...AUDIENCES),
-  expiresOn: Joi.date().iso().allow(null),
+  expiresOn: dateOnly.allow(null),
 }).min(1);
 
 const reject = (res, error) =>
