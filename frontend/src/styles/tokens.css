@@ -11,3 +11,26 @@
   --radius: 8px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
+
+/* Website module additions (tones used by StatusBadge, surfaces, borders). */
+:root {
+  --color-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-surface: #f8fafc;
+  --color-primary-contrast: #ffffff;
+  --tone-info-bg: #e0e7ff; --tone-info-fg: #3730a3;
+  --tone-success-bg: #dcfce7; --tone-success-fg: #166534;
+  --tone-warning-bg: #fef3c7; --tone-warning-fg: #92400e;
+  --tone-danger-bg: #fee2e2; --tone-danger-fg: #991b1b;
+  --tone-muted-bg: #f1f5f9; --tone-muted-fg: #475569;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0f172a; --color-text: #e2e8f0; --color-muted: #94a3b8; --color-border: #334155; --color-surface: #1e293b; --color-primary: #818cf8; --color-primary-contrast: #0f172a;
+    --tone-info-bg: #312e81; --tone-info-fg: #c7d2fe;
+    --tone-success-bg: #14532d; --tone-success-fg: #bbf7d0;
+    --tone-warning-bg: #78350f; --tone-warning-fg: #fde68a;
+    --tone-danger-bg: #7f1d1d; --tone-danger-fg: #fecaca;
+    --tone-muted-bg: #334155; --tone-muted-fg: #cbd5e1;
+  }
+}

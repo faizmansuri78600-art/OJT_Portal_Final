@@ -17,6 +17,12 @@ module.exports = {
   RESULT: { NOT_READY: "Not Ready", READY: "Ready", FINALIZED: "Finalized" },
   CERT: { ISSUED: "Issued", REVOKED: "Revoked" },
   AUDIENCE: { ALL: "All", STUDENTS: "Students", COMPANIES: "Companies", MENTORS: "Mentors" },
+  // ---- Website module (Blueprint v2.3) ----
+  WEB: { DRAFT: "Draft", PUBLISHED: "Published", ARCHIVED: "Archived" },
+  MSG: { NEW: "New", READ: "Read", REPLIED: "Replied", CLOSED: "Closed" },
+  NEWS_CATEGORY: { NEWS: "News", EVENT: "Event", NOTICE: "Notice" },
+  FAQ_CATEGORY: { GENERAL: "General", STUDENT: "Student", COMPANY: "Company" },
+  PAGE_KEY: { HOME: "home", ABOUT: "about", CONTACT: "contact" },
   // statuses that count as an "active placement" (partial unique index on assignedojts.studentId)
   ACTIVE_OJT: ["Assigned", "Ongoing"],
 };

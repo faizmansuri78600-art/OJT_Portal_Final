@@ -1,0 +1,88 @@
+[
+  {
+    "_id": "CM001",
+    "name": "Mr. Kulkarni",
+    "email": "kulkarni.parent@example.com",
+    "phone": "9876543210",
+    "subject": "OJT dates for 2027 batch",
+    "message": "When will OJT registrations for the 2027 batch begin?",
+    "status": "New",
+    "internalNote": null,
+    "handledByUserId": null,
+    "handledOn": null,
+    "createdAt": {
+      "$date": "2026-12-07T10:00:00Z"
+    },
+    "ipHash": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  {
+    "_id": "CM002",
+    "name": "Neha Joshi",
+    "email": "neha.hr@example.com",
+    "phone": null,
+    "subject": "Company registration help",
+    "message": "We want to register our company. Which documents are needed?",
+    "status": "New",
+    "internalNote": null,
+    "handledByUserId": null,
+    "handledOn": null,
+    "createdAt": {
+      "$date": "2026-12-08T09:30:00Z"
+    },
+    "ipHash": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+  },
+  {
+    "_id": "CM003",
+    "name": "Rahul Verma",
+    "email": "rahul.v@example.com",
+    "phone": "9123456780",
+    "subject": "Certificate verification",
+    "message": "How can an employer verify an OJT certificate?",
+    "status": "Read",
+    "internalNote": "Check verify code option",
+    "handledByUserId": "U001",
+    "handledOn": {
+      "$date": "2026-12-06T11:00:00Z"
+    },
+    "createdAt": {
+      "$date": "2026-12-06T09:00:00Z"
+    },
+    "ipHash": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3"
+  },
+  {
+    "_id": "CM004",
+    "name": "Sana Pathan",
+    "email": "sana.p@example.com",
+    "phone": null,
+    "subject": "Mentor contact",
+    "message": "Who is the mentor for my OJT? I cannot see details.",
+    "status": "Replied",
+    "internalNote": "Replied by phone",
+    "handledByUserId": "U002",
+    "handledOn": {
+      "$date": "2026-12-05T12:00:00Z"
+    },
+    "createdAt": {
+      "$date": "2026-12-05T08:00:00Z"
+    },
+    "ipHash": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+  },
+  {
+    "_id": "CM005",
+    "name": "Imtiyaz Ali",
+    "email": "imtiyaz@example.com",
+    "phone": null,
+    "subject": "Website feedback",
+    "message": "The portal looks good. Please add a FAQ page.",
+    "status": "Closed",
+    "internalNote": "FAQ page added",
+    "handledByUserId": "U001",
+    "handledOn": {
+      "$date": "2026-12-04T15:00:00Z"
+    },
+    "createdAt": {
+      "$date": "2026-12-04T07:00:00Z"
+    },
+    "ipHash": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5"
+  }
+]

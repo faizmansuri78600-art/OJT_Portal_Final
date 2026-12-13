@@ -1,0 +1,64 @@
+[
+  {
+    "_id": "SS001",
+    "studentName": "Aman Shaikh",
+    "department": "BCA",
+    "batchYear": "2026",
+    "companyName": "InfoTech Solutions",
+    "quote": "Real project work, and the portal made hours and diary easy.",
+    "photoMediaId": "MF005",
+    "displayOrder": 1,
+    "consentConfirmed": true,
+    "status": "Published",
+    "publishedOn": {
+      "$date": "2026-12-02T13:00:00Z"
+    },
+    "createdByUserId": "U001"
+  },
+  {
+    "_id": "SS002",
+    "studentName": "Nida Kulkarni",
+    "department": "BCA",
+    "batchYear": "2026",
+    "companyName": "NexaWave Technologies",
+    "quote": "My mentor and supervisor guided me at every step.",
+    "photoMediaId": "MF006",
+    "displayOrder": 2,
+    "consentConfirmed": true,
+    "status": "Published",
+    "publishedOn": {
+      "$date": "2026-12-02T13:00:00Z"
+    },
+    "createdByUserId": "U001"
+  },
+  {
+    "_id": "SS003",
+    "studentName": "Sample Student (draft)",
+    "department": "BCA",
+    "batchYear": "2026",
+    "companyName": "DataSense Analytics",
+    "quote": "Draft story without consent. Cannot be published.",
+    "photoMediaId": null,
+    "displayOrder": 3,
+    "consentConfirmed": false,
+    "status": "Draft",
+    "publishedOn": null,
+    "createdByUserId": "U001"
+  },
+  {
+    "_id": "SS004",
+    "studentName": "Sample Student 2 (old)",
+    "department": "BCA",
+    "batchYear": "2025",
+    "companyName": "CodeForge Labs",
+    "quote": "Old story, archived.",
+    "photoMediaId": null,
+    "displayOrder": 4,
+    "consentConfirmed": true,
+    "status": "Archived",
+    "publishedOn": {
+      "$date": "2026-10-05T13:00:00Z"
+    },
+    "createdByUserId": "U001"
+  }
+]

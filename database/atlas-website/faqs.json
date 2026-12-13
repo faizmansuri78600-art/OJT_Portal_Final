@@ -1,0 +1,96 @@
+[
+  {
+    "_id": "FQ001",
+    "question": "What is OJT?",
+    "answer": "A supervised 120-hour training with an approved company, run by the college.",
+    "category": "General",
+    "displayOrder": 1,
+    "status": "Published",
+    "publishedOn": {
+      "$date": "2026-12-01T13:00:00Z"
+    },
+    "createdByUserId": "U001"
+  },
+  {
+    "_id": "FQ002",
+    "question": "Who can use the portal?",
+    "answer": "Students, approved companies, mentors, coordinators and admins, each with a dashboard.",
+    "category": "General",
+    "displayOrder": 2,
+    "status": "Published",
+    "publishedOn": {
+      "$date": "2026-12-01T13:00:00Z"
+    },
+    "createdByUserId": "U001"
+  },
+  {
+    "_id": "FQ003",
+    "question": "How do I apply for an OJT?",
+    "answer": "Register, verify email, get verified by the coordinator, upload resume, then apply.",
+    "category": "Student",
+    "displayOrder": 3,
+    "status": "Published",
+    "publishedOn": {
+      "$date": "2026-12-01T13:00:00Z"
+    },
+    "createdByUserId": "U001"
+  },
+  {
+    "_id": "FQ004",
+    "question": "How many hours must I complete?",
+    "answer": "120 approved hours. Only hours approved by your supervisor count.",
+    "category": "Student",
+    "displayOrder": 4,
+    "status": "Published",
+    "publishedOn": {
+      "$date": "2026-12-01T13:00:00Z"
+    },
+    "createdByUserId": "U001"
+  },
+  {
+    "_id": "FQ005",
+    "question": "How does my company get approved?",
+    "answer": "Register with a proof document. The coordinator approves or rejects with a reason.",
+    "category": "Company",
+    "displayOrder": 5,
+    "status": "Published",
+    "publishedOn": {
+      "$date": "2026-12-01T13:00:00Z"
+    },
+    "createdByUserId": "U001"
+  },
+  {
+    "_id": "FQ006",
+    "question": "Who issues the certificate?",
+    "answer": "The company coordinator issues it after the college finalises the result.",
+    "category": "Company",
+    "displayOrder": 6,
+    "status": "Published",
+    "publishedOn": {
+      "$date": "2026-12-01T13:00:00Z"
+    },
+    "createdByUserId": "U001"
+  },
+  {
+    "_id": "FQ007",
+    "question": "Can I accept two offers? (draft)",
+    "answer": "No. You can apply to many but accept only one offer.",
+    "category": "Student",
+    "displayOrder": 7,
+    "status": "Draft",
+    "publishedOn": null,
+    "createdByUserId": "U001"
+  },
+  {
+    "_id": "FQ008",
+    "question": "Where do I email my resume? (old)",
+    "answer": "Old process. Now upload it in My Profile.",
+    "category": "General",
+    "displayOrder": 8,
+    "status": "Archived",
+    "publishedOn": {
+      "$date": "2026-10-05T13:00:00Z"
+    },
+    "createdByUserId": "U001"
+  }
+]

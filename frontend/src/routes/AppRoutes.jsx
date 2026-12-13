@@ -11,6 +11,10 @@ import AdminLayout from "../layouts/AdminLayout.jsx";
 import PublicHome from "../pages/public/Home.jsx";
 import PublicAbout from "../pages/public/About.jsx";
 import PublicContact from "../pages/public/Contact.jsx";
+import PublicNews from "../pages/public/News.jsx";
+import PublicNewsDetail from "../pages/public/NewsDetail.jsx";
+import PublicFaq from "../pages/public/Faq.jsx";
+import PublicSuccessStories from "../pages/public/SuccessStories.jsx";
 import AuthLogin from "../pages/auth/Login.jsx";
 import AuthRegister from "../pages/auth/Register.jsx";
 import AuthVerifyEmail from "../pages/auth/VerifyEmail.jsx";
@@ -68,6 +72,15 @@ import AdminReports from "../pages/admin/Reports.jsx";
 import AdminExportData from "../pages/admin/ExportData.jsx";
 import AdminSettings from "../pages/admin/Settings.jsx";
 import AdminAuditLog from "../pages/admin/AuditLog.jsx";
+import WebsiteDashboard from "../pages/admin/website/WebsiteDashboard.jsx";
+import WebsitePageContent from "../pages/admin/website/PageContent.jsx";
+import WebsiteSiteSettings from "../pages/admin/website/SiteSettings.jsx";
+import WebsiteNewsEvents from "../pages/admin/website/NewsEvents.jsx";
+import WebsiteFaqs from "../pages/admin/website/Faqs.jsx";
+import WebsiteSuccessStories from "../pages/admin/website/SuccessStories.jsx";
+import WebsitePartnerCompanies from "../pages/admin/website/PartnerCompanies.jsx";
+import WebsiteMediaLibrary from "../pages/admin/website/MediaLibrary.jsx";
+import WebsiteContactMessages from "../pages/admin/website/ContactMessages.jsx";
 
 // One route group per role, each wrapped by ProtectedRoute. No duplicate routes. No commented-out code.
 export default function AppRoutes() {
@@ -77,6 +90,10 @@ export default function AppRoutes() {
         <Route path="/" element={<PublicHome />} />
         <Route path="/about" element={<PublicAbout />} />
         <Route path="/contact" element={<PublicContact />} />
+        <Route path="/news" element={<PublicNews />} />
+        <Route path="/news/:id" element={<PublicNewsDetail />} />
+        <Route path="/faq" element={<PublicFaq />} />
+        <Route path="/success-stories" element={<PublicSuccessStories />} />
       </Route>
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<AuthLogin />} />
@@ -159,6 +176,15 @@ export default function AppRoutes() {
           <Route path="export" element={<AdminExportData />} />
           <Route path="settings" element={<AdminSettings />} />
           <Route path="audit-log" element={<AdminAuditLog />} />
+          <Route path="website" element={<WebsiteDashboard />} />
+          <Route path="website/pages" element={<WebsitePageContent />} />
+          <Route path="website/site" element={<WebsiteSiteSettings />} />
+          <Route path="website/news" element={<WebsiteNewsEvents />} />
+          <Route path="website/faqs" element={<WebsiteFaqs />} />
+          <Route path="website/stories" element={<WebsiteSuccessStories />} />
+          <Route path="website/partners" element={<WebsitePartnerCompanies />} />
+          <Route path="website/media" element={<WebsiteMediaLibrary />} />
+          <Route path="website/messages" element={<WebsiteContactMessages />} />
         </Route>
       </Route>
       <Route path="*" element={<SharedNotFound />} />
