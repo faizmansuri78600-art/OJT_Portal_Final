@@ -133,4 +133,6 @@ module.exports = {
     actorUserId: String, action: String, entity: String, entityId: String,
     before: Schema.Types.Mixed, after: Schema.Types.Mixed, reason: String, at: { type: Date, default: Date.now },
   }),
+  // Website module models (Blueprint v2.3): SiteSetting, PageContent, NewsItem, Faq, SuccessStory, PartnerCompany, ContactMessage, MediaFile
+  ...require("./website"),
 };

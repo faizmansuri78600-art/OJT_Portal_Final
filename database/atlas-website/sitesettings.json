@@ -1,0 +1,23 @@
+[
+  {
+    "_id": "site",
+    "collegeName": "Abeda Inamdar Senior College",
+    "tagline": "Department of BCA Science | OJT Portal",
+    "logoMediaId": "MF001",
+    "address": "Camp, Pune, Maharashtra 411001",
+    "phone": "+91 20 0000 0000",
+    "email": "ojt@aisc.edu",
+    "mapUrl": "https://maps.google.com/?q=Abeda+Inamdar+Senior+College+Pune",
+    "socialLinks": {
+      "facebook": "",
+      "instagram": "",
+      "linkedin": "",
+      "youtube": ""
+    },
+    "footerText": "(c) 2026 Abeda Inamdar Senior College, Department of BCA Science.",
+    "updatedByUserId": "U001",
+    "updatedAt": {
+      "$date": "2026-12-01T09:30:00Z"
+    }
+  }
+]

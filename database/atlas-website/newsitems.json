@@ -1,0 +1,114 @@
+[
+  {
+    "_id": "NW001",
+    "title": "OJT portal is now live",
+    "summary": "Apply, track hours and get certificates online.",
+    "body": "All OJT work now happens on this portal.",
+    "category": "News",
+    "eventDate": null,
+    "coverMediaId": "MF003",
+    "status": "Published",
+    "publishedOn": {
+      "$date": "2026-12-01T12:00:00Z"
+    },
+    "expiresOn": null,
+    "createdByUserId": "U001",
+    "createdByRole": "Administrator",
+    "updatedAt": {
+      "$date": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "_id": "NW002",
+    "title": "Company registrations open for OJT 2027",
+    "summary": "Companies can register and post opportunities.",
+    "body": "Register your company and wait for approval.",
+    "category": "News",
+    "eventDate": null,
+    "coverMediaId": "MF004",
+    "status": "Published",
+    "publishedOn": {
+      "$date": "2026-12-02T12:00:00Z"
+    },
+    "expiresOn": null,
+    "createdByUserId": "U003",
+    "createdByRole": "CollegeCoordinator",
+    "updatedAt": {
+      "$date": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "_id": "NW003",
+    "title": "OJT Orientation Session",
+    "summary": "Orientation for students on 18 December.",
+    "body": "Venue and time will be shared on the notice board.",
+    "category": "Event",
+    "eventDate": "2026-12-18",
+    "coverMediaId": null,
+    "status": "Published",
+    "publishedOn": {
+      "$date": "2026-12-03T12:00:00Z"
+    },
+    "expiresOn": "2026-12-19",
+    "createdByUserId": "U003",
+    "createdByRole": "CollegeCoordinator",
+    "updatedAt": {
+      "$date": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "_id": "NW004",
+    "title": "Holiday notice (draft)",
+    "summary": "Draft notice, not public.",
+    "body": "Draft text to be completed.",
+    "category": "Notice",
+    "eventDate": null,
+    "coverMediaId": null,
+    "status": "Draft",
+    "publishedOn": null,
+    "expiresOn": null,
+    "createdByUserId": "U001",
+    "createdByRole": "Administrator",
+    "updatedAt": {
+      "$date": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "_id": "NW005",
+    "title": "Resume upload reminder (old)",
+    "summary": "Old reminder, now archived.",
+    "body": "Upload your resume in My Profile.",
+    "category": "News",
+    "eventDate": null,
+    "coverMediaId": null,
+    "status": "Archived",
+    "publishedOn": {
+      "$date": "2026-10-05T12:00:00Z"
+    },
+    "expiresOn": null,
+    "createdByUserId": "U003",
+    "createdByRole": "CollegeCoordinator",
+    "updatedAt": {
+      "$date": "2026-12-01T12:00:00Z"
+    }
+  },
+  {
+    "_id": "NW006",
+    "title": "Mid-term OJT review meeting",
+    "summary": "Past event, expired automatically.",
+    "body": "Meeting held on 25 November.",
+    "category": "Event",
+    "eventDate": "2026-11-25",
+    "coverMediaId": null,
+    "status": "Published",
+    "publishedOn": {
+      "$date": "2026-11-10T12:00:00Z"
+    },
+    "expiresOn": "2026-11-26",
+    "createdByUserId": "U003",
+    "createdByRole": "CollegeCoordinator",
+    "updatedAt": {
+      "$date": "2026-12-01T12:00:00Z"
+    }
+  }
+]

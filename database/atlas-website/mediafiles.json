@@ -1,0 +1,68 @@
+[
+  {
+    "_id": "MF001",
+    "fileName": "7f3a91c2b4d8.png",
+    "mimeType": "image/png",
+    "sizeBytes": 1429,
+    "altText": "AISC logo (sample placeholder)",
+    "uploadedByUserId": "U001",
+    "createdAt": {
+      "$date": "2026-12-01T09:00:00Z"
+    }
+  },
+  {
+    "_id": "MF002",
+    "fileName": "b2d4e6f81a3c.png",
+    "mimeType": "image/png",
+    "sizeBytes": 12610,
+    "altText": "Home page hero image (sample)",
+    "uploadedByUserId": "U001",
+    "createdAt": {
+      "$date": "2026-12-01T09:05:00Z"
+    }
+  },
+  {
+    "_id": "MF003",
+    "fileName": "c9e1a5d37b02.png",
+    "mimeType": "image/png",
+    "sizeBytes": 9952,
+    "altText": "News cover image 1 (sample)",
+    "uploadedByUserId": "U001",
+    "createdAt": {
+      "$date": "2026-12-01T09:10:00Z"
+    }
+  },
+  {
+    "_id": "MF004",
+    "fileName": "d4f8b2a6c170.png",
+    "mimeType": "image/png",
+    "sizeBytes": 10672,
+    "altText": "News cover image 2 (sample)",
+    "uploadedByUserId": "U001",
+    "createdAt": {
+      "$date": "2026-12-01T09:15:00Z"
+    }
+  },
+  {
+    "_id": "MF005",
+    "fileName": "e5a7c3d9f214.png",
+    "mimeType": "image/png",
+    "sizeBytes": 2606,
+    "altText": "Student photo 1 (sample)",
+    "uploadedByUserId": "U001",
+    "createdAt": {
+      "$date": "2026-12-01T09:20:00Z"
+    }
+  },
+  {
+    "_id": "MF006",
+    "fileName": "f6b8d4e0a325.png",
+    "mimeType": "image/png",
+    "sizeBytes": 2972,
+    "altText": "Student photo 2 (sample)",
+    "uploadedByUserId": "U001",
+    "createdAt": {
+      "$date": "2026-12-01T09:25:00Z"
+    }
+  }
+]

@@ -1,0 +1,144 @@
+[
+  {
+    "_id": "PC001",
+    "pageKey": "home",
+    "published": {
+      "sections": [
+        {
+          "key": "hero",
+          "title": "On-the-Job Training, made simple",
+          "body": "Register, apply, log your hours and earn your certificate.",
+          "imageMediaId": "MF002"
+        },
+        {
+          "key": "highlights",
+          "title": "Why use the portal",
+          "body": "Approved companies only.\n\nTransparent 120-hour tracking and evaluation.",
+          "imageMediaId": null
+        },
+        {
+          "key": "process",
+          "title": "How it works",
+          "body": "Register, apply, accept an offer, log hours, finish evaluation, get certificate.",
+          "imageMediaId": null
+        }
+      ],
+      "publishedOn": {
+        "$date": "2026-12-01T10:00:00Z"
+      },
+      "publishedByUserId": "U001"
+    },
+    "draft": {
+      "sections": [
+        {
+          "key": "hero",
+          "title": "OJT 2027 registrations are open",
+          "body": "Register now and apply to approved companies.",
+          "imageMediaId": "MF002"
+        },
+        {
+          "key": "highlights",
+          "title": "Why use the portal",
+          "body": "Approved companies only.\n\nTransparent 120-hour tracking and evaluation.",
+          "imageMediaId": null
+        },
+        {
+          "key": "process",
+          "title": "How it works",
+          "body": "Register, apply, accept an offer, log hours, finish evaluation, get certificate.",
+          "imageMediaId": null
+        }
+      ],
+      "updatedOn": {
+        "$date": "2026-12-05T11:00:00Z"
+      },
+      "updatedByUserId": "U002"
+    },
+    "previous": null,
+    "version": 2
+  },
+  {
+    "_id": "PC002",
+    "pageKey": "about",
+    "published": {
+      "sections": [
+        {
+          "key": "intro",
+          "title": "About the OJT programme",
+          "body": "BCA students train with approved companies for 120 hours under a faculty mentor.",
+          "imageMediaId": null
+        },
+        {
+          "key": "vision",
+          "title": "Our vision",
+          "body": "To prepare job-ready graduates through real industry exposure.",
+          "imageMediaId": null
+        },
+        {
+          "key": "department",
+          "title": "Department of BCA Science",
+          "body": "Abeda Inamdar Senior College manages OJT through this portal.",
+          "imageMediaId": null
+        }
+      ],
+      "publishedOn": {
+        "$date": "2026-12-03T10:00:00Z"
+      },
+      "publishedByUserId": "U001"
+    },
+    "draft": null,
+    "previous": {
+      "sections": [
+        {
+          "key": "intro",
+          "title": "About OJT",
+          "body": "Students do on-the-job training with companies.",
+          "imageMediaId": null
+        },
+        {
+          "key": "vision",
+          "title": "Our vision",
+          "body": "To prepare job-ready graduates through real industry exposure.",
+          "imageMediaId": null
+        },
+        {
+          "key": "department",
+          "title": "Department of BCA Science",
+          "body": "Abeda Inamdar Senior College manages OJT through this portal.",
+          "imageMediaId": null
+        }
+      ],
+      "publishedOn": {
+        "$date": "2026-12-01T10:05:00Z"
+      }
+    },
+    "version": 3
+  },
+  {
+    "_id": "PC003",
+    "pageKey": "contact",
+    "published": {
+      "sections": [
+        {
+          "key": "intro",
+          "title": "Contact the OJT team",
+          "body": "Send us a message and the OJT team will reply.",
+          "imageMediaId": null
+        },
+        {
+          "key": "officeHours",
+          "title": "Office hours",
+          "body": "Monday to Friday, 10:00 AM to 4:00 PM.",
+          "imageMediaId": null
+        }
+      ],
+      "publishedOn": {
+        "$date": "2026-12-01T10:10:00Z"
+      },
+      "publishedByUserId": "U001"
+    },
+    "draft": null,
+    "previous": null,
+    "version": 1
+  }
+]

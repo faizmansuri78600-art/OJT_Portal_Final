@@ -28,6 +28,15 @@ const INDEXES = [
   ["certificates", { assignedOjtId: 1 }, { unique: true }],
   ["certificates", { verifyCode: 1 }, { unique: true }],
   ["notifications", { userId: 1, isRead: 1, sentOn: -1 }, {}],
+  // ---- Website module (Blueprint v2.3, Part J) ----
+  ["pagecontents", { pageKey: 1 }, { unique: true }],
+  ["mediafiles", { fileName: 1 }, { unique: true }],
+  ["newsitems", { status: 1, publishedOn: -1 }, {}],
+  ["newsitems", { status: 1, expiresOn: 1 }, {}],
+  ["faqs", { status: 1, displayOrder: 1 }, {}],
+  ["successstories", { status: 1, displayOrder: 1 }, {}],
+  ["partnercompanies", { status: 1, displayOrder: 1 }, {}],
+  ["contactmessages", { status: 1, createdAt: -1 }, {}],
 ];
 
 (async () => {

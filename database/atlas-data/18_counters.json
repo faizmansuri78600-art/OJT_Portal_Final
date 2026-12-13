@@ -100,5 +100,47 @@
     "prefix": "AL",
     "pad": 4,
     "seq": 2
+  },
+  {
+    "_id": "pagecontents",
+    "prefix": "PC",
+    "pad": 3,
+    "seq": 3
+  },
+  {
+    "_id": "newsitems",
+    "prefix": "NW",
+    "pad": 3,
+    "seq": 6
+  },
+  {
+    "_id": "faqs",
+    "prefix": "FQ",
+    "pad": 3,
+    "seq": 8
+  },
+  {
+    "_id": "successstories",
+    "prefix": "SS",
+    "pad": 3,
+    "seq": 4
+  },
+  {
+    "_id": "partnercompanies",
+    "prefix": "PT",
+    "pad": 3,
+    "seq": 5
+  },
+  {
+    "_id": "contactmessages",
+    "prefix": "CM",
+    "pad": 3,
+    "seq": 5
+  },
+  {
+    "_id": "mediafiles",
+    "prefix": "MF",
+    "pad": 3,
+    "seq": 6
   }
 ]

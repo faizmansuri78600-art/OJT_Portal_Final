@@ -1,0 +1,65 @@
+[
+  {
+    "_id": "PT001",
+    "name": "InfoTech Solutions",
+    "logoMediaId": null,
+    "website": "https://infotechsolutions.com",
+    "companyId": "C001",
+    "displayOrder": 1,
+    "status": "Published",
+    "publishedOn": {
+      "$date": "2026-12-02T14:00:00Z"
+    },
+    "createdByUserId": "U001"
+  },
+  {
+    "_id": "PT002",
+    "name": "NexaWave Technologies",
+    "logoMediaId": null,
+    "website": "https://nexawave.io",
+    "companyId": "C002",
+    "displayOrder": 2,
+    "status": "Published",
+    "publishedOn": {
+      "$date": "2026-12-02T14:00:00Z"
+    },
+    "createdByUserId": "U001"
+  },
+  {
+    "_id": "PT003",
+    "name": "DataSense Analytics",
+    "logoMediaId": null,
+    "website": "https://datasense.ai",
+    "companyId": "C004",
+    "displayOrder": 3,
+    "status": "Published",
+    "publishedOn": {
+      "$date": "2026-12-02T14:00:00Z"
+    },
+    "createdByUserId": "U001"
+  },
+  {
+    "_id": "PT004",
+    "name": "AppNest Studios",
+    "logoMediaId": null,
+    "website": "https://appnest.co",
+    "companyId": "C008",
+    "displayOrder": 4,
+    "status": "Published",
+    "publishedOn": {
+      "$date": "2026-12-02T14:00:00Z"
+    },
+    "createdByUserId": "U001"
+  },
+  {
+    "_id": "PT005",
+    "name": "CodeForge Labs",
+    "logoMediaId": null,
+    "website": "https://codeforgelabs.com",
+    "companyId": "C005",
+    "displayOrder": 5,
+    "status": "Draft",
+    "publishedOn": null,
+    "createdByUserId": "U001"
+  }
+]

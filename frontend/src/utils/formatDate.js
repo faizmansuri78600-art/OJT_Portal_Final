@@ -8,3 +8,7 @@ export function formatDateOnly(value) {
   const [y, m, d] = value.split("-");
   return `${d}/${m}/${y}`;
 }
+export function formatDateIST(value) {
+  if (!value) return "-";
+  return new Date(value).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" });
+}
