@@ -2,54 +2,44 @@ const router = require("express").Router();
 const { authenticate } = require("../middleware/authenticate");
 const { authorize } = require("../middleware/authorize");
 const { ROLES } = require("../constants/roles");
-const todo = require("../utils/notImplemented");
+const v = require("../validators/coordinator.validator");
+const dashboard = require("../controllers/coordinatorDashboard.controller");
+const students = require("../controllers/coordinatorStudents.controller");
+const studentVerify = require("../controllers/coordinatorStudentVerify.controller");
+const companies = require("../controllers/coordinatorCompanies.controller");
+const companyDecision = require("../controllers/coordinatorCompanyDecision.controller");
+const pending = require("../controllers/coordinatorPendingAssignments.controller");
+const mentors = require("../controllers/coordinatorMentors.controller");
+const mentorAssignment = require("../controllers/coordinatorMentorAssignment.controller");
+const tracking = require("../controllers/coordinatorTracking.controller");
+const ojtUpdate = require("../controllers/coordinatorOjtUpdate.controller");
+const results = require("../controllers/coordinatorResults.controller");
+const reports = require("../controllers/coordinatorReports.controller");
 
-// OWNER: Noziya  (College Coordinator)
-// Replace todo(...) with the real controller. Keep the middleware order: authenticate -> authorize -> validate -> controller.
+// OWNER: Noziya  (Coordinator)
+// Middleware order: authenticate -> authorize -> validate (check) -> controller.
+const coordinator = [authenticate, authorize(ROLES.COORDINATOR)];
 
-// Pending counts and quick stats.
-router.get("/coordinator/dashboard", authenticate, authorize(ROLES.COORDINATOR), todo("Noziya", "GET /coordinator/dashboard"));
+router.get("/coordinator/dashboard", ...coordinator, v.noInput, dashboard.getDashboard);
 
-// Filter by verificationStatus.
-router.get("/coordinator/students", authenticate, authorize(ROLES.COORDINATOR), todo("Noziya", "GET /coordinator/students"));
+router.get("/coordinator/students", ...coordinator, v.studentListQuery, students.listStudents);
+router.patch("/coordinator/students/:id/verify", ...coordinator, v.studentVerifyInput, studentVerify.verifyStudent);
 
-// Verify | Reject (reason). Keep isVerified in sync.
-router.patch("/coordinator/students/:id/verify", authenticate, authorize(ROLES.COORDINATOR), todo("Noziya", "PATCH /coordinator/students/:id/verify"));
+router.get("/coordinator/companies", ...coordinator, v.companyListQuery, companies.listCompanies);
+router.patch("/coordinator/companies/:id/decision", ...coordinator, v.companyDecisionInput, companyDecision.decide);
 
-// Filter by approvalStatus; includes proof link.
-router.get("/coordinator/companies", authenticate, authorize(ROLES.COORDINATOR), todo("Noziya", "GET /coordinator/companies"));
+router.get("/coordinator/pending-assignments", ...coordinator, v.pagedQuery, pending.listPendingAssignments);
+router.get("/coordinator/mentors", ...coordinator, v.noInput, mentors.listMentors);
+router.post("/coordinator/mentor-assignments", ...coordinator, v.assignMentorInput, mentorAssignment.assign);
+router.patch("/coordinator/mentor-assignments/:ojtId", ...coordinator, v.reassignMentorInput, mentorAssignment.reassign);
 
-// Approve | Reject (reason) | Suspend. Idempotent: second call = 'already processed'.
-router.patch("/coordinator/companies/:id/decision", authenticate, authorize(ROLES.COORDINATOR), todo("Noziya", "PATCH /coordinator/companies/:id/decision"));
+router.get("/coordinator/ojt", ...coordinator, v.ojtListQuery, tracking.listOjt);
+router.patch("/coordinator/ojt/:id", ...coordinator, v.ojtUpdateInput, ojtUpdate.update);
+router.get("/coordinator/termination-requests", ...coordinator, v.terminationRequestsQuery, tracking.listTerminationRequests);
 
-// Applications in status Offer Accepted with no placement yet.
-router.get("/coordinator/pending-assignments", authenticate, authorize(ROLES.COORDINATOR), todo("Noziya", "GET /coordinator/pending-assignments"));
+router.get("/coordinator/results", ...coordinator, v.resultsListQuery, results.listResults);
+router.post("/coordinator/results/:ojtId/finalize", ...coordinator, v.finalizeResultInput, results.finalizeResult);
 
-// Mentors with current active load.
-router.get("/coordinator/mentors", authenticate, authorize(ROLES.COORDINATOR), todo("Noziya", "GET /coordinator/mentors"));
-
-// TRANSACTION: check mentorLimit, create assignedojts (Assigned) with studentId, companyId, requiredHours, notify.
-router.post("/coordinator/mentor-assignments", authenticate, authorize(ROLES.COORDINATOR), todo("Noziya", "POST /coordinator/mentor-assignments"));
-
-// Reassign with reason; push old mentor into mentorHistory.
-router.patch("/coordinator/mentor-assignments/:ojtId", authenticate, authorize(ROLES.COORDINATOR), todo("Noziya", "PATCH /coordinator/mentor-assignments/:ojtId"));
-
-// Tracking list with filters (department, company, mentor, status).
-router.get("/coordinator/ojt", authenticate, authorize(ROLES.COORDINATOR), todo("Noziya", "GET /coordinator/ojt"));
-
-// extend endDate | terminate (reason) | cancel (before start).
-router.patch("/coordinator/ojt/:id", authenticate, authorize(ROLES.COORDINATOR), todo("Noziya", "PATCH /coordinator/ojt/:id"));
-
-// Requests from companies.
-router.get("/coordinator/termination-requests", authenticate, authorize(ROLES.COORDINATOR), todo("Noziya", "GET /coordinator/termination-requests"));
-
-// Evaluations with resultStatus Ready / Finalized.
-router.get("/coordinator/results", authenticate, authorize(ROLES.COORDINATOR), todo("Noziya", "GET /coordinator/results"));
-
-// TRANSACTION: only if Ready; totalMarks = sum (server); resultStatus Finalized; OJT Completed; notify.
-router.post("/coordinator/results/:ojtId/finalize", authenticate, authorize(ROLES.COORDINATOR), todo("Noziya", "POST /coordinator/results/:ojtId/finalize"));
-
-// Consolidated reports + CSV/PDF export.
-router.get("/coordinator/reports", authenticate, authorize(ROLES.COORDINATOR), todo("Noziya", "GET /coordinator/reports"));
+router.get("/coordinator/reports", ...coordinator, v.reportsQuery, reports.getReport);
 
 module.exports = router;

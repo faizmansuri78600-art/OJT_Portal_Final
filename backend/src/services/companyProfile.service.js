@@ -1,6 +1,4 @@
-const Company = require("../models/Company");
-const CompanyCoordinator = require("../models/CompanyCoordinator");
-const User = require("../models/User");
+const { Company, CompanyCoordinator, User } = require("../models");
 
 // Replace with imports from constants/statuses.js if your starter exports them.
 const APPROVAL = { PENDING: "Pending", APPROVED: "Approved", REJECTED: "Rejected" };

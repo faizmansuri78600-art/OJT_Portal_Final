@@ -1,10 +1,12 @@
-const Opportunity = require("../models/OJTOpportunity");
-const Application = require("../models/Application");
-const Company = require("../models/Company");
+const { OJTOpportunity: Opportunity, Application, Company } = require("../models");
 const idModule = require("../utils/nextId");
 const { httpError } = require("./companyProfile.service"); // from Step 1
 
 const nextId = idModule.nextId || idModule;
+
+// Model stores skillsRequired as ONE string ("React, Node.js"), like the seed data. The validator gives an array.
+const skillsToString = (data) =>
+  Array.isArray(data.skillsRequired) ? { ...data, skillsRequired: data.skillsRequired.join(", ") } : data;
 
 const todayIST = () => new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
@@ -60,7 +62,7 @@ async function create(companyId, profileId, data) {
   assertValidFutureDate(data.lastDate);
 
   const doc = {
-    ...data,
+    ...skillsToString(data),
     _id: await nextId("ojtopportunities"),
     companyId,
     createdByCoordinatorId: profileId,
@@ -80,7 +82,7 @@ async function update(companyId, id, data) {
 
   const updated = await Opportunity.findOneAndUpdate(
     filter,
-    { $set: data },
+    { $set: skillsToString(data) },
     { new: true, runValidators: true }
   ).lean();
   if (updated) return updated;

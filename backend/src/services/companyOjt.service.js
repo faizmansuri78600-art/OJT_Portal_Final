@@ -1,7 +1,4 @@
-const AssignedOJT = require("../models/AssignedOJT");
-const Student = require("../models/Student");
-const Faculty = require("../models/Faculty");
-const CompanyCoordinator = require("../models/CompanyCoordinator");
+const { AssignedOJT, Student, Faculty, CompanyCoordinator } = require("../models");
 const { httpError } = require("./companyProfile.service"); // from Step 1
 const {
   isRealDate,
