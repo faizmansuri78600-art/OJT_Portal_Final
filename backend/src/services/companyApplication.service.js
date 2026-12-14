@@ -1,8 +1,4 @@
-const Application = require("../models/Application");
-const Opportunity = require("../models/OJTOpportunity");
-const Student = require("../models/Student");
-const Company = require("../models/Company");
-const Settings = require("../models/Settings");
+const { Application, OJTOpportunity: Opportunity, Student, Company, Setting: Settings } = require("../models");
 const notifyModule = require("./notification.service");
 const { httpError } = require("./companyProfile.service"); // from Step 1
 
@@ -29,7 +25,7 @@ async function requireApproved(companyId) {
 
 // ONE place to adjust if notify() in notification.service.js has a different signature.
 async function sendNotification(userId, message, link = "/student/applications") {
-  await notify(userId, message, { type: "application", link });
+  await notify(userId, { type: "application", message, link }); // notify(userId, { type, message, link }, session)
 }
 
 async function listOwn(companyId, { opportunityId, status, page, limit }) {

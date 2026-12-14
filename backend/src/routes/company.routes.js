@@ -1,67 +1,85 @@
 const router = require("express").Router();
+const multer = require("multer");
 const { authenticate } = require("../middleware/authenticate");
 const { authorize } = require("../middleware/authorize");
+const { upload } = require("../middleware/upload");
 const { ROLES } = require("../constants/roles");
-const todo = require("../utils/notImplemented");
+const ApiError = require("../utils/ApiError");
+const profile = require("../controllers/companyProfile.controller");
+const opportunity = require("../controllers/opportunity.controller");
+const companyApplication = require("../controllers/companyApplication.controller");
+const companyOjt = require("../controllers/companyOjt.controller");
+const companyEvaluation = require("../controllers/companyEvaluation.controller");
+const companyCertificate = require("../controllers/companyCertificate.controller");
+const companyDashboard = require("../controllers/companyDashboard.controller");
 
 // OWNER: Hafsa  (Company)
-// Replace todo(...) with the real controller. Keep the middleware order: authenticate -> authorize -> validate -> controller.
+// Middleware order: authenticate -> authorize -> (upload) -> controller (controllers validate with Joi).
+// NOTE: GET/POST /company/attendance* are in student-activity.routes.js (Sameer).
+
+const company = [authenticate, authorize(ROLES.COMPANY)];
+
+// upload("logo") returns a multer instance, NOT a middleware. .single("logo") is needed,
+// and multer errors must become clean 400 responses instead of 500.
+const uploadLogo = (req, res, next) =>
+  upload("logo").single("logo")(req, res, (err) => {
+    if (!err) return next();
+    if (err.code === "LIMIT_FILE_SIZE") return next(ApiError.badRequest("File is too large", "FILE_TOO_LARGE"));
+    if (err instanceof multer.MulterError) return next(ApiError.badRequest(err.message, "UPLOAD_ERROR"));
+    return next(err);
+  });
 
 // Counts: applicants, pending attendance, ongoing students.
-router.get("/company/dashboard", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "GET /company/dashboard"));
+router.get("/company/dashboard", ...company, companyDashboard.getDashboard);
 
 // Own company + coordinator.
-router.get("/companies/me", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "GET /companies/me"));
+router.get("/companies/me", ...company, profile.getMe);
 
-// Update profile, logo, proof.
-router.put("/companies/me", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "PUT /companies/me"));
+// Update profile + optional logo (multipart field "logo").
+router.put("/companies/me", ...company, uploadLogo, profile.updateMe);
 
 // Colleagues who can be chosen as supervisor.
-router.get("/companies/me/coordinators", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "GET /companies/me/coordinators"));
+router.get("/companies/me/coordinators", ...company, profile.getColleagues);
 
 // Own opportunities with applicant counts.
-router.get("/company/opportunities", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "GET /company/opportunities"));
+router.get("/company/opportunities", ...company, opportunity.listMine);
 
 // Only approved company (403 otherwise). Draft or Open.
-router.post("/opportunities", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "POST /opportunities"));
+router.post("/opportunities", ...company, opportunity.create);
 
 // Own only. Seats cannot go below seatsFilled.
-router.put("/opportunities/:id", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "PUT /opportunities/:id"));
+router.put("/opportunities/:id", ...company, opportunity.update);
 
 // Draft -> Open.
-router.patch("/opportunities/:id/publish", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "PATCH /opportunities/:id/publish"));
+router.patch("/opportunities/:id/publish", ...company, opportunity.publish);
 
-// Stops new applications only. No delete if applications exist.
-router.patch("/opportunities/:id/close", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "PATCH /opportunities/:id/close"));
+// Stops new applications only.
+router.patch("/opportunities/:id/close", ...company, opportunity.close);
 
 // Own opportunities only; filters.
-router.get("/company/applications", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "GET /company/applications"));
+router.get("/company/applications", ...company, companyApplication.list);
 
 // Applicant detail + resume link.
-router.get("/company/applications/:id", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "GET /company/applications/:id"));
+router.get("/company/applications/:id", ...company, companyApplication.detail);
 
-// Under Review -> Selected | Rejected (reason). Selected blocked if seats full; sets offerExpiresOn.
-router.patch("/company/applications/:id/status", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "PATCH /company/applications/:id/status"));
+// Under Review -> Selected | Rejected (reason).
+router.patch("/company/applications/:id/status", ...company, companyApplication.changeStatus);
 
-// Own placements (Assigned/Ongoing/Completed...).
-router.get("/company/ojt", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "GET /company/ojt"));
+// Own placements.
+router.get("/company/ojt", ...company, companyOjt.list);
 
-// Needs mentor assigned. startDate, endDate, supervisorId of SAME company. Assigned -> Ongoing.
-router.patch("/company/ojt/:id/confirm-joining", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "PATCH /company/ojt/:id/confirm-joining"));
+// Assigned -> Ongoing.
+router.patch("/company/ojt/:id/confirm-joining", ...company, companyOjt.confirmJoining);
 
 // Reason required. Coordinator decides.
-router.post("/company/ojt/:id/request-termination", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "POST /company/ojt/:id/request-termination"));
+router.post("/company/ojt/:id/request-termination", ...company, companyOjt.requestTermination);
 
-// Own evaluation draft/submitted.
-router.get("/company/evaluations/:ojtId", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "GET /company/evaluations/:ojtId"));
+// Company evaluation: read / save draft / submit.
+router.get("/company/evaluations/:ojtId", ...company, companyEvaluation.getOne);
+router.put("/company/evaluations/:ojtId", ...company, companyEvaluation.saveDraft);
+router.post("/company/evaluations/:ojtId/submit", ...company, companyEvaluation.submit);
 
-// Performance 0-20, Punctuality 0-10. hoursMarks computed by server.
-router.put("/company/evaluations/:ojtId", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "PUT /company/evaluations/:ojtId"));
-
-// companyStatus=Submitted; if collegeStatus also Submitted -> resultStatus Ready; notify coordinator.
-router.post("/company/evaluations/:ojtId/submit", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "POST /company/evaluations/:ojtId/submit"));
-
-// Only if resultStatus=Finalized and totalMarks >= passMark and OJT Completed. Generates PDF (Junaid's util).
-router.post("/company/certificates/:ojtId/issue", authenticate, authorize(ROLES.COMPANY), todo("Hafsa", "POST /company/certificates/:ojtId/issue"));
+// Only if resultStatus=Finalized and totalMarks >= passMark and OJT Completed.
+router.post("/company/certificates/:ojtId/issue", ...company, companyCertificate.issue);
 
 module.exports = router;

@@ -2,11 +2,7 @@
 const request = require("supertest");
 const app = require("../src/app"); // adjust if the starter exports the app elsewhere
 
-const PASSWORD = "Test@1234";
-const login = async (email) => {
-  const res = await request(app).post("/api/auth/login").send({ email, password: PASSWORD });
-  return res.body.data.token;
-};
+const { login } = require("./helpers/loginShim");
 
 describe("Company profile (Step 1)", () => {
   let approved, pending, rejected, student;
