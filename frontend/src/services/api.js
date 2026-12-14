@@ -1,12 +1,7 @@
 import axios from "axios";
 
 // The ONLY file that knows the API base URL. Pages never call fetch/axios directly: use services/*.js.
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-// 15 s timeout: a slow or stopped backend ends in a friendly error with Retry, never an endless spinner (S65).
-const api = axios.create({ baseURL: API_URL, timeout: 15000 });
-
-// Website images are served by the backend at /public-media/<file> (not under /api). The database stores only media ids.
-export const assetUrl = (path) => (path ? API_URL.replace(/\/api\/?$/, "") + path : null);
+const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api", timeout: 30000 });
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
@@ -14,7 +9,7 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// 401 => session expired: clear and go to login
+// 401 => session expired: clear and go to login (scenario S39)
 api.interceptors.response.use(
   (res) => res,
   (err) => {
@@ -26,5 +21,19 @@ api.interceptors.response.use(
     return Promise.reject(err);
   }
 );
+
+// Backend envelope: { success, data, message, code }. Services return only `data`.
+export const unwrap = (res) => res.data.data;
+
+// Message to show the user. Backend errors carry a safe `message` and a `code` (for example NOT_IMPLEMENTED, VALIDATION_ERROR).
+export function getErrorMessage(err, fallback = "Something went wrong. Please try again.") {
+  if (err?.response?.data?.message) return err.response.data.message;
+  if (err?.code === "ERR_NETWORK" || err?.message === "Network Error") return "Cannot reach the server. Check your connection and retry.";
+  if (err?.code === "ECONNABORTED") return "The server took too long to answer. Please retry.";
+  return fallback;
+}
+
+export const getErrorCode = (err) => err?.response?.data?.code || "";
+export const getErrorStatus = (err) => err?.response?.status || 0;
 
 export default api;

@@ -1,8 +1,35 @@
-import api from "./api.js";
+import api, { unwrap } from "./api.js";
 
-export const login = (email, password) => api.post("/auth/login", { email, password }).then((r) => r.data.data);
-export const register = (payload) => api.post("/auth/register", payload).then((r) => r.data.data);
-export const me = () => api.get("/auth/me").then((r) => r.data.data);
-export const changePassword = (payload) => api.post("/auth/change-password", payload).then((r) => r.data.data);
-export const forgotPassword = (email) => api.post("/auth/forgot-password", { email }).then((r) => r.data);
-export const resetPassword = (payload) => api.post("/auth/reset-password", payload).then((r) => r.data);
+// OWNER: Junaid
+// One function per API call. Pages import from here and NEVER call axios/fetch directly.
+// Every function returns the "data" part of { success, data, message, code }. Errors are thrown: use getErrorMessage(err).
+
+// POST /auth/register  (Student: JSON object. Company: FormData with proof file (field name 'file'). role = Student | CompanyCoordinator only)
+export const register = (payload) =>
+  payload instanceof FormData
+    ? api.post("/auth/register", payload, { headers: { "Content-Type": "multipart/form-data" } }).then(unwrap)
+    : api.post("/auth/register", payload).then(unwrap);
+
+// POST /auth/login  ({ email, password } -> { token, user:{ id,name,email,role,mustChangePassword } })
+export const login = (body) => api.post("/auth/login", body).then(unwrap);
+
+// GET /auth/verify-email/:token  (activates account)
+export const verifyEmail = (token) => api.get(`/auth/verify-email/${token}`).then(unwrap);
+
+// POST /auth/resend-verification  ({ email }  generic response)
+export const resendVerification = (body) => api.post("/auth/resend-verification", body).then(unwrap);
+
+// POST /auth/forgot-password  ({ email }  same message always)
+export const forgotPassword = (body) => api.post("/auth/forgot-password", body).then(unwrap);
+
+// POST /auth/reset-password  ({ token, password })
+export const resetPassword = (body) => api.post("/auth/reset-password", body).then(unwrap);
+
+// GET /auth/me  (current user + profile)
+export const me = () => api.get("/auth/me").then(unwrap);
+
+// POST /auth/change-password  ({ oldPassword, newPassword })
+export const changePassword = (body) => api.post("/auth/change-password", body).then(unwrap);
+
+// POST /auth/logout  (client also clears token)
+export const logout = () => api.post("/auth/logout").then(unwrap);

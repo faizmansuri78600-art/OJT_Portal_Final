@@ -54,10 +54,18 @@ After that: answer ONE task at a time, give complete code for every changed file
 
 let parts = [];
 if (frontend) {
-  const fe = read("05_FRONTEND.md").split("\n").filter((l, i) => i < 6 || !l.startsWith("|") || l.includes(name) || l.startsWith("| Role") || l.startsWith("|---")).join("\n");
-  const api = read("03_API_MAP.md");
-  const apiHead = api.split("\n").filter((l) => !l.startsWith("|") || l.startsWith("| Owner") || l.startsWith("|---") || l.includes("| " + name + " |")).join("\n");
-  parts = [header, "# FRONTEND MODE: design system not final, build structure/data/states only, no styling.", read("00_PROJECT_CORE.md"), section(read("02_RULES.md"), "## NEVER DO (short)", "<!--CUT-->"), fe, apiHead, "# Your module notes\n" + moduleFile];
+  // FRONTEND MODE: everything a member's AI needs for the UI. Also attach design-system/reference/homepage-mockup.jpg by hand.
+  const readRoot = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+  const fe = read("05_FRONTEND.md").split("\n").filter((l, i) => i < 8 || !l.startsWith("|") || l.includes(name) || l.startsWith("| Role") || l.startsWith("|---")).join("\n");
+  parts = [
+    header.replace("Then wait for my first task.", "Then wait for my first task. This is FRONTEND mode: obey the design system exactly (light and dark theme, Tailwind semantic classes, fixed shell sizes)."),
+    readRoot("design-system/COLOR_PALETTE.md"),
+    readRoot("design-system/DESIGN_SYSTEM.md"),
+    readRoot("docs/frontend/00_COMMON_READ_FIRST.md"),
+    readRoot("docs/frontend/members/" + member + ".md"),
+    section(read("02_RULES.md"), "## NEVER DO (short)", "<!--CUT-->"),
+    fe,
+  ];
 } else if (min) {
   parts = [header, section(read("02_RULES.md"), "## NEVER DO (short)", "<!--CUT-->"), section(read("00_PROJECT_CORE.md"), "## Roles", "## Registration scenarios"), section(read("00_PROJECT_CORE.md"), "## Status values", "## Marks"), read("07_HELPERS.md"), moduleFile, dbSubset()];
 } else {
@@ -73,4 +81,5 @@ const file = path.join(dir, member + (frontend ? "-frontend" : "") + ".md");
 fs.writeFileSync(file, out);
 console.log(`Written: ${path.relative(ROOT, file)}`);
 console.log(`Size: ${out.length} characters (about ${Math.round(out.length / 4)} tokens).`);
-if (out.length > 40000) console.log("Tip: too long for some free plans. Use --min.");
+if (out.length > 40000) console.log("Tip: too long for some free plans. Use --min (backend mode) or paste the files one by one.");
+if (frontend) console.log("Also attach the image design-system/reference/homepage-mockup.jpg and the GitHub zip to the chat.");

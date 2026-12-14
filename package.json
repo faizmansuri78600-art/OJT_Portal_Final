@@ -7,6 +7,8 @@
     "dev:frontend": "npm --prefix frontend run dev",
     "test:backend": "npm --prefix backend test",
     "build:frontend": "npm --prefix frontend run build",
-    "ai": "node scripts/make-ai-context.js"
+    "ai": "node scripts/make-ai-context.js",
+    "check:ui": "npm --prefix frontend run check:ui",
+    "ai:frontend": "node scripts/make-ai-context.js"
   }
 }

@@ -1,7 +1,8 @@
-import PagePlaceholder from "../../../components/common/PagePlaceholder.jsx";
+import NewsEventsManager from "../../../components/website/NewsEventsManager.jsx";
+import { ROLES } from "../../../constants/roles.js";
 
-// OWNER: Ayesha
+// OWNER: Ayesha (the shared component). This page only renders it.
 // Route: /admin/website/news
 export default function NewsEvents() {
-  return <PagePlaceholder title="Admin / Website / News and Events" owner="Ayesha" />;
+  return <NewsEventsManager role={ROLES.ADMIN} />;
 }

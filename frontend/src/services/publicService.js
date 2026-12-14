@@ -1,13 +1,29 @@
-import api from "./api.js";
+import api, { unwrap } from "./api.js";
 
-// Public website (no token). One function per endpoint P1 to P8.
-const data = (r) => r.data.data;
+// OWNER: Junaid
+// One function per API call. Pages import from here and NEVER call axios/fetch directly.
+// Every function returns the "data" part of { success, data, message, code }. Errors are thrown: use getErrorMessage(err).
 
-export const getSite = () => api.get("/public/site").then(data);
-export const getPage = (pageKey) => api.get(`/public/pages/${pageKey}`).then(data);
-export const getNews = (params) => api.get("/public/news", { params }).then(data);
-export const getNewsItem = (id) => api.get(`/public/news/${id}`).then(data);
-export const getFaqs = (params) => api.get("/public/faqs", { params }).then(data);
-export const getSuccessStories = () => api.get("/public/success-stories").then(data);
-export const getPartners = () => api.get("/public/partners").then(data);
-export const sendContact = (payload) => api.post("/public/contact", payload).then(data);
+// GET /public/site  (P1 allow-listed site settings)
+export const getSite = () => api.get("/public/site").then(unwrap);
+
+// GET /public/pages/:pageKey  (P2 home | about | contact, published sections only)
+export const getPage = (pageKey) => api.get(`/public/pages/${pageKey}`).then(unwrap);
+
+// GET /public/news  (P3 category, page, limit)
+export const listPublicNews = (params) => api.get("/public/news", { params }).then(unwrap);
+
+// GET /public/news/:id  (P4 404 for Draft/Archived/expired)
+export const getPublicNews = (id) => api.get(`/public/news/${id}`).then(unwrap);
+
+// GET /public/faqs  (P5)
+export const listPublicFaqs = () => api.get("/public/faqs").then(unwrap);
+
+// GET /public/success-stories  (P6)
+export const listPublicStories = () => api.get("/public/success-stories").then(unwrap);
+
+// GET /public/partners  (P7)
+export const listPublicPartners = () => api.get("/public/partners").then(unwrap);
+
+// POST /public/contact  (P8 { name, email, phone?, subject, message, website(honeypot, keep empty) })
+export const sendContactMessage = (body) => api.post("/public/contact", body).then(unwrap);
