@@ -23,6 +23,7 @@ import AuthForgotPassword from "../pages/auth/ForgotPassword.jsx";
 import AuthResetPassword from "../pages/auth/ResetPassword.jsx";
 import AuthChangePassword from "../pages/auth/ChangePassword.jsx";
 import SharedForbidden from "../pages/shared/Forbidden.jsx";
+import SharedNotFound from "../pages/shared/NotFound.jsx";
 import AdminWebMediaLibrary from "../pages/admin/website/MediaLibrary.jsx";
 import AdminDashboard from "../pages/admin/Dashboard.jsx";
 import AdminUsers from "../pages/admin/Users.jsx";
@@ -97,8 +98,8 @@ export default function AppRoutes() {
         <Route path="/faq" element={<PublicFaq />} />
         <Route path="/success-stories" element={<PublicSuccessStories />} />
       </Route>
+      <Route path="/login" element={<AuthLogin />} />{/* full-screen page, no navbar / footer */}
       <Route element={<AuthLayout />}>
-        <Route path="/login" element={<AuthLogin />} />
         <Route path="/register" element={<AuthRegister />} />
         <Route path="/verify-email/:token" element={<AuthVerifyEmail />} />
         <Route path="/forgot-password" element={<AuthForgotPassword />} />

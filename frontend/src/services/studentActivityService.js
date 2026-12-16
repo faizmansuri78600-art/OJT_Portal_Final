@@ -7,8 +7,8 @@ import api, { unwrap } from "./api.js";
 // GET /students/me/dashboard  (hours progress, pending diary, unread count)
 export const getStudentDashboard = () => api.get("/students/me/dashboard").then(unwrap);
 
-// POST /attendance  ({ date(today), status, hoursLogged, taskNote })
-export const markAttendance = (body) => api.post("/attendance", body).then(unwrap);
+// POST /attendance  ({ status, hoursLogged, taskNote }). The server uses today's date (IST)
+export const markAttendance = ({ date, ...body }) => api.post("/attendance", body).then(unwrap); // the server sets today (IST); a "date" field would be rejected, so it is dropped here
 
 // PUT /attendance/:id  (only while Pending or Rejected)
 export const updateAttendance = (id, body) => api.put(`/attendance/${id}`, body).then(unwrap);

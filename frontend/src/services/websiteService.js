@@ -102,3 +102,6 @@ export const changeFaqStatus = (id, body) => api.patch(`/admin/website/faqs/${id
 
 // DELETE /admin/website/faqs/:id  (W12 Ayesha Draft only)
 export const deleteFaq = (id) => api.delete(`/admin/website/faqs/${id}`).then(unwrap);
+
+// Compatibility name used by admin/ContactMessages.jsx (GET /admin/website/messages/:id marks New -> Read). Prefer getMessage in new code.
+export const openMessage = getMessage;
