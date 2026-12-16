@@ -27,3 +27,9 @@ export const listPublicPartners = () => api.get("/public/partners").then(unwrap)
 
 // POST /public/contact  (P8 { name, email, phone?, subject, message, website(honeypot, keep empty) })
 export const sendContactMessage = (body) => api.post("/public/contact", body).then(unwrap);
+
+// Compatibility names: the first website pages (Home, Contact) were written with these older names.
+// New code should use the names above (listPublicNews, listPublicPartners, sendContactMessage).
+export const getNews = listPublicNews;
+export const getPartners = listPublicPartners;
+export const sendContact = sendContactMessage;
