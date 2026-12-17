@@ -5,7 +5,7 @@ import useAuth from "../../hooks/useAuth.js";
 import Avatar from "../common/Avatar.jsx";
 import { ROLE_LABEL } from "../../routes/navConfig.js";
 
-export default function UserMenu() {
+export default function UserMenu({ onDark = false }) {
   const { user, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -23,13 +23,13 @@ export default function UserMenu() {
   return (
     <div className="relative" ref={ref}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}
-        className="flex h-control-sm items-center gap-2 rounded-pill pl-1 pr-2 hover:bg-surface-alt">
+        className={`flex h-control-sm items-center gap-2 rounded-pill pl-1 pr-2 ${onDark ? "hover:bg-white/10" : "hover:bg-surface-alt"}`}>
         <Avatar name={user.name} size={30} />
         <span className="hidden text-left leading-tight sm:block">
-          <span className="block max-w-[140px] truncate text-sm font-semibold text-heading">{user.name}</span>
-          <span className="block text-caption font-medium text-muted">{ROLE_LABEL[user.role]}</span>
+          <span className={`block max-w-[140px] truncate text-sm font-semibold ${onDark ? "text-white" : "text-heading"}`}>{user.name}</span>
+          <span className={`block text-caption font-medium ${onDark ? "text-sidebar-muted" : "text-muted"}`}>{ROLE_LABEL[user.role]}</span>
         </span>
-        <ChevronDown size={16} className="text-muted" aria-hidden="true" />
+        <ChevronDown size={16} className={onDark ? "text-white" : "text-muted"} aria-hidden="true" />
       </button>
       {open && (
         <div role="menu" className="absolute right-0 top-full z-topbar mt-2 w-56 rounded-md border border-line bg-surface p-1.5 shadow-card-hover">

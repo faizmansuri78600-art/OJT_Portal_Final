@@ -65,6 +65,7 @@ import CompanyEvaluation from "../pages/company/Evaluation.jsx";
 import CompanyCertificates from "../pages/company/Certificates.jsx";
 import CompanyNotifications from "../pages/company/Notifications.jsx";
 import CompanySettings from "../pages/company/Settings.jsx";
+import CompanyGate from "../components/company/CompanyGate.jsx";
 import MentorDashboard from "../pages/mentor/Dashboard.jsx";
 import MentorAssignedStudents from "../pages/mentor/AssignedStudents.jsx";
 import MentorStudentDetail from "../pages/mentor/StudentDetail.jsx";
@@ -125,23 +126,25 @@ export default function AppRoutes() {
           <Route path="settings" element={<StudentSettings />} />
         </Route>
       </Route>
-      <Route path="/company" element={<ProtectedRoute allowedRole={ROLES.COMPANY} />}>
+            <Route path="/company" element={<ProtectedRoute allowedRole={ROLES.COMPANY} />}>
         <Route element={<CompanyLayout />}>
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="pending" element={<CompanyApprovalPending />} />
-          <Route path="dashboard" element={<CompanyDashboard />} />
-          <Route path="profile" element={<CompanyCompanyProfile />} />
-          <Route path="opportunities" element={<CompanyManageOpportunities />} />
-          <Route path="opportunities/new" element={<CompanyPostOpportunity />} />
-          <Route path="opportunities/:id/edit" element={<CompanyEditOpportunity />} />
-          <Route path="applications" element={<CompanyApplications />} />
-          <Route path="applications/:id" element={<CompanyApplicantDetail />} />
-          <Route path="students" element={<CompanySelectedStudents />} />
-          <Route path="attendance" element={<CompanyAttendanceApproval />} />
-          <Route path="evaluation" element={<CompanyEvaluation />} />
-          <Route path="certificates" element={<CompanyCertificates />} />
-          <Route path="notifications" element={<CompanyNotifications />} />
-          <Route path="settings" element={<CompanySettings />} />
+          <Route element={<CompanyGate />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="pending" element={<CompanyApprovalPending />} />
+            <Route path="dashboard" element={<CompanyDashboard />} />
+            <Route path="profile" element={<CompanyCompanyProfile />} />
+            <Route path="opportunities" element={<CompanyManageOpportunities />} />
+            <Route path="opportunities/new" element={<CompanyPostOpportunity />} />
+            <Route path="opportunities/:id/edit" element={<CompanyEditOpportunity />} />
+            <Route path="applications" element={<CompanyApplications />} />
+            <Route path="applications/:id" element={<CompanyApplicantDetail />} />
+            <Route path="students" element={<CompanySelectedStudents />} />
+            <Route path="attendance" element={<CompanyAttendanceApproval />} />
+            <Route path="evaluation" element={<CompanyEvaluation />} />
+            <Route path="certificates" element={<CompanyCertificates />} />
+            <Route path="notifications" element={<CompanyNotifications />} />
+            <Route path="settings" element={<CompanySettings />} />
+          </Route>
         </Route>
       </Route>
       <Route path="/mentor" element={<ProtectedRoute allowedRole={ROLES.MENTOR} />}>

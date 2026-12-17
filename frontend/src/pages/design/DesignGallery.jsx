@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Briefcase, Users, Clock, Award, Plus } from "lucide-react";
+import { Briefcase, Users, Clock, Award, Bell, FileText, Plus } from "lucide-react";
 import {
   Button, Card, StatCard, PageHeader, StatusBadge, Input, Select, Textarea, Checkbox, DataTable, FilterBar, SearchInput,
-  Modal, ConfirmDialog, Tabs, ProgressBar, ProgressRing, Timeline, Avatar, EmptyState, ErrorState, Loader, useToast, PlainTextView,
+  Modal, ConfirmDialog, Tabs, ProgressBar, ProgressRing, ProgressPanel, Timeline, Avatar, EmptyState, ErrorState, Loader, useToast, PlainTextView,
+  SectionCard, AlertBanner, DashboardHero,
 } from "../../components/common";
 import useTheme from "../../hooks/useTheme.js";
 import { STATUS_TONE } from "../../constants/statusColors.js";
@@ -28,11 +29,22 @@ export default function DesignGallery() {
   return (
     <div className="container-page py-8">
       <PageHeader title="Design gallery" subtitle={`Theme: ${isDark ? "dark" : "light"}. Dev only.`} actions={<Button onClick={toggleTheme}>Toggle theme</Button>} />
+      <DashboardHero title="Role Dashboard" greeting="Welcome back, Name" subtitle="DashboardHero: first block of every role's dashboard page." />
+      <AlertBanner tone="warning" title="Verification pending" action={{ label: "Complete your profile", to: "/design" }} className="mb-5">AlertBanner: warning | info | danger | success.</AlertBanner>
       <div className="mb-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Applications" value="24" icon={Briefcase} hint="This month" />
-        <StatCard label="Students" value="120" icon={Users} />
-        <StatCard label="Approved hours" value="96 / 120" icon={Clock} />
-        <StatCard label="Certificates" value="8" icon={Award} />
+        <StatCard tone="blue" label="Applications" value="24" icon={FileText} to="/design" />
+        <StatCard tone="purple" label="Offers waiting" value="2" icon={Briefcase} to="/design" />
+        <StatCard tone="green" label="Approved hours" value="96 / 120" icon={Clock} to="/design" />
+        <StatCard tone="pink" label="Notifications" icon={Bell} to="/design" hint="No value = em dash" />
+      </div>
+      <div className="mb-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Students" value="120" icon={Users} hint="No link: no arrow" />
+        <StatCard tone="green" label="Certificates" value="8" icon={Award} />
+      </div>
+      <ProgressPanel className="mb-5" title="OJT Progress" value={96} max={120} headline="Approved training hours" caption="of 120 required hours" />
+      <div className="mb-5 grid gap-5 lg:grid-cols-2">
+        <SectionCard icon={Briefcase} title="SectionCard (empty)"><EmptyState icon={Briefcase} title="No placement yet" text="Once you are assigned to an OJT, the details will appear here." /></SectionCard>
+        <SectionCard icon={FileText} title="SectionCard (no data ring)"><div className="flex items-center gap-4"><ProgressRing value={null} /><p className="m-0 text-sm text-muted">ProgressRing with value=null shows a grey ring and an em dash.</p></div></SectionCard>
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="Buttons">
