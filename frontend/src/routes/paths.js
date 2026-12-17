@@ -94,3 +94,6 @@ export const PATHS = {
 // buildPath("/student/diary/:weekNo", { weekNo: 3 }) -> "/student/diary/3"
 export const buildPath = (pattern, params = {}) =>
   pattern.replace(/:(\w+)/g, (_, key) => encodeURIComponent(params[key] ?? ""));
+
+// Used by the public Home page: /news/NW001
+export const newsDetailPath = (id) => buildPath(PATHS.PUBLIC.NEWS_DETAIL, { id });

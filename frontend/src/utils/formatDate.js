@@ -20,3 +20,10 @@ export const todayIST = () => new Date().toLocaleDateString("en-CA", { timeZone:
 
 // 96 / 120 hrs
 export const formatHours = (done, total) => `${done ?? 0} / ${total ?? 0} hrs`;
+
+// Date part of a timestamp or date-only string, in IST: "15 Sep 2026" (used by the public Home news list)
+export const formatDateIST = (value) => {
+  if (!value) return "-";
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return formatDateOnly(value);
+  return new Date(value).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" });
+};

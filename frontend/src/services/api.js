@@ -36,11 +36,12 @@ export function getErrorMessage(err, fallback = "Something went wrong. Please tr
 export const getErrorCode = (err) => err?.response?.data?.code || "";
 export const getErrorStatus = (err) => err?.response?.status || 0;
 
-// Turns a path returned by the API (for example "/uploads/site/logo.png") into a full URL for <img src>.
-export const assetUrl = (path) => {
-  if (!path) return "";
-  if (/^https?:\/\//i.test(path)) return path;
-  return `${api.defaults.baseURL.replace(/\/api\/?$/, "")}${path.startsWith("/") ? path : `/${path}`}`;
-};
-
 export default api;
+
+// Public website images: the API returns paths like "/public-media/abc.jpg". Turn them into a full URL (origin of VITE_API_URL).
+export function assetUrl(path) {
+  if (!path) return "";
+  if (/^(https?:)?\/\//i.test(path) || path.startsWith("data:")) return path;
+  const origin = String(api.defaults.baseURL || "").replace(/\/api\/?$/, "");
+  return `${origin}${path.startsWith("/") ? "" : "/"}${path}`;
+}
