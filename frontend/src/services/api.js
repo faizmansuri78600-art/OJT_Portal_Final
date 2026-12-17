@@ -36,4 +36,11 @@ export function getErrorMessage(err, fallback = "Something went wrong. Please tr
 export const getErrorCode = (err) => err?.response?.data?.code || "";
 export const getErrorStatus = (err) => err?.response?.status || 0;
 
+// Turns a path returned by the API (for example "/uploads/site/logo.png") into a full URL for <img src>.
+export const assetUrl = (path) => {
+  if (!path) return "";
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${api.defaults.baseURL.replace(/\/api\/?$/, "")}${path.startsWith("/") ? path : `/${path}`}`;
+};
+
 export default api;
