@@ -5,7 +5,7 @@ import { asItems } from "../../utils/data.js";
 import * as notificationService from "../../services/notificationService.js";
 
 // Bell with unread count. Links to the role's Notifications page. If the API fails the bell still shows (no number).
-export default function NotificationBell({ to }) {
+export default function NotificationBell({ to, onDark = false }) {
   const [unread, setUnread] = useState(0);
   useEffect(() => {
     let alive = true;
@@ -15,7 +15,7 @@ export default function NotificationBell({ to }) {
     return () => { alive = false; };
   }, []);
   return (
-    <Link to={to} className="btn-icon relative" aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}>
+    <Link to={to} className={onDark ? "chrome-btn relative" : "btn-icon relative"} aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}>
       <Bell size={20} aria-hidden="true" />
       {unread > 0 && (
         <span className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-danger-solid px-1 text-[10px] font-bold text-white">

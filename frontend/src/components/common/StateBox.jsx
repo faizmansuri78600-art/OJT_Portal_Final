@@ -5,16 +5,20 @@ import Button from "./Button.jsx";
 export function Loader({ text = "Loading..." }) {
   return (
     <div className="state-box" role="status" aria-live="polite">
-      <Loader2 size={40} className="animate-spin text-ice-400" aria-hidden="true" />
+      <Loader2 size={40} className="animate-spin text-link" aria-hidden="true" />
       <p className="m-0 text-sm text-muted">{text}</p>
     </div>
   );
 }
 
-export function EmptyState({ title = "Nothing here yet", text, action }) {
+// Empty block (design v2.1): soft round icon, bold title, one helpful sentence. Pass an icon that fits the block.
+//   <EmptyState icon={Briefcase} title="No placement yet" text="Once you are assigned to an OJT, the details will appear here." />
+export function EmptyState({ icon: Icon = Inbox, title = "Nothing here yet", text, action }) {
   return (
     <div className="state-box">
-      <Inbox size={48} className="text-ice-400" aria-hidden="true" />
+      <span className="grid h-16 w-16 place-items-center rounded-full bg-tint-blue-chip text-tint-blue-icon">
+        <Icon size={32} aria-hidden="true" />
+      </span>
       <p className="m-0 text-base font-bold text-heading">{title}</p>
       {text && <p className="m-0 max-w-md text-sm text-muted">{text}</p>}
       {action}
@@ -33,10 +37,10 @@ export function ErrorState({ message = "Something went wrong", onRetry }) {
   );
 }
 
-// <DataState loading={loading} error={error} onRetry={reload} empty={!data?.items?.length} emptyTitle="No applications yet">...</DataState>
-export default function DataState({ loading, error, onRetry, empty, emptyTitle, emptyText, emptyAction, children }) {
+// <DataState loading={loading} error={error} onRetry={reload} empty={!data?.items?.length} emptyIcon={FileText} emptyTitle="No applications yet">...</DataState>
+export default function DataState({ loading, error, onRetry, empty, emptyIcon, emptyTitle, emptyText, emptyAction, children }) {
   if (loading) return <Loader />;
   if (error) return <ErrorState message={error} onRetry={onRetry} />;
-  if (empty) return <EmptyState title={emptyTitle} text={emptyText} action={emptyAction} />;
+  if (empty) return <EmptyState icon={emptyIcon} title={emptyTitle} text={emptyText} action={emptyAction} />;
   return children;
 }

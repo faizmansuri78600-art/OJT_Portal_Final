@@ -7,7 +7,7 @@
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
-  --c-page: 234 244 254;          /* ice-100  #EAF4FE */
+  --c-page: 245 249 254;          /* #F5F9FE  very light ice (dashboard reference: #F7FAFE) */
   --c-surface: 251 253 255;       /* #FBFDFF cards, topbar, modals */
   --c-surface-alt: 244 250 255;   /* ice-50   feature cards, table header hover */
   --c-line: 214 232 250;          /* ice-200  borders, dividers */
@@ -23,13 +23,22 @@
   --c-primary-hover: 8 78 176;
   --c-on-primary: 255 255 255;
 
-  --c-sidebar: 0 27 70;           /* navy-950 */
-  --c-sidebar-hover: 1 47 109;    /* navy-800 */
-  --c-sidebar-text: 191 215 245;  /* on-dark-body */
-  --c-sidebar-muted: 143 176 220;
+  --c-section-head: 226 241 253;  /* #E2F1FD  header band of SectionCard (dashboard reference) */
+
+  --c-topbar: 1 43 98;            /* #012B62  dashboard chrome (topbar + sidebar), sampled from reference */
+  --c-sidebar: 1 43 98;           /* #012B62 */
+  --c-sidebar-hover: 9 58 125;    /* #093A7D */
+  --c-sidebar-text: 255 255 255;  /* white */
+  --c-sidebar-muted: 191 215 245; /* #BFD7F5 */
+
+  /* Stat-card tints (dashboard reference): bg = card, chip = icon square + border, icon = icon stroke */
+  --c-tint-blue-bg: 234 245 253;   --c-tint-blue-chip: 225 241 253;   --c-tint-blue-icon: 3 107 233;
+  --c-tint-purple-bg: 251 249 253; --c-tint-purple-chip: 240 233 253; --c-tint-purple-icon: 77 18 221;
+  --c-tint-green-bg: 238 254 246;  --c-tint-green-chip: 225 252 232;  --c-tint-green-icon: 10 138 4;
+  --c-tint-pink-bg: 253 241 252;   --c-tint-pink-chip: 254 233 245;   --c-tint-pink-icon: 217 0 90;
 
   --c-success-bg: 220 252 231; --c-success-text: 22 101 52;  --c-success-dot: 22 163 74;
-  --c-warning-bg: 254 243 199; --c-warning-text: 146 64 14;  --c-warning-dot: 217 119 6;
+  --c-warning-bg: 253 245 228; --c-warning-text: 146 64 14;  --c-warning-dot: 217 119 6;   /* bg #FDF5E4 = reference banner */
   --c-danger-bg: 254 226 226;  --c-danger-text: 153 27 27;   --c-danger-dot: 220 38 38;  --c-danger-solid: 153 27 27;
   --c-info-bg: 219 234 254;    --c-info-text: 30 64 175;     --c-info-dot: 37 99 235;
   --c-accent-bg: 207 250 254;  --c-accent-text: 21 94 117;   --c-accent-dot: 8 145 178;
@@ -58,10 +67,18 @@
   --c-primary-hover: 52 133 240;
   --c-on-primary: 255 255 255;
 
+  --c-section-head: 20 48 92;     /* #14305C */
+
+  --c-topbar: 3 11 26;            /* #030B1A */
   --c-sidebar: 3 11 26;           /* #030B1A */
   --c-sidebar-hover: 13 33 66;
-  --c-sidebar-text: 191 215 245;
-  --c-sidebar-muted: 143 176 220;
+  --c-sidebar-text: 255 255 255;
+  --c-sidebar-muted: 191 215 245;
+
+  --c-tint-blue-bg: 15 40 82;      --c-tint-blue-chip: 22 58 112;     --c-tint-blue-icon: 109 179 255;
+  --c-tint-purple-bg: 30 28 72;    --c-tint-purple-chip: 46 40 102;   --c-tint-purple-icon: 183 158 255;
+  --c-tint-green-bg: 14 50 52;     --c-tint-green-chip: 18 68 64;     --c-tint-green-icon: 74 222 128;
+  --c-tint-pink-bg: 52 28 64;      --c-tint-pink-chip: 72 34 80;      --c-tint-pink-icon: 255 128 180;
 
   --c-success-bg: 15 62 68;    --c-success-text: 134 239 172; --c-success-dot: 74 222 128;
   --c-warning-bg: 58 52 53;    --c-warning-text: 252 211 77;  --c-warning-dot: 251 191 36;

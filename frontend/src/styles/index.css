@@ -83,12 +83,25 @@
 
   /* Dashboard shell pieces (sizes are fixed tokens: do not change per module) */
   .nav-item { @apply flex h-11 items-center gap-3 rounded-md px-3 text-sm font-semibold text-sidebar-text transition hover:bg-sidebar-hover hover:text-white; }
-  .nav-item-active { @apply bg-portal-card text-white shadow-card; }
+  .nav-item-active, .nav-item-active:hover { @apply bg-cyan-300 text-navy-950 shadow-card; }   /* cyan pill = the ONE cyan element of the sidebar */
+  .theme-switch { @apply flex h-10 w-full items-center rounded-pill border border-white/25 p-1; }
+  .theme-switch-btn { @apply inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-pill text-caption text-sidebar-text transition hover:text-white; }
+  .theme-switch-btn-active { @apply bg-white text-navy-950 hover:text-navy-950; }
+  .chrome-btn { @apply inline-flex h-control-sm w-control-sm items-center justify-center rounded-md border border-white/30 text-white transition hover:bg-white/10; }
   .nav-group-title { @apply px-3 pb-1 pt-4 text-caption uppercase tracking-wide text-sidebar-muted; }
   .state-box { @apply flex flex-col items-center justify-center gap-2 px-5 py-10 text-center; }
   .overlay { @apply fixed inset-0 z-overlay flex items-center justify-center bg-[var(--overlay)] p-4; }
   .progress-track { @apply h-2.5 w-full overflow-hidden rounded-pill bg-line; }
   .progress-fill { @apply h-full rounded-pill bg-brand-500 transition-all; }
+
+  /* Dashboard blocks (reference: student-dashboard-reference.png) */
+  .section-card { @apply overflow-hidden rounded-lg border border-line bg-surface shadow-card; }
+  .section-card-head { @apply flex items-center justify-between gap-3 bg-section-head px-4 py-2.5; }
+  .stat-card { @apply flex items-center gap-4 rounded-lg border p-4 shadow-card transition duration-200; }
+  .stat-card-link { @apply hover:-translate-y-0.5 hover:shadow-card-hover; }
+  .alert-banner { @apply flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border px-4 py-3 text-sm; }
+  .hero-card { @apply relative mb-5 overflow-hidden rounded-lg border border-line bg-gradient-to-r from-surface to-section-head shadow-card; }
+  .title-underline { @apply mb-4 mt-1 block h-1 w-14 rounded-pill bg-cyan-300; }
 
   /* Public bands: navy in BOTH themes */
   .hero-band { @apply bg-navy-950 text-white; }
