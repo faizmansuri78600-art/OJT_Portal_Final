@@ -1,174 +1,95 @@
-
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  Briefcase,
-  CheckCircle2,
-  Clock3,
-  FileEdit,
-  Pencil,
-  Plus,
-  Send,
-  XCircle,
-  Eye,
-  Trash2,
-} from "lucide-react";
-
-import {
-  Button,
-  Card,
-  ConfirmDialog,
-  DataState,
-  DataTable,
-  FilterBar,
-  IconButton,
-  PageHeader,
-  SearchInput,
-  Select,
-  StatCard,
-  useToast,
-} from "../../components/common";
-
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { Briefcase, ChevronLeft, ChevronRight, Eye, Pause, Pencil, Play, Plus, Send, X, XCircle } from "lucide-react";
+import { Button, Card, ConfirmDialog, DataTable, IconButton, PageHeader, SearchInput, Select, StatCard, StatusBadge, useToast } from "../../components/common";
 import useFetch from "../../hooks/useFetch.js";
-import usePagination from "../../hooks/usePagination.js";
-
 import { buildPath, PATHS } from "../../routes/paths.js";
 import { getErrorMessage } from "../../services/api.js";
 import * as companyService from "../../services/companyService.js";
-
+import { cn } from "../../utils/cn.js";
 import { asItems, idOf } from "../../utils/data.js";
-import { formatDateOnly } from "../../utils/formatDate.js";
+import { formatDateOnly, todayIST } from "../../utils/formatDate.js";
 
-const STATUS_OPTIONS = [
-  { value: "", label: "All Status" },
-  { value: "Open", label: "Active" },
-  { value: "Draft", label: "Draft" },
-  { value: "Closed", label: "Closed" },
-];
+// OWNER: Hafsa | Route: /company/opportunities
+// Data: GET /company/opportunities, PATCH /opportunities/:id/publish, PATCH /opportunities/:id/close
+// Backend has no Program field, no Expired status and no delete (rule S18):
+//  - Program column/filter shows Mode (Onsite / Remote / Hybrid)
+//  - Expired = Open opportunity whose deadline has passed (computed from lastDate)
+//  - red button = Close (Open) or Publish (Draft)
 
-const MODE_OPTIONS = [
-  { value: "", label: "All Modes" },
-  { value: "onsite", label: "Onsite" },
-  { value: "remote", label: "Remote" },
-  { value: "hybrid", label: "Hybrid" },
-];
+const PAGE_SIZE = 5;
+const MODE_LABEL = { onsite: "Onsite", remote: "Remote", hybrid: "Hybrid" };
+const STATUS_OPTIONS = ["Active", "Draft", "Closed", "Expired"];
+const MODE_OPTIONS = Object.entries(MODE_LABEL).map(([value, label]) => ({ value, label }));
+const TAB_TO_FILTER = { Open: "Active", Draft: "Draft", Closed: "Closed" };
 
-const MODE_STYLES = {
-  onsite: "bg-tint-blue-chip text-tint-blue-icon",
-  remote: "bg-tint-purple-chip text-tint-purple-icon",
-  hybrid: "bg-tint-green-chip text-tint-green-icon",
-};
+function viewStatus(o, today) {
+  if (o.status === "Open") return o.lastDate && o.lastDate < today ? "Expired" : "Active";
+  return o.status;
+}
 
-const STATUS_STYLES = {
-  Open: "bg-tint-green-chip text-tint-green-icon",
-  Draft: "bg-tint-purple-chip text-tint-purple-icon",
-  Closed: "bg-surface-alt text-muted",
-};
+const STATUS_ICON = { Active: Play, Closed: Pause, Expired: XCircle, Draft: Pencil };
+function ViewBadge({ view }) {
+  const Icon = STATUS_ICON[view];
+  const status = view === "Active" ? "Open" : view;
+  return <StatusBadge status={status} label={<>{Icon && <Icon size={12} aria-hidden="true" />}{view}</>} />;
+}
+
+async function loadAll() {
+  const first = await companyService.listMyOpportunities({ page: 1, limit: 100 });
+  let items = asItems(first);
+  const total = first?.total ?? items.length;
+  for (let page = 2; items.length < total && page <= 20; page += 1) {
+    const more = asItems(await companyService.listMyOpportunities({ page, limit: 100 }));
+    if (!more.length) break;
+    items = items.concat(more);
+  }
+  return items;
+}
 
 export default function ManageOpportunities() {
   const navigate = useNavigate();
   const toast = useToast();
-
-  const pg = usePagination(5);
-
+  const [params] = useSearchParams();
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
-  const [mode, setMode] = useState("");
+  const [statusFilter, setStatusFilter] = useState(TAB_TO_FILTER[params.get("tab")] || "");
+  const [modeFilter, setModeFilter] = useState("");
+  const [page, setPage] = useState(1);
   const [closing, setClosing] = useState(null);
   const [busyId, setBusyId] = useState(null);
 
-  // Dashboard statistics from backend
-  const dashboard = useFetch(
-    () => companyService.getCompanyDashboard()
-  );
+  const { data, loading, error, reload } = useFetch(loadAll, []);
+  const today = todayIST();
 
-  // Opportunities from backend
-  const {
-    data,
-    loading,
-    error,
-    reload,
-  } = useFetch(
-    () =>
-      companyService.listMyOpportunities({
-        ...(status ? { status } : {}),
-        page: pg.page,
-        limit: pg.limit,
-      }),
-    [status, pg.page]
-  );
+  const all = useMemo(() => (data || []).map((o) => ({ ...o, _view: viewStatus(o, today) })), [data, today]);
+  const count = (v) => all.filter((o) => o._view === v).length;
 
-  const opportunities = asItems(data);
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return all.filter((o) => (
+      (!q || String(o.title || "").toLowerCase().includes(q) || String(idOf(o) || "").toLowerCase().includes(q))
+      && (!statusFilter || o._view === statusFilter)
+      && (!modeFilter || o.mode === modeFilter)
+    ));
+  }, [all, search, statusFilter, modeFilter]);
 
-  // Local search and mode filtering
-  const filteredRows = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const current = Math.min(page, pages);
+  const from = (current - 1) * PAGE_SIZE;
+  const rows = filtered.slice(from, from + PAGE_SIZE).map((o, i) => ({ ...o, _no: from + i + 1 }));
+  const firstShown = filtered.length ? from + 1 : 0;
+  const lastShown = from + rows.length;
+  const windowStart = Math.max(1, Math.min(current - 2, pages - 4));
+  const numbers = Array.from({ length: Math.min(5, pages) }, (_, i) => windowStart + i);
 
-    return opportunities
-      .filter((row) => {
-        const matchesSearch =
-          !keyword ||
-          String(row.title || "")
-            .toLowerCase()
-            .includes(keyword) ||
-          String(idOf(row) || "")
-            .toLowerCase()
-            .includes(keyword);
+  const onFilter = (setter) => (value) => { setter(value); setPage(1); };
 
-        const matchesMode =
-          !mode ||
-          String(row.mode || "").toLowerCase() === mode;
-
-        return matchesSearch && matchesMode;
-      })
-      .map((row, index) => ({
-        ...row,
-        displayNumber:
-          (pg.page - 1) * pg.limit + index + 1,
-      }));
-  }, [opportunities, search, mode, pg.page, pg.limit]);
-
-  // Status counts from backend dashboard
-  const counts =
-    dashboard.data?.opportunitiesByStatus || {};
-
-  const total =
-    Number(counts.Draft || 0) +
-    Number(counts.Open || 0) +
-    Number(counts.Closed || 0);
-
-  const handleStatusChange = (event) => {
-    setStatus(event.target.value);
-    pg.reset();
-  };
-
-  const handleSearchChange = (value) => {
-    setSearch(value);
-    pg.reset();
-  };
-
-  const handleModeChange = (event) => {
-    setMode(event.target.value);
-    pg.reset();
-  };
-
-  // Publish a Draft opportunity
-  const handlePublish = async (row) => {
-    const id = idOf(row);
-
-    if (!id || busyId) return;
-
-    setBusyId(id);
-
+  const publish = async (row) => {
+    setBusyId(idOf(row));
     try {
-      await companyService.publishOpportunity(id);
-
-      toast.success("Opportunity published successfully.");
-
-      await Promise.all([
-        reload(),
-        dashboard.reload(),
-      ]);
+      await companyService.publishOpportunity(idOf(row));
+      toast.success("Opportunity published");
+      await reload();
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -176,289 +97,87 @@ export default function ManageOpportunities() {
     }
   };
 
-  // Close an active opportunity
-  const handleClose = async () => {
-    if (!closing) return;
-
-    const id = idOf(closing);
-
-    if (!id || busyId) return;
-
-    setBusyId(id);
-
+  const close = async () => {
     try {
-      await companyService.closeOpportunity(id);
-
-      toast.success("Opportunity closed successfully.");
-
+      await companyService.closeOpportunity(idOf(closing));
+      toast.success("Opportunity closed. Existing applications are not affected.");
       setClosing(null);
-
-      await Promise.all([
-        reload(),
-        dashboard.reload(),
-      ]);
+      await reload();
     } catch (err) {
       toast.error(getErrorMessage(err));
-    } finally {
-      setBusyId(null);
     }
   };
 
-  // Table columns
   const columns = [
-    {
-      key: "displayNumber",
-      header: "#",
-    },
-    {
-      key: "title",
-      header: "Opportunity Title",
-      render: (row) => (
-        <span className="font-semibold text-heading">
-          {row.title || "-"}
-        </span>
-      ),
-    },
-    {
-      key: "mode",
-      header: "Mode",
-      render: (row) => {
-        const value = String(row.mode || "").toLowerCase();
-
-        return (
-          <span
-            className={`inline-flex rounded-pill px-3 py-1 text-xs font-bold capitalize ${
-              MODE_STYLES[value] ||
-              "bg-surface-alt text-body"
-            }`}
-          >
-            {row.mode || "-"}
-          </span>
-        );
-      },
-    },
-    {
-      key: "seats",
-      header: "Positions",
-      render: (row) => row.seats ?? 0,
-    },
-    {
-      key: "applicantCount",
-      header: "Applications",
-      render: (row) => row.applicantCount ?? 0,
-    },
-    {
-      key: "postedOn",
-      header: "Posted On",
-      render: (row) => formatDateOnly(row.postedOn),
-    },
-    {
-      key: "lastDate",
-      header: "Deadline",
-      render: (row) => formatDateOnly(row.lastDate),
-    },
-    {
-      key: "status",
-      header: "Status",
-      render: (row) => (
-        <span
-          className={`inline-flex rounded-pill px-3 py-1 text-xs font-bold ${
-            STATUS_STYLES[row.status] ||
-            "bg-surface-alt text-body"
-          }`}
-        >
-          {row.status === "Open"
-            ? "Active"
-            : row.status || "-"}
-        </span>
-      ),
-    },
-    {
-      key: "actions",
-      header: "Action",
-      render: (row) => (
-        <div className="flex items-center gap-2">
-          {/* View: no separate opportunity-detail endpoint/page is defined */}
-          <IconButton
-            icon={Eye}
-            label="Opportunity details are not available"
-            disabled
-            className="bg-tint-blue-bg text-tint-blue-icon opacity-60"
-          />
-
-          {/* Edit */}
-          {(row.status === "Draft" ||
-            row.status === "Open") && (
-            <IconButton
-              icon={Pencil}
-              label={`Edit ${row.title}`}
-              disabled={Boolean(busyId)}
-              className="bg-surface-alt text-heading hover:bg-tint-blue-bg"
-              onClick={() =>
-                navigate(
-                  buildPath(
-                    PATHS.COMPANY.EDIT_OPPORTUNITY,
-                    { id: idOf(row) }
-                  )
-                )
-              }
-            />
-          )}
-
-          {/* Close active opportunity */}
-          {row.status === "Open" && (
-            <IconButton
-              icon={XCircle}
-              label={`Close ${row.title}`}
-              disabled={Boolean(busyId)}
-              className="bg-tint-pink-bg text-tint-pink-icon"
-              onClick={() => setClosing(row)}
-            />
-          )}
-
-          {/* Publish draft */}
-          {row.status === "Draft" && (
-            <IconButton
-              icon={Send}
-              label={`Publish ${row.title}`}
-              disabled={Boolean(busyId)}
-              className="bg-tint-green-bg text-tint-green-icon"
-              onClick={() => handlePublish(row)}
-            />
-          )}
-
-          {/* Delete is unavailable in the backend */}
-          <IconButton
-            icon={Trash2}
-            label="Deletion is unavailable"
-            disabled
-            className="bg-tint-pink-bg text-tint-pink-icon opacity-60"
-          />
-        </div>
-      ),
-    },
+    { key: "_no", header: "#" },
+    { key: "title", header: "Opportunity Title", render: (r) => <span className="font-semibold text-heading">{r.title}</span> },
+    { key: "mode", header: "Mode", render: (r) => (r.mode
+      ? <span className="inline-flex rounded-pill bg-tint-blue-chip px-3 py-1 text-caption font-semibold text-tint-blue-icon">{MODE_LABEL[r.mode] || r.mode}</span>
+      : "-") },
+    { key: "seats", header: "Positions", render: (r) => r.seats ?? "-" },
+    { key: "applicantCount", header: "Applications", render: (r) => r.applicantCount ?? 0 },
+    { key: "postedOn", header: "Posted On", render: (r) => formatDateOnly(r.postedOn) },
+    { key: "lastDate", header: "Deadline", render: (r) => formatDateOnly(r.lastDate) },
+    { key: "status", header: "Status", render: (r) => <ViewBadge view={r._view} /> },
+    { key: "actions", header: "Action", render: (r) => (
+      <div className="flex items-center gap-2">
+        <IconButton icon={Eye} label="View applications" className="rounded-md bg-tint-blue-chip text-tint-blue-icon hover:bg-tint-blue-chip"
+          onClick={() => navigate(`${PATHS.COMPANY.APPLICATIONS}?opportunityId=${idOf(r)}`)} />
+        <IconButton icon={Pencil} label="Edit opportunity" className="rounded-md border border-line bg-surface text-heading"
+          onClick={() => navigate(buildPath(PATHS.COMPANY.EDIT_OPPORTUNITY, { id: idOf(r) }))} />
+        {r.status === "Open" && (
+          <IconButton icon={X} label="Close opportunity" className="rounded-md bg-tint-pink-chip text-tint-pink-icon hover:bg-tint-pink-chip" onClick={() => setClosing(r)} />
+        )}
+        {r.status === "Draft" && (
+          <IconButton icon={Send} label="Publish opportunity" disabled={busyId === idOf(r)} className="rounded-md bg-tint-green-chip text-tint-green-icon hover:bg-tint-green-chip" onClick={() => publish(r)} />
+        )}
+      </div>
+    ) },
   ];
 
   return (
-    <div className="space-y-5">
-      {/* Page title */}
-      <PageHeader
-        title="Manage Opportunities"
-        subtitle="Create, edit and track your internship opportunities."
-        actions={
-          <Button
-            icon={Plus}
-            onClick={() =>
-              navigate(PATHS.COMPANY.POST_OPPORTUNITY)
-            }
-          >
-            Post Opportunity
-          </Button>
-        }
-      />
+    <div>
+      <PageHeader title="Manage Opportunities" subtitle="Create, edit and track your internship opportunities." />
 
-      {/* Statistics cards */}
-      <DataState
-        loading={dashboard.loading}
-        error={dashboard.error}
-        onRetry={dashboard.reload}
-        empty={!dashboard.data}
-        emptyTitle="Dashboard statistics unavailable"
-      >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            tone="blue"
-            icon={Briefcase}
-            label="Total Opportunities"
-            value={total}
-          />
+      <div className="mb-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard tone="blue" icon={Briefcase} label="Total Opportunities" value={loading || error ? null : all.length} />
+        <StatCard tone="green" icon={Play} label="Active" value={loading || error ? null : count("Active")} />
+        <StatCard tone="purple" icon={Pause} label="Closed" value={loading || error ? null : count("Closed")} />
+        <StatCard tone="pink" icon={XCircle} label="Expired" value={loading || error ? null : count("Expired")} />
+      </div>
 
-          <StatCard
-            tone="green"
-            icon={CheckCircle2}
-            label="Active"
-            value={counts.Open ?? 0}
-          />
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <SearchInput value={search} onChange={onFilter(setSearch)} placeholder="Search by title or ID..." label="Search opportunities" />
+        <Select fieldClassName="mb-0 w-44" aria-label="Filter by status" value={statusFilter} placeholder="All Status" options={STATUS_OPTIONS}
+          onChange={(e) => onFilter(setStatusFilter)(e.target.value)} />
+        <Select fieldClassName="mb-0 w-44" aria-label="Filter by mode" value={modeFilter} placeholder="All Modes" options={MODE_OPTIONS}
+          onChange={(e) => onFilter(setModeFilter)(e.target.value)} />
+        <Button className="ml-auto" icon={Plus} onClick={() => navigate(PATHS.COMPANY.POST_OPPORTUNITY)}>Post Opportunity</Button>
+      </div>
 
-          <StatCard
-            tone="purple"
-            icon={FileEdit}
-            label="Draft"
-            value={counts.Draft ?? 0}
-          />
-
-          <StatCard
-            tone="pink"
-            icon={Clock3}
-            label="Closed"
-            value={counts.Closed ?? 0}
-          />
-        </div>
-      </DataState>
-
-      {/* Search, filters and table */}
-      <Card>
-        <FilterBar>
-          <SearchInput
-            value={search}
-            onChange={handleSearchChange}
-            placeholder="Search by title or ID..."
-            label="Search opportunities"
-          />
-
-          <div className="w-full sm:w-44">
-            <Select
-              aria-label="Filter by status"
-              value={status}
-              onChange={handleStatusChange}
-              options={STATUS_OPTIONS}
-            />
+      <Card className="p-0">
+        <DataTable columns={columns} rows={rows} loading={loading} error={error} onRetry={reload}
+          emptyTitle={all.length ? "No opportunities match your search" : "No opportunities yet"}
+          emptyText={all.length ? "Try a different search or filter." : "Click Post Opportunity to create your first one."} />
+        {!loading && !error && filtered.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-4 pt-2">
+            <p className="m-0 text-sm text-body">Showing {firstShown}&ndash;{lastShown} of {filtered.length} opportunities</p>
+            {pages > 1 && (
+              <nav className="flex items-center gap-1.5" aria-label="Pagination">
+                <button type="button" className="page-btn" disabled={current <= 1} onClick={() => setPage(current - 1)} aria-label="Previous page"><ChevronLeft size={16} /></button>
+                {numbers.map((n) => (
+                  <button key={n} type="button" className={cn("page-btn", n === current && "page-btn-active")} aria-current={n === current ? "page" : undefined} onClick={() => setPage(n)}>{n}</button>
+                ))}
+                <button type="button" className="page-btn" disabled={current >= pages} onClick={() => setPage(current + 1)} aria-label="Next page"><ChevronRight size={16} /></button>
+              </nav>
+            )}
           </div>
-
-          <div className="w-full sm:w-44">
-            <Select
-              aria-label="Filter by mode"
-              value={mode}
-              onChange={handleModeChange}
-              options={MODE_OPTIONS}
-            />
-          </div>
-        </FilterBar>
-
-        {/* Opportunities table */}
-        <DataTable
-          columns={columns}
-          rows={filteredRows}
-          loading={loading}
-          error={error}
-          onRetry={reload}
-          page={data?.page ?? pg.page}
-          limit={data?.limit ?? pg.limit}
-          total={data?.total ?? 0}
-          onPageChange={
-            search.trim() || mode
-              ? undefined
-              : pg.setPage
-          }
-          emptyTitle="No opportunities found"
-          emptyText={
-            search || mode
-              ? "No opportunities match your current filters on this page."
-              : "Post your first opportunity to start receiving applications."
-          }
-        />
+        )}
       </Card>
 
-      {/* Close opportunity confirmation */}
-      <ConfirmDialog
-        open={Boolean(closing)}
-        title="Close Opportunity"
-        danger
-        confirmLabel="Close Opportunity"
-        message={`Students will no longer be able to apply to "${closing?.title}". Existing applications will remain unchanged.`}
-        onConfirm={handleClose}
-        onClose={() => setClosing(null)}
-      />
+      <ConfirmDialog open={Boolean(closing)} title="Close opportunity" danger confirmLabel="Close opportunity"
+        message={`Students will no longer be able to apply to "${closing?.title}". Existing applications stay as they are.`}
+        onConfirm={close} onClose={() => setClosing(null)} />
     </div>
   );
 }
