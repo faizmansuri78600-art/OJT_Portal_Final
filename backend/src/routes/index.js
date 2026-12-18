@@ -1,5 +1,6 @@
 const router = require("express").Router();
-
+router.use("/", require("./admin-website.routes"));
+router.use("/", require("./admin-website-news.routes"));
 router.use("/", require("./auth.routes"));
 router.use("/", require("./notifications.routes"));
 router.use("/", require("./files.routes"));

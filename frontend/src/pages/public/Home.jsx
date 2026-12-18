@@ -22,7 +22,11 @@ function LatestNews() {
         {data.items.map((n) => (
           <article key={n._id} className="card news-card">
             <h3><Link to={newsDetailPath(n._id)}>{n.title}</Link></h3>
-            <p className="muted">{n.category} | {formatDateIST(n.publishedOn)}</p>
+            <p className="muted">{n.category} | {formatDateIST(
+  n.category === "Event"
+    ? n.eventDate
+    : n.publishedOn
+)}</p>
             <p>{n.summary}</p>
           </article>
         ))}
