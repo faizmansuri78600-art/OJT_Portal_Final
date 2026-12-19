@@ -1,4 +1,5 @@
-// ONE place for every URL. Sidebar and router both read from here.
+// ONE place for every URL. Sidebar (navConfig.js) and router (AppRoutes.jsx) both read from here. Never type a URL in a page:
+//   import { PATHS, buildPath } from "../../routes/paths.js";   navigate(buildPath(PATHS.STUDENT.DIARY_ENTRY, { weekNo: 3 }))
 export const PATHS = {
   PUBLIC: {
     HOME: "/",
@@ -64,6 +65,7 @@ export const PATHS = {
     MENTOR_ASSIGNMENT: "/coordinator/mentors",
     TRACKING: "/coordinator/tracking",
     ANNOUNCEMENTS: "/coordinator/announcements",
+    NEWS: "/coordinator/news",
     REPORTS: "/coordinator/reports",
     NOTIFICATIONS: "/coordinator/notifications",
   },
@@ -75,48 +77,23 @@ export const PATHS = {
     EXPORT_DATA: "/admin/export",
     SETTINGS: "/admin/settings",
     AUDIT_LOG: "/admin/audit-log",
-    WEBSITE: "/admin/website",
-    WEBSITE_PAGES: "/admin/website/pages",
-    WEBSITE_SITE: "/admin/website/site",
-    WEBSITE_NEWS: "/admin/website/news",
-    WEBSITE_FAQS: "/admin/website/faqs",
-    WEBSITE_STORIES: "/admin/website/stories",
-    WEBSITE_PARTNERS: "/admin/website/partners",
-    WEBSITE_MEDIA: "/admin/website/media",
-    WEBSITE_MESSAGES: "/admin/website/messages",
+    WEBSITE: {
+      DASHBOARD: "/admin/website",
+      PAGES: "/admin/website/pages",
+      SITE: "/admin/website/site",
+      NEWS: "/admin/website/news",
+      FAQS: "/admin/website/faqs",
+      STORIES: "/admin/website/stories",
+      PARTNERS: "/admin/website/partners",
+      MEDIA: "/admin/website/media",
+      MESSAGES: "/admin/website/messages",
+    },
   },
 };
 
-// Menus are built from PATHS (M10): the sidebar and the router can never disagree.
-export const PUBLIC_MENU = [
-  { label: "Home", path: PATHS.PUBLIC.HOME, end: true },
-  { label: "About", path: PATHS.PUBLIC.ABOUT },
-  { label: "News & Events", path: PATHS.PUBLIC.NEWS },
-  { label: "FAQ", path: PATHS.PUBLIC.FAQ },
-  { label: "Success Stories", path: PATHS.PUBLIC.SUCCESS_STORIES },
-  { label: "Contact", path: PATHS.PUBLIC.CONTACT },
-];
+// buildPath("/student/diary/:weekNo", { weekNo: 3 }) -> "/student/diary/3"
+export const buildPath = (pattern, params = {}) =>
+  pattern.replace(/:(\w+)/g, (_, key) => encodeURIComponent(params[key] ?? ""));
 
-export const ADMIN_MENU = [
-  { label: "Dashboard", path: PATHS.ADMIN.DASHBOARD },
-  { label: "Users", path: PATHS.ADMIN.USERS },
-  { label: "Analytics", path: PATHS.ADMIN.ANALYTICS },
-  { label: "Reports", path: PATHS.ADMIN.REPORTS },
-  { label: "Export Data", path: PATHS.ADMIN.EXPORT_DATA },
-  { label: "Settings", path: PATHS.ADMIN.SETTINGS },
-  { label: "Audit Log", path: PATHS.ADMIN.AUDIT_LOG },
-];
-
-export const ADMIN_WEBSITE_MENU = [
-  { label: "Website Dashboard", path: PATHS.ADMIN.WEBSITE, end: true },
-  { label: "Page Content", path: PATHS.ADMIN.WEBSITE_PAGES },
-  { label: "Site Settings", path: PATHS.ADMIN.WEBSITE_SITE },
-  { label: "News and Events", path: PATHS.ADMIN.WEBSITE_NEWS },
-  { label: "FAQs", path: PATHS.ADMIN.WEBSITE_FAQS },
-  { label: "Success Stories", path: PATHS.ADMIN.WEBSITE_STORIES },
-  { label: "Partner Companies", path: PATHS.ADMIN.WEBSITE_PARTNERS },
-  { label: "Media Library", path: PATHS.ADMIN.WEBSITE_MEDIA },
-  { label: "Contact Messages", path: PATHS.ADMIN.WEBSITE_MESSAGES },
-];
-
-export const newsDetailPath = (id) => `/news/${id}`;
+// Used by the public Home page: /news/NW001
+export const newsDetailPath = (id) => buildPath(PATHS.PUBLIC.NEWS_DETAIL, { id });

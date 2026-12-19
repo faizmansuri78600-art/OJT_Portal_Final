@@ -1,0 +1,110 @@
+@import "./tokens.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base */
+@layer base {
+  html { @apply font-ui text-body bg-page antialiased; }
+  body { @apply m-0 bg-page text-body text-base leading-[1.55]; }
+  h1, h2, h3, h4 { @apply text-heading m-0 mb-3; }
+  h1 { @apply text-h1; }
+  h2 { @apply text-h2; }
+  h3 { @apply text-h3; }
+  h4 { @apply text-base font-bold; }
+  a { @apply text-link no-underline hover:underline; }
+  :focus-visible { @apply outline-none shadow-focus; }
+  ::selection { @apply bg-brand-500 text-white; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+/* Component classes. React components in components/common render these. Pages may also use them directly. */
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-container px-5; }
+
+  /* Buttons: height 44 (34 small), pill, 14px / 600 */
+  .btn { @apply inline-flex h-control items-center justify-center gap-2 rounded-pill border-[1.5px] border-transparent px-5 text-sm font-semibold leading-none transition duration-150 hover:-translate-y-px disabled:pointer-events-none disabled:opacity-55; }
+  .btn-sm { @apply h-control-sm px-4 text-caption; }
+  .btn-primary { @apply bg-primary text-primary-fg hover:bg-primary-hover; }             /* default action, light and dark pages */
+  .btn-primary-dark { @apply bg-brand-500 text-white hover:bg-brand-600; }               /* on navy bands only (Login in navbar) */
+  .btn-accent { @apply bg-cyan-300 text-navy-950 hover:bg-cyan-400; }                    /* main public CTA, once per view */
+  .btn-outline { @apply border-ice-400 bg-transparent text-white hover:bg-white/10; }    /* on navy bands only */
+  .btn-secondary { @apply border-link bg-transparent text-link hover:bg-surface-alt; }   /* on page / card surfaces */
+  .btn-danger { @apply bg-danger-solid text-white hover:opacity-90; }
+  .btn-ghost { @apply bg-transparent text-body hover:bg-surface-alt; }
+  .btn-icon { @apply inline-flex h-control-sm w-control-sm items-center justify-center rounded-pill text-body hover:bg-surface-alt; }
+
+  /* Surfaces */
+  .card { @apply rounded-lg border border-line bg-surface p-5 shadow-card; }
+  .card-hover { @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-card-hover; }
+  .feature-card { @apply flex flex-col items-center gap-2 rounded-lg border border-line bg-surface-alt p-4 text-center text-sm font-semibold text-heading shadow-card; }
+  .portal-card { @apply flex flex-col items-center gap-2 rounded-lg bg-portal-card px-4 py-5 text-center text-white shadow-card; }
+  .section-title { @apply mb-2 text-center text-h2 text-heading; }
+  .section-sub { @apply mx-auto mb-5 max-w-[640px] text-center text-body; }
+  .section-title-line { @apply flex items-center justify-center gap-4; }
+  .section-title-line::before, .section-title-line::after { content: ""; @apply h-0.5 w-16 flex-none bg-ice-400; }
+  .step-circle { @apply grid h-14 w-14 place-items-center rounded-full border-[3px] border-ice-400 bg-white text-brand-500 shadow-glow; }
+
+  /* Forms */
+  .label { @apply mb-1.5 block text-sm font-semibold text-heading; }
+  .input, .select, .textarea { @apply w-full rounded-md border border-line bg-input px-3.5 text-sm text-heading placeholder:text-muted focus:border-ring focus:outline-none focus:shadow-focus disabled:cursor-not-allowed disabled:opacity-60; }
+  .input, .select { @apply h-control; }
+  .textarea { @apply min-h-[110px] py-3; }
+  .input-error { @apply border-danger-dot; }
+  .error-text { @apply mt-1.5 text-caption font-medium text-danger-text; }
+  .hint-text { @apply mt-1.5 text-caption font-medium text-muted; }
+
+  /* Badges (tone comes from constants/statusColors.js through <StatusBadge />) */
+  .badge { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill px-2.5 py-1 text-caption; }
+  .badge::before { content: ""; @apply h-1.5 w-1.5 rounded-full bg-current; }
+  .badge-success { @apply bg-success-bg text-success-text; }
+  .badge-warning { @apply bg-warning-bg text-warning-text; }
+  .badge-danger { @apply bg-danger-bg text-danger-text; }
+  .badge-info { @apply bg-info-bg text-info-text; }
+  .badge-accent { @apply bg-accent-bg text-accent-text; }
+  .badge-neutral { @apply bg-neutral-bg text-neutral-text; }
+
+  /* Tables */
+  .table-wrap { @apply w-full overflow-x-auto rounded-lg border border-line bg-surface; }
+  .table { @apply w-full border-collapse text-left text-sm; }
+  .table th { @apply whitespace-nowrap border-b border-line bg-page px-4 py-3 text-caption font-bold uppercase tracking-wide text-muted; }
+  .table td { @apply border-b border-line px-4 py-3 align-middle text-body; }
+  .table tbody tr:last-child td { @apply border-b-0; }
+  .table tbody tr:hover td { @apply bg-surface-alt; }
+
+  /* Tabs, pagination */
+  .tabs { @apply flex gap-5 overflow-x-auto border-b border-line; }
+  .tab { @apply -mb-px whitespace-nowrap border-b-2 border-transparent pb-2.5 text-sm font-semibold text-muted hover:text-heading; }
+  .tab-active { @apply border-link text-link hover:text-link; }
+  .page-btn { @apply inline-flex h-control-sm min-w-[34px] items-center justify-center rounded-pill border border-line px-3 text-caption text-body hover:bg-surface-alt disabled:opacity-50; }
+  .page-btn-active { @apply border-primary bg-primary text-primary-fg hover:bg-primary; }
+
+  /* Dashboard shell pieces (sizes are fixed tokens: do not change per module) */
+  .nav-item { @apply flex h-11 items-center gap-3 rounded-md px-3 text-sm font-semibold text-sidebar-text transition hover:bg-sidebar-hover hover:text-white; }
+  .nav-item-active, .nav-item-active:hover { @apply bg-cyan-300 text-navy-950 shadow-card; }   /* cyan pill = the ONE cyan element of the sidebar */
+  .theme-switch { @apply flex h-10 w-full items-center rounded-pill border border-white/25 p-1; }
+  .theme-switch-btn { @apply inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-pill text-caption text-sidebar-text transition hover:text-white; }
+  .theme-switch-btn-active { @apply bg-white text-navy-950 hover:text-navy-950; }
+  .chrome-btn { @apply inline-flex h-control-sm w-control-sm items-center justify-center rounded-md border border-white/30 text-white transition hover:bg-white/10; }
+  .nav-group-title { @apply px-3 pb-1 pt-4 text-caption uppercase tracking-wide text-sidebar-muted; }
+  .state-box { @apply flex flex-col items-center justify-center gap-2 px-5 py-10 text-center; }
+  .overlay { @apply fixed inset-0 z-overlay flex items-center justify-center bg-[var(--overlay)] p-4; }
+  .progress-track { @apply h-2.5 w-full overflow-hidden rounded-pill bg-line; }
+  .progress-fill { @apply h-full rounded-pill bg-brand-500 transition-all; }
+
+  /* Dashboard blocks (reference: student-dashboard-reference.png) */
+  .section-card { @apply overflow-hidden rounded-lg border border-line bg-surface shadow-card; }
+  .section-card-head { @apply flex items-center justify-between gap-3 bg-section-head px-4 py-2.5; }
+  .stat-card { @apply flex items-center gap-4 rounded-lg border p-4 shadow-card transition duration-200; }
+  .stat-card-link { @apply hover:-translate-y-0.5 hover:shadow-card-hover; }
+  .alert-banner { @apply flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border px-4 py-3 text-sm; }
+  .hero-card { @apply relative mb-5 overflow-hidden rounded-lg border border-line bg-gradient-to-r from-surface to-section-head shadow-card; }
+  .title-underline { @apply mb-4 mt-1 block h-1 w-14 rounded-pill bg-cyan-300; }
+
+  /* Public bands: navy in BOTH themes */
+  .hero-band { @apply bg-navy-950 text-white; }
+  .stats-band { @apply bg-stats text-white; }
+  .footer-band { @apply bg-footer text-on-dark; }
+}

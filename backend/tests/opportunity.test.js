@@ -2,11 +2,7 @@
 const request = require("supertest");
 const app = require("../src/app"); // adjust if the starter exports the app elsewhere
 
-const PASSWORD = "Test@1234";
-const login = async (email) => {
-  const res = await request(app).post("/api/auth/login").send({ email, password: PASSWORD });
-  return res.body.data.token;
-};
+const { login } = require("./helpers/loginShim");
 const futureDate = (days) =>
   new Date(Date.now() + 5.5 * 3600 * 1000 + days * 86400000).toISOString().slice(0, 10);
 const validBody = (over = {}) => ({

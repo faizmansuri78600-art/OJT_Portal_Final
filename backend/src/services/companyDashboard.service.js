@@ -1,11 +1,4 @@
-const Company = require("../models/Company");
-const Opportunity = require("../models/OJTOpportunity");
-const Application = require("../models/Application");
-const AssignedOJT = require("../models/AssignedOJT");
-const Attendance = require("../models/Attendance");
-const Evaluation = require("../models/Evaluation");
-const Certificate = require("../models/Certificate");
-const Settings = require("../models/Settings");
+const { Company, OJTOpportunity: Opportunity, Application, AssignedOJT, Attendance, Evaluation, Certificate, Setting: Settings } = require("../models");
 const { httpError } = require("./companyProfile.service"); // Step 1
 
 const OPP = ["Draft", "Open", "Closed"];

@@ -80,6 +80,14 @@ module.exports = {
     status: { type: String, enum: vals(ST.OJT), default: ST.OJT.ASSIGNED },
     mentorHistory: [{ _id: false, facultyId: String, from: String, to: String, reason: String }],
     terminateReason: { type: String, default: null },
+    terminationRequest: {
+      type: new Schema({
+        reason: String, requestedOn: Date, requestedByCoordinatorId: String,
+        status: { type: String, enum: ["Pending", "Approved", "Declined"], default: "Pending" },
+        decidedOn: Date, decidedByCoordinatorId: String,
+      }, { _id: false }),
+      default: undefined,
+    },
   }),
   Attendance: make("Attendance", "attendances", {
     assignedOjtId: { type: String, required: true }, date: { type: String, required: true },

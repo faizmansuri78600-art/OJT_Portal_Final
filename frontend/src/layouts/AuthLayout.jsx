@@ -1,19 +1,18 @@
-import { Link, Outlet } from "react-router-dom";
-import { PATHS } from "../routes/paths.js";
+import { Outlet } from "react-router-dom";
+import PublicNavbar from "../components/layout/PublicNavbar.jsx";
+import PublicFooter from "../components/layout/PublicFooter.jsx";
+import usePublicSite from "../hooks/usePublicSite.js";
 
-// Simple centred shell for login / register / password pages. The full design arrives with the design system.
+// Login / register / password pages: same navbar and footer as public pages, form card centred between them.
 export default function AuthLayout() {
+  const site = usePublicSite();
   return (
-    <div>
-      <header className="pub-header">
-        <div className="container pub-header-inner">
-          <Link to={PATHS.PUBLIC.HOME} className="brand">OJT Portal</Link>
-          <Link to={PATHS.PUBLIC.HOME}>Back to website</Link>
-        </div>
-      </header>
-      <main className="container" style={{ maxWidth: 440, padding: "32px 16px" }}>
-        <Outlet />
+    <div className="flex min-h-screen flex-col bg-page">
+      <PublicNavbar />
+      <main className="flex flex-1 items-center justify-center px-5 py-8">
+        <div className="w-full max-w-md"><Outlet /></div>
       </main>
+      <PublicFooter site={site} />
     </div>
   );
 }

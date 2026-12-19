@@ -1,10 +1,5 @@
+const { Evaluation, Certificate, Student, Company, Faculty, Setting: Settings } = require("../models");
 const crypto = require("crypto");
-const Evaluation = require("../models/Evaluation");
-const Certificate = require("../models/Certificate");
-const Student = require("../models/Student");
-const Company = require("../models/Company");
-const Faculty = require("../models/Faculty");
-const Settings = require("../models/Settings");
 const idModule = require("../utils/nextId");
 const pdfModule = require("../utils/certificatePdf"); // Junaid's util
 const { httpError } = require("./companyProfile.service"); // Step 1

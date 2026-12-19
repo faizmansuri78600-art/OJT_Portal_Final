@@ -41,8 +41,17 @@ export function formatTimestampIST(value) {
     timeZone: "Asia/Kolkata",
   });
 }
+// Backend stores UTC timestamps (Date) and IST date-only strings ("YYYY-MM-DD"). Show everything in IST as "15 Sep 2026".
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function formatDateOnly(value) {
+  if (!value || typeof value !== "string") return "-";
+  const [y, m, d] = value.slice(0, 10).split("-");
+  if (!y || !m || !d) return "-";
+  return `${d} ${MONTHS[Number(m) - 1]} ${y}`;
+}
+
+export function formatTimestampIST(value) {
   if (!value) return "-";
 
   const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
