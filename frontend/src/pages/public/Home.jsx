@@ -190,7 +190,6 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Overview />
       <Journey />
       <LatestNews />
       <Partners />

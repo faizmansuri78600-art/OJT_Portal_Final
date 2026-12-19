@@ -54,6 +54,7 @@ export const PATHS = {
     ASSIGNED_STUDENTS: "/mentor/students",
     STUDENT_DETAIL: "/mentor/students/:id",
     DIARY_REVIEW: "/mentor/diary",
+    DIARY_DETAIL: "/mentor/diary/:id",
     REPORT_REVIEW: "/mentor/reports",
     EVALUATION: "/mentor/evaluation",
     NOTIFICATIONS: "/mentor/notifications",
