@@ -79,27 +79,6 @@ function Hero() {
   );
 }
 
-function Overview() {
-  return (
-    <section className="page-section">
-      <div className="row-between"><h2>Latest news</h2><Link to={PATHS.PUBLIC.NEWS}>All news</Link></div>
-      <div className="grid">
-        {data.items.map((n) => (
-          <article key={n._id} className="card news-card">
-            <h3><Link to={newsDetailPath(n._id)}>{n.title}</Link></h3>
-            <p className="muted">{n.category} | {formatDateIST(
-  n.category === "Event"
-    ? n.eventDate
-    : n.publishedOn
-)}</p>
-            <p>{n.summary}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function Journey() {
   return (
     <section className="border-y border-line bg-surface py-10">
@@ -169,7 +148,6 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Overview />
       <Journey />
       <LatestNews />
       <Partners />
