@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarDays, ChevronLeft, ChevronRight, ClipboardCheck, Eye, Search } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, ClipboardCheck, Eye, Search, AlarmClock, Users, BookOpen } from "lucide-react";
 import { Avatar, DataState } from "../../components/common";
 import useFetch from "../../hooks/useFetch.js";
 import { PATHS, buildPath } from "../../routes/paths.js";
@@ -43,6 +43,70 @@ function pageItems(current, pages) {
   return out;
 }
 
+/* ---------- look and feel helpers (local to this page) ---------- */
+const CHIP = {
+  blue: "bg-tint-blue-chip text-tint-blue-icon",
+  purple: "bg-tint-purple-chip text-tint-purple-icon",
+  green: "bg-tint-green-chip text-tint-green-icon",
+  orange: "bg-warning-bg text-warning-dot",
+};
+const EDGE = {
+  blue: "border-t-tint-blue-icon",
+  purple: "border-t-tint-purple-icon",
+  green: "border-t-tint-green-icon",
+  orange: "border-t-warning-dot",
+};
+
+// Fades and slides a block in once (index * 70 ms apart). No animation for people who prefer reduced motion.
+function Reveal({ index = 0, className, children }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return (
+    <div className={cn("transition duration-500 ease-out motion-reduce:transition-none", shown ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0", className)}
+      style={{ transitionDelay: `${index * 70}ms` }}>
+      {children}
+    </div>
+  );
+}
+
+// Page title card: icon, title, subtitle and optional actions on the right.
+function PageIntro({ icon: Icon, title, subtitle, actions }) {
+  return (
+    <header className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-gradient-to-r from-tint-blue-bg via-surface to-surface p-5 shadow-card">
+      <div className="flex min-w-0 items-center gap-4">
+        <span className="flex h-14 w-14 flex-none items-center justify-center rounded-lg bg-primary text-primary-fg shadow-card"><Icon size={28} aria-hidden="true" /></span>
+        <div className="min-w-0">
+          <h1 className="m-0 text-[30px] font-extrabold leading-tight">{title}</h1>
+          <p className="m-0 mt-0.5 text-base text-body">{subtitle}</p>
+        </div>
+      </div>
+      {actions}
+    </header>
+  );
+}
+
+// Small number card. With onClick it works as a filter button (active = currently applied).
+function MiniStat({ icon: Icon, tone = "blue", label, value, hint, active, onClick }) {
+  const Tag = onClick ? "button" : "div";
+  return (
+    <Tag type={onClick ? "button" : undefined} onClick={onClick} aria-pressed={onClick ? Boolean(active) : undefined}
+      className={cn("group flex h-full w-full items-center gap-4 rounded-lg border border-t-4 border-line bg-surface p-4 text-left shadow-card transition duration-200", EDGE[tone],
+        onClick && "cursor-pointer hover:-translate-y-0.5 hover:shadow-card-hover", active && "ring-2 ring-primary")}>
+      <span className={cn("flex h-12 w-12 flex-none items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-110", CHIP[tone])}>
+        <Icon size={24} aria-hidden="true" />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[28px] font-extrabold leading-none text-heading">{value ?? "\u2014"}</span>
+        <span className="mt-1 block text-[15px] font-medium text-heading">{label}</span>
+        {hint && <span className="block text-xs text-muted">{hint}</span>}
+      </span>
+    </Tag>
+  );
+}
+
 export default function DiaryReview() {
   const { data, loading, error, reload } = useFetch(() => listSubmittedDiaries());
   const [query, setQuery] = useState("");
@@ -52,6 +116,8 @@ export default function DiaryReview() {
   const [page, setPage] = useState(1);
 
   const diaries = useMemo(() => asItems(data), [data]);
+  const lateCount = diaries.filter((d) => d.isLate).length;
+  const studentCount = new Set(diaries.map((d) => d.rollNumber || d.studentName)).size;
   const weeks = useMemo(() => [...new Set(diaries.map((d) => d.weekNumber).filter(Boolean))].sort((a, b) => a - b), [diaries]);
 
   const filtered = useMemo(() => {
@@ -72,10 +138,20 @@ export default function DiaryReview() {
 
   return (
     <div>
-      <header className="mb-5">
-        <h1 className="m-0 text-[34px] font-extrabold leading-tight">Diary Review</h1>
-        <p className="m-0 mt-1 text-lg text-body">Review and provide feedback on students&apos; weekly diaries.</p>
-      </header>
+      <PageIntro icon={BookOpen} title="Diary Review" subtitle="Review and provide feedback on students' weekly diaries." />
+
+      <div className="mb-4 grid gap-4 sm:grid-cols-3">
+        {[
+          { label: "Awaiting Review", icon: ClipboardCheck, tone: "purple", value: diaries.length, filter: "" },
+          { label: "Late Submissions", icon: AlarmClock, tone: "orange", value: lateCount, filter: "Late" },
+          { label: "Students Waiting", icon: Users, tone: "blue", value: studentCount, filter: null },
+        ].map((x, i) => (
+          <Reveal key={x.label} index={i} className="h-full">
+            <MiniStat icon={x.icon} tone={x.tone} label={x.label} value={data ? x.value : undefined}
+              active={x.filter !== null && status === x.filter} onClick={x.filter === null ? undefined : () => { setStatus(x.filter); setPage(1); }} />
+          </Reveal>
+        ))}
+      </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-4">
         <div className="relative min-w-[220px] flex-1">
@@ -98,6 +174,7 @@ export default function DiaryReview() {
 
       <DataState loading={loading} error={error} onRetry={reload} empty={!diaries.length}
         emptyIcon={ClipboardCheck} emptyTitle="No diaries to review" emptyText="Diaries your students submit will appear here for review.">
+        <Reveal index={3}>
         <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-card">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] border-collapse text-left">
@@ -139,6 +216,7 @@ export default function DiaryReview() {
             </table>
           </div>
         </div>
+        </Reveal>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <p className="m-0 text-[17px] font-medium text-heading" aria-live="polite">

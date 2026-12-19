@@ -102,6 +102,70 @@ function RowMenu({ unread, hasLink, onRead, onOpen }) {
   );
 }
 
+/* ---------- look and feel helpers (local to this page) ---------- */
+const CHIP = {
+  blue: "bg-tint-blue-chip text-tint-blue-icon",
+  purple: "bg-tint-purple-chip text-tint-purple-icon",
+  green: "bg-tint-green-chip text-tint-green-icon",
+  orange: "bg-warning-bg text-warning-dot",
+};
+const EDGE = {
+  blue: "border-t-tint-blue-icon",
+  purple: "border-t-tint-purple-icon",
+  green: "border-t-tint-green-icon",
+  orange: "border-t-warning-dot",
+};
+
+// Fades and slides a block in once (index * 70 ms apart). No animation for people who prefer reduced motion.
+function Reveal({ index = 0, className, children }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return (
+    <div className={cn("transition duration-500 ease-out motion-reduce:transition-none", shown ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0", className)}
+      style={{ transitionDelay: `${index * 70}ms` }}>
+      {children}
+    </div>
+  );
+}
+
+// Page title card: icon, title, subtitle and optional actions on the right.
+function PageIntro({ icon: Icon, title, subtitle, actions }) {
+  return (
+    <header className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-gradient-to-r from-tint-blue-bg via-surface to-surface p-5 shadow-card">
+      <div className="flex min-w-0 items-center gap-4">
+        <span className="flex h-14 w-14 flex-none items-center justify-center rounded-lg bg-primary text-primary-fg shadow-card"><Icon size={28} aria-hidden="true" /></span>
+        <div className="min-w-0">
+          <h1 className="m-0 text-[30px] font-extrabold leading-tight">{title}</h1>
+          <p className="m-0 mt-0.5 text-base text-body">{subtitle}</p>
+        </div>
+      </div>
+      {actions}
+    </header>
+  );
+}
+
+// Small number card. With onClick it works as a filter button (active = currently applied).
+function MiniStat({ icon: Icon, tone = "blue", label, value, hint, active, onClick }) {
+  const Tag = onClick ? "button" : "div";
+  return (
+    <Tag type={onClick ? "button" : undefined} onClick={onClick} aria-pressed={onClick ? Boolean(active) : undefined}
+      className={cn("group flex h-full w-full items-center gap-4 rounded-lg border border-t-4 border-line bg-surface p-4 text-left shadow-card transition duration-200", EDGE[tone],
+        onClick && "cursor-pointer hover:-translate-y-0.5 hover:shadow-card-hover", active && "ring-2 ring-primary")}>
+      <span className={cn("flex h-12 w-12 flex-none items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-110", CHIP[tone])}>
+        <Icon size={24} aria-hidden="true" />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[28px] font-extrabold leading-none text-heading">{value ?? "\u2014"}</span>
+        <span className="mt-1 block text-[15px] font-medium text-heading">{label}</span>
+        {hint && <span className="block text-xs text-muted">{hint}</span>}
+      </span>
+    </Tag>
+  );
+}
+
 export default function Notifications() {
   const navigate = useNavigate();
   const toast = useToast();
@@ -150,10 +214,13 @@ export default function Notifications() {
 
   return (
     <div>
-      <header className="mb-5">
-        <h1 className="m-0 text-[34px] font-extrabold leading-tight">Notifications</h1>
-        <p className="m-0 mt-1 text-lg text-body">Stay updated with student activities, submissions and portal announcements.</p>
-      </header>
+      <PageIntro icon={Bell} title="Notifications" subtitle="Stay updated with student activities, submissions and portal announcements."
+        actions={(
+          <span className={cn("inline-flex h-11 items-center gap-2 rounded-pill px-4 text-base font-bold", unreadCount ? "bg-primary text-primary-fg" : "bg-surface-alt text-body")}>
+            <span className={cn("h-2.5 w-2.5 rounded-full", unreadCount ? "animate-pulse bg-primary-fg" : "bg-neutral-dot")} aria-hidden="true" />
+            {unreadCount ? `${unreadCount} unread` : "All read"}
+          </span>
+        )} />
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className={cn(surface, "flex max-w-full overflow-x-auto p-0")} role="tablist" aria-label="Notification categories">
@@ -174,6 +241,7 @@ export default function Notifications() {
 
       <DataState loading={loading} error={error} onRetry={reload} empty={!items.length}
         emptyIcon={Bell} emptyTitle="No notifications yet" emptyText="Student submissions and portal updates will appear here.">
+        <Reveal index={1}>
         <div className={cn(surface, "overflow-hidden")}>
           {rows.length === 0 ? (
             <p className="m-0 px-5 py-10 text-center text-muted">Nothing in this category.</p>
@@ -183,7 +251,8 @@ export default function Notifications() {
                 const { title, icon: Icon, tone } = metaOf(n.type);
                 const hasLink = typeof n.link === "string" && n.link.startsWith("/");
                 return (
-                  <li key={idOf(n)} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-surface-alt">
+                  <li key={idOf(n)} className={cn("relative flex items-center gap-4 px-5 py-4 transition-colors hover:bg-surface-alt", n.unread && "bg-tint-blue-bg")}>
+                    {n.unread && <span className="absolute inset-y-0 left-0 w-1 bg-primary" aria-hidden="true" />}
                     <button type="button" onClick={() => open(n)} className="flex min-w-0 flex-1 items-center gap-4 text-left">
                       <span className={cn("flex h-12 w-12 flex-none items-center justify-center rounded-lg", TONES[tone])}>
                         <Icon size={24} aria-hidden="true" />
@@ -202,6 +271,7 @@ export default function Notifications() {
             </ul>
           )}
         </div>
+        </Reveal>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <p className="m-0 text-[17px] font-medium text-heading" aria-live="polite">

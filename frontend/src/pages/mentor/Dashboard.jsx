@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, ArrowRight, Bell, CalendarDays, ClipboardCheck, ClipboardList, FileText, RefreshCw, UserPen, Users } from "lucide-react";
-import { DataState, EmptyState, StatusBadge } from "../../components/common";
+import { Avatar, DashboardHero, DataState, EmptyState, StatusBadge } from "../../components/common";
 import useAuth from "../../hooks/useAuth.js";
 import { PATHS, buildPath } from "../../routes/paths.js";
 import * as mentorService from "../../services/mentorService.js";
@@ -30,12 +30,20 @@ const TONES = {
   orange: "bg-warning-bg text-warning-dot",
 };
 
+// Coloured top edge of a stat card (theme tokens, so light and dark both work).
+const ACCENTS = {
+  blue: "border-t-tint-blue-icon",
+  purple: "border-t-tint-purple-icon",
+  green: "border-t-tint-green-icon",
+  orange: "border-t-warning-dot",
+};
+
 // Layout config only. `attention` = show a pulsing dot while there is something to review.
 const STATS = [
-  { key: "assignedStudents", label: "Assigned Students", icon: Users, tone: "blue", to: M.ASSIGNED_STUDENTS },
-  { key: "pendingDiaries", label: "Diary Submissions", icon: ClipboardList, tone: "purple", to: M.DIARY_REVIEW, attention: true },
-  { key: "pendingReports", label: "Report Submissions", icon: FileText, tone: "green", to: M.REPORT_REVIEW, attention: true },
-  { key: "upcomingVivas", label: "Evaluations Pending", icon: ClipboardCheck, tone: "orange", to: M.EVALUATION, attention: true },
+  { key: "assignedStudents", label: "Assigned Students", icon: Users, tone: "blue", to: M.ASSIGNED_STUDENTS, hint: "Active placements" },
+  { key: "pendingDiaries", label: "Diary Submissions", icon: ClipboardList, tone: "purple", to: M.DIARY_REVIEW, attention: true, hint: "Waiting for review" },
+  { key: "pendingReports", label: "Report Submissions", icon: FileText, tone: "green", to: M.REPORT_REVIEW, attention: true, hint: "Waiting for review" },
+  { key: "upcomingVivas", label: "Evaluations Pending", icon: ClipboardCheck, tone: "orange", to: M.EVALUATION, attention: true, hint: "Vivas and marks due" },
 ];
 
 // Donut colours: fixed brand colours / theme tokens only (stroke for the ring, bg for the legend dot).
@@ -184,18 +192,51 @@ function useTick(ms = 30000) {
 
 /* ---------- blocks ---------- */
 
-function StatBox({ label, value, icon: Icon, tone, to, attention }) {
+// Fades and slides a block in once, one after the other (index * 70 ms). No animation when the user prefers reduced motion.
+function Reveal({ index = 0, className, children }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return (
+    <div className={cn("transition duration-500 ease-out motion-reduce:transition-none", shown ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0", className)}
+      style={{ transitionDelay: `${index * 70}ms` }}>
+      {children}
+    </div>
+  );
+}
+
+// Card heading with a small icon chip.
+function SectionTitle({ id, icon: Icon, tone = "blue", children }) {
+  return (
+    <h3 id={id} className="m-0 flex items-center gap-3 text-h2">
+      <span className={cn("flex h-9 w-9 flex-none items-center justify-center rounded-md", TONES[tone])}><Icon size={20} aria-hidden="true" /></span>
+      {children}
+    </h3>
+  );
+}
+
+function StatBox({ label, value, icon: Icon, tone, to, attention, hint }) {
   const shown = useCountUp(value);
   const needsAttention = attention && typeof value === "number" && value > 0;
   return (
     <Link to={to} className="block rounded-lg no-underline transition duration-200 hover:-translate-y-0.5 hover:no-underline hover:shadow-card-hover" aria-label={`${label}: ${value ?? "loading"}`}>
-      <div className={cn(surface, "h-full p-5")}>
-        <span className={cn("relative flex h-14 w-14 items-center justify-center rounded-lg", TONES[tone])}>
-          <Icon size={28} aria-hidden="true" />
-          {needsAttention && <span className="absolute -right-1 -top-1 h-3 w-3 animate-pulse rounded-full border-2 border-surface bg-danger-dot" aria-hidden="true" />}
-        </span>
+      <div className={cn(surface, "group h-full border-t-4 p-5", ACCENTS[tone])}>
+        <div className="flex items-start justify-between gap-3">
+          <span className={cn("relative flex h-14 w-14 items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-110", TONES[tone])}>
+            <Icon size={28} aria-hidden="true" />
+            {needsAttention && <span className="absolute -right-1 -top-1 h-3 w-3 animate-pulse rounded-full border-2 border-surface bg-danger-dot" aria-hidden="true" />}
+          </span>
+          <ArrowRight size={18} className="mt-1 text-muted opacity-0 transition-opacity duration-200 group-hover:opacity-100" aria-hidden="true" />
+        </div>
         <p className="m-0 mt-3 text-[32px] font-extrabold leading-tight text-heading">{shown ?? "\u2014"}</p>
         <p className="m-0 text-[17px] font-medium text-heading">{label}</p>
+        {hint && (
+          <p className={cn("m-0 mt-1 text-sm", needsAttention ? "font-semibold text-warning-text" : "text-muted")}>
+            {attention && typeof value === "number" && value === 0 ? "All caught up" : hint}
+          </p>
+        )}
       </div>
     </Link>
   );
@@ -250,8 +291,8 @@ function ProgressCard({ students }) {
   const list = asItems(students.data);
   const summary = summarize(list);
   return (
-    <section className={cn(surface, "p-6")} aria-labelledby="mentor-progress">
-      <h3 id="mentor-progress" className="m-0 mb-4 text-h2">OJT Progress</h3>
+    <section className={cn(surface, "h-full p-6")} aria-labelledby="mentor-progress">
+      <div className="mb-4"><SectionTitle id="mentor-progress" icon={Users} tone="blue">OJT Progress</SectionTitle></div>
       <DataState loading={students.loading} error={students.error} onRetry={students.reload} empty={!list.length}
         emptyIcon={Users} emptyTitle="No assigned students yet" emptyText="Progress appears here once students are assigned to you.">
         <div className="flex flex-wrap items-center justify-center gap-6 py-2 sm:flex-nowrap sm:justify-start sm:gap-8">
@@ -277,8 +318,8 @@ function ProgressCard({ students }) {
 function ActivityCard({ notifications }) {
   const items = asItems(notifications).slice(0, 3);
   return (
-    <section className={cn(surface, "flex flex-col p-6")} aria-labelledby="mentor-activities">
-      <h3 id="mentor-activities" className="m-0 mb-2 text-h2">Recent Activities</h3>
+    <section className={cn(surface, "flex h-full flex-col p-6")} aria-labelledby="mentor-activities">
+      <div className="mb-2"><SectionTitle id="mentor-activities" icon={Bell} tone="purple">Recent Activities</SectionTitle></div>
       {items.length === 0 ? (
         <EmptyState icon={Bell} title="No recent activity" text="Diary and report submissions from your students will show up here." />
       ) : (
@@ -297,7 +338,7 @@ function ActivityCard({ notifications }) {
                 {!n.isRead && <span className="h-2.5 w-2.5 flex-none rounded-full bg-primary" aria-label="Unread" />}
               </>
             );
-            const row = "flex items-center gap-4 py-3.5";
+            const row = "-mx-2 flex items-center gap-4 rounded-md px-2 py-3.5 transition-colors hover:bg-surface-alt";
             return (
               <li key={idOf(n)}>
                 {typeof n.link === "string" && n.link.startsWith("/")
@@ -329,9 +370,9 @@ function ReviewQueue({ diaries, reports }) {
     { key: "reports", label: "Final reports", count: reportList.length },
   ];
   return (
-    <section className={cn(surface, "flex flex-col p-6")} aria-labelledby="mentor-queue">
+    <section className={cn(surface, "flex h-full flex-col p-6")} aria-labelledby="mentor-queue">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h3 id="mentor-queue" className="m-0 text-h2">Needs Your Review</h3>
+        <SectionTitle id="mentor-queue" icon={ClipboardCheck} tone="orange">Needs Your Review</SectionTitle>
         <div className="flex gap-2" role="tablist">
           {tabs.map(({ key, label, count }) => (
             <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
@@ -345,7 +386,7 @@ function ReviewQueue({ diaries, reports }) {
         emptyIcon={ClipboardCheck} emptyTitle="All caught up" emptyText={tab === "diaries" ? "No diaries are waiting for your review." : "No final reports are waiting for your review."}>
         <ul className="m-0 flex list-none flex-col divide-y divide-line p-0">
           {rows.map((r) => (
-            <li key={idOf(r)} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0">
+            <li key={idOf(r)} className="-mx-2 flex flex-wrap items-center justify-between gap-3 rounded-md px-2 py-3 transition-colors hover:bg-surface-alt">
               <div className="min-w-0">
                 <p className="m-0 truncate text-base font-bold text-heading">
                   {r.studentName || "Student"}{tab === "diaries" && r.weekNumber ? ` \u00b7 Week ${r.weekNumber}` : ""}
@@ -376,19 +417,22 @@ function StudentProgress({ students }) {
     .sort((a, b) => a.pct - b.pct)
     .slice(0, 5);
   return (
-    <section className={cn(surface, "flex flex-col p-6")} aria-labelledby="mentor-students">
-      <h3 id="mentor-students" className="m-0 text-h2">Student Progress</h3>
-      <p className="m-0 mb-3 text-sm text-muted">Lowest progress first</p>
+    <section className={cn(surface, "flex h-full flex-col p-6")} aria-labelledby="mentor-students">
+      <SectionTitle id="mentor-students" icon={ClipboardList} tone="green">Student Progress</SectionTitle>
+      <p className="m-0 mb-3 ml-12 text-sm text-muted">Lowest progress first</p>
       <DataState loading={students.loading} error={students.error} onRetry={students.reload} empty={!rows.length}
         emptyIcon={Users} emptyTitle="No assigned students yet" emptyText="Your students and their approved hours will be listed here.">
         <ul className="m-0 flex list-none flex-col gap-4 p-0">
           {rows.map((s) => (
             <li key={s.ojtId}>
-              <Link to={buildPath(M.STUDENT_DETAIL, { id: s.ojtId })} className="block no-underline hover:no-underline" aria-label={`${s.name}, ${s.pct} percent`}>
+              <Link to={buildPath(M.STUDENT_DETAIL, { id: s.ojtId })} className="-mx-2 block rounded-md px-2 py-1.5 no-underline transition-colors hover:bg-surface-alt hover:no-underline" aria-label={`${s.name}, ${s.pct} percent`}>
                 <div className="mb-1.5 flex items-center justify-between gap-3">
-                  <span className="min-w-0 truncate text-base font-bold text-heading">
-                    {s.name}
-                    {s.companyName && <span className="ml-2 text-sm font-normal text-muted">{s.companyName}</span>}
+                  <span className="flex min-w-0 items-center gap-3 text-base font-bold text-heading">
+                    <Avatar name={s.name} size={32} />
+                    <span className="min-w-0 truncate">
+                      {s.name}
+                      {s.companyName && <span className="ml-2 text-sm font-normal text-muted">{s.companyName}</span>}
+                    </span>
                   </span>
                   <span className="flex flex-none items-center gap-2">
                     <StatusBadge status={s.status} />
@@ -424,26 +468,32 @@ export default function Dashboard() {
   const refreshing = dash.refreshing || students.refreshing || diaries.refreshing || reports.refreshing;
   const refreshAll = () => { dash.reload(); students.reload(); diaries.reload(); reports.reload(); };
   const lateDiaries = asItems(diaries.data).filter((x) => x.isLate).length;
+  const needsReview = d ? (Number(d.pendingDiaries) || 0) + (Number(d.pendingReports) || 0) : 0;
 
   return (
     <div>
-      <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="m-0 text-[38px] font-extrabold leading-tight">Mentor Dashboard</h1>
-          <h2 className="m-0 mt-1 text-xl font-medium">{user?.name ? `Welcome back, ${user.name}!` : "Welcome back!"}</h2>
-          <p className="m-0 mt-1 text-lg text-body">Here&apos;s an overview of your assigned students and their OJT progress.</p>
-        </div>
-        <div className="flex flex-col items-end gap-1.5">
-          <div className="inline-flex h-11 flex-none items-center gap-2.5 rounded-md border border-line bg-surface px-4 text-[17px] font-semibold text-heading shadow-card">
-            <CalendarDays size={20} aria-hidden="true" />
-            {todayLabel()}
-          </div>
+      <DashboardHero
+        title="Mentor Dashboard"
+        greeting={user?.name ? `Welcome back, ${user.name}!` : "Welcome back!"}
+        subtitle="Here's an overview of your assigned students and their OJT progress."
+        className="mb-4"
+      />
+
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="m-0 text-base font-semibold text-heading">
+          {d ? (needsReview > 0 ? `${needsReview} ${needsReview === 1 ? "item needs" : "items need"} your review today.` : "You are all caught up. Nothing is waiting for review.") : "Loading your overview..."}
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={refreshAll} disabled={refreshing} className="inline-flex items-center gap-1.5 rounded-md px-1 text-sm font-semibold text-link hover:underline disabled:opacity-70">
             <RefreshCw size={15} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
             {refreshing ? "Refreshing..." : dash.updatedAt ? `Updated ${timeAgo(dash.updatedAt).toLowerCase()}` : "Refresh"}
           </button>
+          <div className="inline-flex h-11 flex-none items-center gap-2.5 rounded-md border border-line bg-surface px-4 text-[17px] font-semibold text-heading shadow-card">
+            <CalendarDays size={20} aria-hidden="true" />
+            {todayLabel()}
+          </div>
         </div>
-      </header>
+      </div>
 
       {lateDiaries > 0 && (
         <div role="alert" className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-warning-dot/40 bg-warning-bg px-4 py-3 text-sm text-warning-text">
@@ -458,17 +508,17 @@ export default function Dashboard() {
       ) : (
         <>
           <div className="mb-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {STATS.map(({ key, ...stat }) => (
-              <StatBox key={key} {...stat} value={d ? d[key] ?? 0 : undefined} />
+            {STATS.map(({ key, ...stat }, i) => (
+              <Reveal key={key} index={i} className="h-full"><StatBox {...stat} value={d ? d[key] ?? 0 : undefined} /></Reveal>
             ))}
           </div>
           <div className="mb-5 grid gap-5 lg:grid-cols-2">
-            <ProgressCard students={students} />
-            <ActivityCard notifications={d?.notifications} />
+            <Reveal index={4} className="h-full"><ProgressCard students={students} /></Reveal>
+            <Reveal index={5} className="h-full"><ActivityCard notifications={d?.notifications} /></Reveal>
           </div>
           <div className="grid gap-5 lg:grid-cols-2">
-            <ReviewQueue diaries={diaries} reports={reports} />
-            <StudentProgress students={students} />
+            <Reveal index={6} className="h-full"><ReviewQueue diaries={diaries} reports={reports} /></Reveal>
+            <Reveal index={7} className="h-full"><StudentProgress students={students} /></Reveal>
           </div>
         </>
       )}

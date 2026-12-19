@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Download, Eye, Search, Users } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Eye, Search, Users, Activity, CircleCheck, CircleDashed } from "lucide-react";
 import { Avatar, Button, DataState } from "../../components/common";
 import useFetch from "../../hooks/useFetch.js";
 import { PATHS, buildPath } from "../../routes/paths.js";
@@ -15,6 +15,10 @@ import { cn } from "../../utils/cn.js";
 
 const PAGE_SIZE = 5;
 const STATUS_FILTERS = ["In Progress", "Completed", "Not Started"];
+const pctOf = (s) => {
+  const need = Number(s.requiredHours) || 0;
+  return need > 0 ? Math.min(100, Math.round(((Number(s.approvedHours) || 0) / need) * 100)) : 0;
+};
 const STATUS_BADGE = { "In Progress": "badge-success", Completed: "badge-success", "Not Started": "badge-danger" };
 
 function ojtStatus(s) {
@@ -37,6 +41,70 @@ function downloadCsv(rows) {
   URL.revokeObjectURL(url);
 }
 
+/* ---------- look and feel helpers (local to this page) ---------- */
+const CHIP = {
+  blue: "bg-tint-blue-chip text-tint-blue-icon",
+  purple: "bg-tint-purple-chip text-tint-purple-icon",
+  green: "bg-tint-green-chip text-tint-green-icon",
+  orange: "bg-warning-bg text-warning-dot",
+};
+const EDGE = {
+  blue: "border-t-tint-blue-icon",
+  purple: "border-t-tint-purple-icon",
+  green: "border-t-tint-green-icon",
+  orange: "border-t-warning-dot",
+};
+
+// Fades and slides a block in once (index * 70 ms apart). No animation for people who prefer reduced motion.
+function Reveal({ index = 0, className, children }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return (
+    <div className={cn("transition duration-500 ease-out motion-reduce:transition-none", shown ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0", className)}
+      style={{ transitionDelay: `${index * 70}ms` }}>
+      {children}
+    </div>
+  );
+}
+
+// Page title card: icon, title, subtitle and optional actions on the right.
+function PageIntro({ icon: Icon, title, subtitle, actions }) {
+  return (
+    <header className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-gradient-to-r from-tint-blue-bg via-surface to-surface p-5 shadow-card">
+      <div className="flex min-w-0 items-center gap-4">
+        <span className="flex h-14 w-14 flex-none items-center justify-center rounded-lg bg-primary text-primary-fg shadow-card"><Icon size={28} aria-hidden="true" /></span>
+        <div className="min-w-0">
+          <h1 className="m-0 text-[30px] font-extrabold leading-tight">{title}</h1>
+          <p className="m-0 mt-0.5 text-base text-body">{subtitle}</p>
+        </div>
+      </div>
+      {actions}
+    </header>
+  );
+}
+
+// Small number card. With onClick it works as a filter button (active = currently applied).
+function MiniStat({ icon: Icon, tone = "blue", label, value, hint, active, onClick }) {
+  const Tag = onClick ? "button" : "div";
+  return (
+    <Tag type={onClick ? "button" : undefined} onClick={onClick} aria-pressed={onClick ? Boolean(active) : undefined}
+      className={cn("group flex h-full w-full items-center gap-4 rounded-lg border border-t-4 border-line bg-surface p-4 text-left shadow-card transition duration-200", EDGE[tone],
+        onClick && "cursor-pointer hover:-translate-y-0.5 hover:shadow-card-hover", active && "ring-2 ring-primary")}>
+      <span className={cn("flex h-12 w-12 flex-none items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-110", CHIP[tone])}>
+        <Icon size={24} aria-hidden="true" />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[28px] font-extrabold leading-none text-heading">{value ?? "\u2014"}</span>
+        <span className="mt-1 block text-[15px] font-medium text-heading">{label}</span>
+        {hint && <span className="block text-xs text-muted">{hint}</span>}
+      </span>
+    </Tag>
+  );
+}
+
 export default function AssignedStudents() {
   const { data, loading, error, reload } = useFetch(() => listAssignedStudents());
   const [query, setQuery] = useState("");
@@ -46,6 +114,8 @@ export default function AssignedStudents() {
 
   const students = useMemo(() => asItems(data).map((s) => ({ ...s, ojtStatus: ojtStatus(s) })), [data]);
   const companies = useMemo(() => [...new Set(students.map((s) => s.companyName).filter(Boolean))].sort(), [students]);
+
+  const counts = useMemo(() => students.reduce((acc, x) => ({ ...acc, [x.ojtStatus]: (acc[x.ojtStatus] || 0) + 1 }), {}), [students]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -66,13 +136,22 @@ export default function AssignedStudents() {
 
   return (
     <div>
-      <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="m-0 text-[34px] font-extrabold leading-tight">Assigned Students</h1>
-          <p className="m-0 mt-1 text-lg text-body">Manage and view all students assigned to you for OJT.</p>
-        </div>
-        <Button icon={Download} className="h-12 rounded-md px-6 text-base" disabled={!filtered.length} onClick={() => downloadCsv(filtered)}>Export</Button>
-      </header>
+      <PageIntro icon={Users} title="Assigned Students" subtitle="Manage and view all students assigned to you for OJT."
+        actions={<Button icon={Download} className="h-12 rounded-md px-6 text-base" disabled={!filtered.length} onClick={() => downloadCsv(filtered)}>Export</Button>} />
+
+      <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          { label: "Total Students", icon: Users, tone: "blue", value: students.length, filter: "" },
+          { label: "In Progress", icon: Activity, tone: "purple", value: counts["In Progress"], filter: "In Progress" },
+          { label: "Completed", icon: CircleCheck, tone: "green", value: counts.Completed, filter: "Completed" },
+          { label: "Not Started", icon: CircleDashed, tone: "orange", value: counts["Not Started"], filter: "Not Started" },
+        ].map((x, i) => (
+          <Reveal key={x.label} index={i} className="h-full">
+            <MiniStat icon={x.icon} tone={x.tone} label={x.label} value={data ? x.value : undefined} active={status === x.filter}
+              onClick={() => { setStatus(x.filter); setPage(1); }} />
+          </Reveal>
+        ))}
+      </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-4">
         <div className="relative min-w-[240px] flex-1">
@@ -92,9 +171,10 @@ export default function AssignedStudents() {
 
       <DataState loading={loading} error={error} onRetry={reload} empty={!students.length}
         emptyIcon={Users} emptyTitle="No students assigned yet" emptyText="Students appear here once the coordinator assigns them to you.">
+        <Reveal index={4}>
         <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-card">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse text-left">
+            <table className="w-full min-w-[820px] border-collapse text-left">
               <thead>
                 <tr className="bg-section-head text-lg font-bold text-heading">
                   <th scope="col" className="w-16 px-5 py-3.5">#</th>
@@ -102,6 +182,7 @@ export default function AssignedStudents() {
                   <th scope="col" className="px-3 py-3.5">Roll No.</th>
                   <th scope="col" className="px-3 py-3.5">Company</th>
                   <th scope="col" className="px-3 py-3.5">OJT Status</th>
+                  <th scope="col" className="px-3 py-3.5">Progress</th>
                   <th scope="col" className="px-5 py-3.5 text-center">Action</th>
                 </tr>
               </thead>
@@ -120,6 +201,12 @@ export default function AssignedStudents() {
                     <td className="px-3 py-3">
                       <span className={cn("badge justify-center px-4 py-1.5 text-[15px] font-semibold before:hidden", STATUS_BADGE[s.ojtStatus])}>{s.ojtStatus}</span>
                     </td>
+                    <td className="px-3 py-3">
+                      <div className="flex min-w-[120px] items-center gap-2">
+                        <div className="progress-track flex-1" role="progressbar" aria-valuenow={pctOf(s)} aria-valuemin={0} aria-valuemax={100}><div className="progress-fill duration-700" style={{ width: `${pctOf(s)}%` }} /></div>
+                        <span className="w-11 text-right text-sm font-bold">{pctOf(s)}%</span>
+                      </div>
+                    </td>
                     <td className="px-5 py-3 text-center">
                       <Link to={buildPath(PATHS.MENTOR.STUDENT_DETAIL, { id: s.ojtId })} aria-label={`View ${s.name}`} title="View details"
                         className="inline-flex h-10 w-14 items-center justify-center rounded-pill bg-tint-blue-chip text-tint-blue-icon transition-colors hover:bg-tint-blue-bg hover:no-underline">
@@ -129,7 +216,7 @@ export default function AssignedStudents() {
                   </tr>
                 ))}
                 {!rows.length && (
-                  <tr><td colSpan={6} className="px-5 py-10 text-center text-muted">No students match your search or filters.</td></tr>
+                  <tr><td colSpan={7} className="px-5 py-10 text-center text-muted">No students match your search or filters.</td></tr>
                 )}
               </tbody>
             </table>
@@ -150,6 +237,7 @@ export default function AssignedStudents() {
             </nav>
           )}
         </div>
+        </Reveal>
       </DataState>
     </div>
   );
