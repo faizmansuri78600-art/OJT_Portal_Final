@@ -110,7 +110,7 @@ export default function Contact() {
       {loading && <Loader />}
       {error && <ErrorState message={error} onRetry={reload} />}
       {data && <PageSections sections={data.sections} />}
-      <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", alignItems: "start" }}>
+      <div className="auto-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", alignItems: "start" }}>
         <section className="card"><h2 style={{ marginTop: 0 }}>Send us a message</h2><ContactForm /></section>
         <SiteInfo />
       </div>
