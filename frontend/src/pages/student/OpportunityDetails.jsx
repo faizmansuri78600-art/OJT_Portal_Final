@@ -2,13 +2,17 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
+  ArrowUpRight,
+  BriefcaseBusiness,
   Building2,
   CalendarDays,
+  CheckCircle2,
   Clock3,
+  FileText,
   MapPin,
+  Send,
   Users,
   Wallet,
-  ExternalLink,
 } from "lucide-react";
 import {
   Button,
@@ -28,7 +32,28 @@ import { formatDateOnly } from "../../utils/formatDate.js";
 
 function displayMode(mode) {
   if (!mode) return "";
+  if (mode.toLowerCase() === "onsite") return "On-site";
   return mode.charAt(0).toUpperCase() + mode.slice(1);
+}
+
+function DetailTile({ icon: Icon, label, value }) {
+  if (value === null || value === undefined || value === "") return null;
+
+  return (
+    <div className="flex min-w-0 items-start gap-3 rounded-md bg-surface-alt p-3">
+      <Icon
+        size={20}
+        className="mt-0.5 shrink-0 text-link"
+        aria-hidden="true"
+      />
+      <div className="min-w-0">
+        <p className="m-0 text-caption font-semibold text-muted">{label}</p>
+        <p className="mb-0 mt-1 break-words text-sm font-semibold text-heading">
+          {value}
+        </p>
+      </div>
+    </div>
+  );
 }
 
 export default function OpportunityDetails() {
@@ -47,12 +72,9 @@ export default function OpportunityDetails() {
     reload,
   } = useFetch(() => studentService.getOpportunity(id), [id]);
 
-  const apply = opportunity?.apply;
-  const reasons = Array.isArray(apply?.reasons) ? apply.reasons : [];
-  const existingApplication = apply?.myApplication;
-  const canApply = apply?.canApply === true && !existingApplication;
-
   async function submitApplication() {
+    if (!id || !opportunity) return;
+
     setSubmitting(true);
 
     try {
@@ -70,46 +92,109 @@ export default function OpportunityDetails() {
     }
   }
 
+  if (loading) {
+    return (
+      <div>
+        <PageHeader
+          title="Opportunity Details"
+          subtitle="Loading opportunity information."
+        />
+        <DataState loading />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div>
+        <PageHeader
+          title="Opportunity Details"
+          subtitle="Review the opportunity before applying."
+          actions={
+            <Link
+              to={PATHS.STUDENT.BROWSE_OPPORTUNITIES}
+              className="btn btn-secondary"
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              Back to Browse OJT
+            </Link>
+          }
+        />
+        <DataState error={error} onRetry={reload} />
+      </div>
+    );
+  }
+
+  if (!opportunity) {
+    return (
+      <div>
+        <PageHeader
+          title="Opportunity not found"
+          subtitle="This opportunity may no longer be available."
+          actions={
+            <Link
+              to={PATHS.STUDENT.BROWSE_OPPORTUNITIES}
+              className="btn btn-secondary"
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              Back to Browse OJT
+            </Link>
+          }
+        />
+        <DataState
+          empty
+          emptyTitle="Opportunity not found"
+          emptyText="Return to Browse OJT and choose an available opportunity."
+        />
+      </div>
+    );
+  }
+
+  const apply = opportunity.apply;
+  const reasons = Array.isArray(apply?.reasons) ? apply.reasons : [];
+  const existingApplication = apply?.myApplication;
+  const canApply = apply?.canApply === true;
+  const skills = Array.isArray(opportunity.skills)
+    ? opportunity.skills.filter(Boolean)
+    : [];
+
+  const companyLocation = [
+    opportunity.company?.city,
+    opportunity.company?.state,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
   return (
     <div>
       <PageHeader
-        title={opportunity?.title || "Opportunity Details"}
-        subtitle={
-          opportunity?.company?.name
-            ? `Opportunity at ${opportunity.company.name}`
-            : "Review the opportunity details before applying."
-        }
+        title="Opportunity Details"
+        subtitle="View complete details and apply for this OJT opportunity."
         actions={
           <Link
             to={PATHS.STUDENT.BROWSE_OPPORTUNITIES}
             className="btn btn-secondary"
           >
             <ArrowLeft size={16} aria-hidden="true" />
-            Back to opportunities
+            Back to Browse OJT
           </Link>
         }
       />
 
-      <DataState
-        loading={loading}
-        error={error}
-        onRetry={reload}
-        empty={!opportunity}
-        emptyTitle="Opportunity not found"
-        emptyText="This opportunity may no longer be available."
-      >
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,0.9fr)]">
         <div className="grid gap-5">
-          <Card title="Opportunity details">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="m-0 text-h2 text-heading">{opportunity.title}</h2>
-                <p className="mb-0 mt-2 flex items-center gap-2 text-body">
-                  <Building2
-                    size={18}
-                    className="shrink-0 text-link"
-                    aria-hidden="true"
-                  />
-                  <span>{opportunity.company?.name}</span>
+          <Card className="overflow-hidden p-0">
+            <div className="flex flex-wrap items-center gap-4 border-b border-line bg-surface-alt p-5 sm:p-6">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-link">
+                <Building2 size={38} aria-hidden="true" />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <h2 className="m-0 break-words text-xl font-bold text-heading sm:text-2xl">
+                  {opportunity.title || "OJT opportunity"}
+                </h2>
+                <p className="mb-0 mt-1 text-base text-body">
+                  {opportunity.company?.name || "Company"}
                 </p>
               </div>
 
@@ -118,117 +203,107 @@ export default function OpportunityDetails() {
               )}
             </div>
 
-            {opportunity.description && (
-              <p className="mb-0 mt-5 whitespace-pre-line text-body">
-                {opportunity.description}
+            <div className="p-5 sm:p-6">
+              <h3 className="mb-2 mt-0 text-base font-bold text-heading">
+                Description
+              </h3>
+              <p className="m-0 whitespace-pre-line text-sm leading-6 text-body">
+                {opportunity.description ||
+                  "No description has been provided for this opportunity."}
               </p>
-            )}
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {opportunity.location && (
-                <div className="flex items-start gap-2 text-sm text-body">
-                  <MapPin
-                    size={17}
-                    className="mt-0.5 shrink-0 text-muted"
-                    aria-hidden="true"
-                  />
-                  <span>{opportunity.location}</span>
-                </div>
-              )}
-
-              {opportunity.mode && (
-                <div className="flex items-start gap-2 text-sm text-body">
-                  <Building2
-                    size={17}
-                    className="mt-0.5 shrink-0 text-muted"
-                    aria-hidden="true"
-                  />
-                  <span>{displayMode(opportunity.mode)}</span>
-                </div>
-              )}
-
-              {opportunity.duration && (
-                <div className="flex items-start gap-2 text-sm text-body">
-                  <Clock3
-                    size={17}
-                    className="mt-0.5 shrink-0 text-muted"
-                    aria-hidden="true"
-                  />
-                  <span>{opportunity.duration}</span>
-                </div>
-              )}
-
-              {opportunity.lastDate && (
-                <div className="flex items-start gap-2 text-sm text-body">
-                  <CalendarDays
-                    size={17}
-                    className="mt-0.5 shrink-0 text-muted"
-                    aria-hidden="true"
-                  />
-                  <span>Apply by {formatDateOnly(opportunity.lastDate)}</span>
-                </div>
-              )}
-
-              {Number.isFinite(opportunity.seatsLeft) && (
-                <div className="flex items-start gap-2 text-sm text-body">
-                  <Users
-                    size={17}
-                    className="mt-0.5 shrink-0 text-muted"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    {opportunity.seatsLeft}{" "}
-                    {opportunity.seatsLeft === 1 ? "seat" : "seats"} left
-                  </span>
-                </div>
-              )}
-
-              {typeof opportunity.isPaid === "boolean" && (
-                <div className="flex items-start gap-2 text-sm text-body">
-                  <Wallet
-                    size={17}
-                    className="mt-0.5 shrink-0 text-muted"
-                    aria-hidden="true"
-                  />
-                  <span>{opportunity.isPaid ? "Paid" : "Unpaid"}</span>
-                </div>
-              )}
-            </div>
-
-            {Array.isArray(opportunity.skills) &&
-              opportunity.skills.length > 0 && (
-                <div className="mt-5">
-                  <h3 className="mb-2 text-h3 text-heading">Skills</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {opportunity.skills.map((skill, index) => (
-                      <span
+              <div className="mt-6">
+                <h3 className="mb-3 mt-0 text-base font-bold text-heading">
+                  Skills required
+                </h3>
+                {skills.length > 0 ? (
+                  <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+                    {skills.map((skill, index) => (
+                      <li
                         key={`${skill}-${index}`}
-                        className="rounded-pill border border-line bg-surface-alt px-3 py-1.5 text-sm text-body"
+                        className="rounded-pill bg-tint-blue-chip px-3 py-1.5 text-sm font-semibold text-heading"
                       >
                         {skill}
-                      </span>
+                      </li>
                     ))}
-                  </div>
-                </div>
-              )}
+                  </ul>
+                ) : (
+                  <p className="m-0 text-sm text-muted">
+                    No specific skills were listed for this opportunity.
+                  </p>
+                )}
+              </div>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <DetailTile
+                  icon={BriefcaseBusiness}
+                  label="Mode"
+                  value={displayMode(opportunity.mode)}
+                />
+                <DetailTile
+                  icon={MapPin}
+                  label="Location"
+                  value={opportunity.location}
+                />
+                <DetailTile
+                  icon={Clock3}
+                  label="Duration"
+                  value={opportunity.duration}
+                />
+                <DetailTile
+                  icon={Wallet}
+                  label="Stipend"
+                  value={
+                    typeof opportunity.isPaid === "boolean"
+                      ? opportunity.isPaid
+                        ? "Paid"
+                        : "Unpaid"
+                      : ""
+                  }
+                />
+                <DetailTile
+                  icon={Users}
+                  label="Seats available"
+                  value={
+                    Number.isFinite(opportunity.seatsLeft)
+                      ? String(opportunity.seatsLeft)
+                      : ""
+                  }
+                />
+                <DetailTile
+                  icon={CalendarDays}
+                  label="Last date to apply"
+                  value={
+                    opportunity.lastDate
+                      ? formatDateOnly(opportunity.lastDate)
+                      : ""
+                  }
+                />
+              </div>
+            </div>
           </Card>
 
-          <Card title="About the company">
-            <p className="m-0 text-base font-semibold text-heading">
-              {opportunity.company?.name}
-            </p>
+          <Card>
+            <div className="mb-4 flex items-center gap-2 rounded-md bg-section-head px-4 py-3">
+              <Building2 size={20} className="text-link" aria-hidden="true" />
+              <h2 className="m-0 text-base font-bold text-heading">
+                About the Company
+              </h2>
+            </div>
 
-            {(opportunity.company?.city || opportunity.company?.state) && (
+            <h3 className="m-0 text-lg font-bold text-heading">
+              {opportunity.company?.name || "Company"}
+            </h3>
+
+            {companyLocation && (
               <p className="mb-0 mt-2 flex items-center gap-2 text-sm text-body">
-                <MapPin size={16} className="text-muted" aria-hidden="true" />
-                {[opportunity.company.city, opportunity.company.state]
-                  .filter(Boolean)
-                  .join(", ")}
+                <MapPin size={17} className="text-link" aria-hidden="true" />
+                {companyLocation}
               </p>
             )}
 
             {opportunity.company?.description && (
-              <p className="mb-0 mt-3 whitespace-pre-line text-sm text-body">
+              <p className="mb-0 mt-3 whitespace-pre-line text-sm leading-6 text-body">
                 {opportunity.company.description}
               </p>
             )}
@@ -241,77 +316,117 @@ export default function OpportunityDetails() {
                 className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-link"
               >
                 Visit company website
-                <ExternalLink size={15} aria-hidden="true" />
+                <ArrowUpRight size={16} aria-hidden="true" />
               </a>
             )}
-          </Card>
 
-          <Card title="Apply">
-            {existingApplication && (
-              <div className="mb-4 flex flex-wrap items-center gap-3">
-                <p className="m-0 text-sm text-body">
+            {!companyLocation &&
+              !opportunity.company?.description &&
+              !opportunity.company?.website && (
+                <p className="mb-0 mt-2 text-sm text-muted">
+                  Additional company information is not available.
+                </p>
+              )}
+          </Card>
+        </div>
+
+        <aside className="grid gap-5 xl:sticky xl:top-4">
+          <Card>
+            <div className="mb-4 flex items-center gap-2 rounded-md bg-section-head px-4 py-3">
+              <CheckCircle2
+                size={20}
+                className="text-link"
+                aria-hidden="true"
+              />
+              <h2 className="m-0 text-base font-bold text-heading">
+                Application Eligibility
+              </h2>
+            </div>
+
+            {existingApplication ? (
+              <div className="rounded-md border border-info-dot/30 bg-info-bg p-4">
+                <p className="mb-3 mt-0 text-sm text-info-text">
                   You already have an application for this opportunity.
                 </p>
                 <StatusBadge status={existingApplication.status} />
                 <Link
                   to={PATHS.STUDENT.MY_APPLICATIONS}
-                  className="font-semibold text-link"
+                  className="mt-3 inline-flex min-h-10 items-center font-semibold text-link"
                 >
                   View my applications
                 </Link>
               </div>
-            )}
-
-            {!canApply && !existingApplication && (
+            ) : canApply ? (
+              <div className="flex items-start gap-3 rounded-md border border-success-dot/30 bg-success-bg p-4 text-sm text-success-text">
+                <CheckCircle2
+                  size={19}
+                  className="mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <p className="m-0">You can apply for this opportunity.</p>
+              </div>
+            ) : (
               <div
-                className="mb-4 rounded-md border border-warning-dot bg-warning-bg p-4 text-sm text-warning-text"
+                className="rounded-md border border-warning-dot/30 bg-warning-bg p-4 text-sm text-warning-text"
                 role="status"
               >
-                <p className="mb-2 font-semibold">
-                  You cannot apply for this opportunity yet:
-                </p>
-
+                <p className="mb-2 font-semibold">You cannot apply yet:</p>
                 {reasons.length > 0 ? (
-                  <ul className="mb-0 mt-0 list-disc space-y-1 pl-5">
+                  <ul className="m-0 list-disc space-y-1 pl-5">
                     {reasons.map((reason, index) => (
-                      <li key={`${reason.code}-${index}`}>
+                      <li key={`${reason.code || "reason"}-${index}`}>
                         {reason.message}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="mb-0">
-                    The server has not confirmed that you can apply.
+                  <p className="m-0">
+                    The server has not confirmed your eligibility.
                   </p>
                 )}
               </div>
             )}
+          </Card>
+
+          <Card>
+            <div className="mb-4 flex items-center gap-2 rounded-md bg-section-head px-4 py-3">
+              <FileText size={20} className="text-link" aria-hidden="true" />
+              <h2 className="m-0 text-base font-bold text-heading">
+                Apply for this Opportunity
+              </h2>
+            </div>
 
             <Textarea
               label="Cover note (optional)"
               value={coverNote}
               onChange={(event) => setCoverNote(event.target.value)}
               maxLength={500}
-              rows={4}
+              rows={5}
               hint={`${coverNote.length}/500 characters`}
-              disabled={!canApply || submitting}
+              disabled={!canApply || Boolean(existingApplication) || submitting}
+              placeholder="Write a short note about your interest in this opportunity."
             />
 
             <Button
+              type="button"
+              icon={Send}
+              className="w-full"
               onClick={() => setConfirmOpen(true)}
-              disabled={!canApply || submitting}
+              disabled={!canApply || Boolean(existingApplication) || submitting}
               loading={submitting}
             >
               Apply Now
             </Button>
           </Card>
-        </div>
-      </DataState>
+        </aside>
+      </div>
 
       <ConfirmDialog
         open={confirmOpen}
         title="Submit your application?"
-        message={`Your application for ${opportunity?.title || "this opportunity"} will be sent to the company.`}
+        message={`Your application for ${
+          opportunity.title || "this opportunity"
+        } will be sent to the company.`}
         confirmLabel="Submit application"
         onClose={() => setConfirmOpen(false)}
         onConfirm={submitApplication}

@@ -1,117 +1,92 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  BriefcaseBusiness,
+  CalendarDays,
+  FileText,
+  MapPin,
+} from "lucide-react";
+import {
   Button,
   Card,
   ConfirmDialog,
-  DataTable,
+  DataState,
   PageHeader,
+  Pagination,
   StatusBadge,
   Tabs,
-  Timeline,
+  useToast,
 } from "../../components/common";
 import useFetch from "../../hooks/useFetch.js";
 import usePagination from "../../hooks/usePagination.js";
 import { PATHS, buildPath } from "../../routes/paths.js";
 import * as studentService from "../../services/studentService.js";
 import { getErrorMessage } from "../../services/api.js";
-import { idOf } from "../../utils/data.js";
+import { asItems, idOf } from "../../utils/data.js";
 import { formatDateOnly } from "../../utils/formatDate.js";
 
 const STATUS_TABS = [
-  { key: "All", label: "All" },
-  { key: "Applied", label: "Applied" },
-  { key: "Under Review", label: "Under Review" },
-  { key: "Selected", label: "Selected" },
-  { key: "Offer Accepted", label: "Offer Accepted" },
-  { key: "Rejected", label: "Rejected" },
-  { key: "Withdrawn", label: "Withdrawn" },
-  { key: "Offer Declined", label: "Offer Declined" },
-];
-
-function timelineFor(application) {
-  const items = [
-    {
-      title: "Applied",
-      date: formatDateOnly(application.appliedOn),
-      done: true,
-    },
-  ];
-
-  if (application.status !== "Applied") {
-    items.push({
-      title: application.status,
-      date: application.reviewedOn
-        ? formatDateOnly(application.reviewedOn)
-        : "",
-      text: application.rejectReason || "",
-      done: true,
-    });
-  }
-
-  return items;
-}
+  "All",
+  "Applied",
+  "Under Review",
+  "Selected",
+  "Offer Accepted",
+  "Rejected",
+  "Withdrawn",
+  "Offer Declined",
+].map((status) => ({ key: status, label: status }));
 
 export default function MyApplications() {
+  const toast = useToast();
   const pagination = usePagination(10);
   const [activeStatus, setActiveStatus] = useState("All");
   const [confirmation, setConfirmation] = useState(null);
 
-  const requestParams = useMemo(() => {
-    const params = {
-      page: pagination.page,
-      limit: pagination.limit,
-    };
-
-    if (activeStatus !== "All") {
-      params.status = activeStatus;
-    }
-
-    return params;
+  const params = useMemo(() => {
+    const query = { page: pagination.page, limit: pagination.limit };
+    if (activeStatus !== "All") query.status = activeStatus;
+    return query;
   }, [activeStatus, pagination.page, pagination.limit]);
 
-  const {
-    data,
-    loading,
-    error,
-    reload,
-  } = useFetch(
-    () => studentService.getMyApplications(requestParams),
-    [requestParams]
+  const { data, loading, error, reload } = useFetch(
+    () => studentService.getMyApplications(params),
+    [params]
   );
+
+  const applications = asItems(data);
 
   function selectStatus(status) {
     setActiveStatus(status);
     pagination.setPage(1);
   }
 
-  function openConfirmation(action, application) {
-    const config = {
-      withdraw: {
-        title: "Withdraw application?",
-        message: `Your application for ${application.opportunity?.title || "this opportunity"} will be withdrawn.`,
-        confirmLabel: "Withdraw application",
-        danger: true,
-      },
-      accept: {
-        title: "Accept this offer?",
-        message:
-          "Accepting this offer will withdraw your other open applications. You will then wait for a mentor to be assigned.",
-        confirmLabel: "Accept offer",
-        danger: false,
-      },
-      decline: {
-        title: "Decline this offer?",
-        message: `You are declining the offer for ${application.opportunity?.title || "this opportunity"}.`,
-        confirmLabel: "Decline offer",
-        danger: true,
-      },
-    };
+  function askAction(action, application) {
+    const title =
+      action === "withdraw"
+        ? "Withdraw application?"
+        : action === "accept"
+          ? "Accept this offer?"
+          : "Decline this offer?";
+
+    const message =
+      action === "accept"
+        ? "Accepting this offer withdraws your other open applications."
+        : `Confirm this action for ${
+            application.opportunity?.title || "this opportunity"
+          }.`;
 
     setConfirmation({
       action,
       application,
-      ...config[action],
+      title,
+      message,
+      confirmLabel:
+        action === "withdraw"
+          ? "Withdraw"
+          : action === "accept"
+            ? "Accept offer"
+            : "Decline offer",
+      danger: action !== "accept",
     });
   }
 
@@ -119,26 +94,15 @@ export default function MyApplications() {
     if (!confirmation) return;
 
     const { action, application } = confirmation;
-    const applicationId = idOf(application);
-
     try {
-      let result;
-
       if (action === "withdraw") {
-        result = await studentService.withdrawApplication(applicationId);
+        await studentService.withdrawApplication(idOf(application));
         toast.success("Application withdrawn.");
       } else {
-        result = await studentService.respondToOffer(applicationId, {
-          action,
-        });
-
-        if (action === "accept") {
-          toast.success(
-            result?.nextStep || "Offer accepted. Waiting for mentor assignment."
-          );
-        } else {
-          toast.success("Offer declined.");
-        }
+        await studentService.respondToOffer(idOf(application), { action });
+        toast.success(
+          action === "accept" ? "Offer accepted." : "Offer declined."
+        );
       }
 
       setConfirmation(null);
@@ -148,112 +112,11 @@ export default function MyApplications() {
     }
   }
 
-  const toast = useToast();
-
-  const columns = [
-    {
-      key: "opportunity",
-      header: "Opportunity",
-      render: (application) => (
-        <div className="min-w-40">
-          <Link
-            to={buildPath(PATHS.STUDENT.OPPORTUNITY_DETAILS, {
-              id: application.opportunity?.id,
-            })}
-            className="font-semibold text-link"
-          >
-            {application.opportunity?.title || "Opportunity"}
-          </Link>
-          {application.opportunity?.location && (
-            <p className="mb-0 mt-1 text-caption text-muted">
-              {application.opportunity.location}
-            </p>
-          )}
-        </div>
-      ),
-    },
-    {
-      key: "company",
-      header: "Company",
-      render: (application) => application.company?.name || "—",
-    },
-    {
-      key: "appliedOn",
-      header: "Applied on",
-      render: (application) => formatDateOnly(application.appliedOn),
-    },
-    {
-      key: "status",
-      header: "Status",
-      render: (application) => (
-        <div className="flex flex-col items-start gap-2">
-          <StatusBadge status={application.status} />
-          {application.status === "Selected" && application.offerExpiresOn && (
-            <span className="text-caption text-muted">
-              Offer valid until {formatDateOnly(application.offerExpiresOn)}
-            </span>
-          )}
-          {application.offerExpired && (
-            <StatusBadge status="Expired" />
-          )}
-          {application.status === "Rejected" && application.rejectReason && (
-            <span className="max-w-56 text-caption text-muted">
-              {application.rejectReason}
-            </span>
-          )}
-        </div>
-      ),
-    },
-    {
-      key: "timeline",
-      header: "Timeline",
-      className: "min-w-48",
-      render: (application) => (
-        <Timeline items={timelineFor(application)} />
-      ),
-    },
-    {
-      key: "actions",
-      header: "Actions",
-      render: (application) => (
-        <div className="flex min-w-28 flex-col items-start gap-2">
-          {application.canWithdraw && (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => openConfirmation("withdraw", application)}
-            >
-              Withdraw
-            </Button>
-          )}
-
-          {application.canRespond && (
-            <>
-              <Button
-                size="sm"
-                onClick={() => openConfirmation("accept", application)}
-              >
-                Accept
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => openConfirmation("decline", application)}
-              >
-                Decline
-              </Button>
-            </>
-          )}
-        </div>
-      ),
-    },
-  ];
-
   return (
     <div>
       <PageHeader
         title="My Applications"
-        subtitle="Track your applications and respond to any offers."
+        subtitle="Track your OJT applications and respond to offers."
       />
 
       <Tabs
@@ -263,23 +126,148 @@ export default function MyApplications() {
       />
 
       <Card>
-        <DataTable
-          columns={columns}
-          rows={data?.items || []}
+        {!loading && !error && data && (
+          <p className="mb-4 text-sm text-muted" aria-live="polite">
+            {data.total}{" "}
+            {data.total === 1 ? "application" : "applications"}
+          </p>
+        )}
+
+        <DataState
           loading={loading}
           error={error}
           onRetry={reload}
+          empty={applications.length === 0}
+          emptyIcon={FileText}
           emptyTitle={
             activeStatus === "All"
               ? "No applications yet"
               : `No ${activeStatus} applications`
           }
           emptyText="Applications you submit will appear here."
-          page={data?.page}
-          limit={data?.limit}
-          total={data?.total}
-          onPageChange={pagination.setPage}
-        />
+        >
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="bg-section-head text-sm font-semibold text-heading">
+                  <th className="px-3 py-3">Opportunity</th>
+                  <th className="px-3 py-3">Company</th>
+                  <th className="px-3 py-3">Applied on</th>
+                  <th className="px-3 py-3">Status</th>
+                  <th className="px-3 py-3">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {applications.map((application) => (
+                  <tr
+                    key={idOf(application)}
+                    className="border-b border-line last:border-0"
+                  >
+                    <td className="min-w-52 px-3 py-4">
+                      <Link
+                        to={buildPath(PATHS.STUDENT.OPPORTUNITY_DETAILS, {
+                          id: application.opportunity?.id,
+                        })}
+                        className="font-semibold text-link hover:underline"
+                      >
+                        {application.opportunity?.title || "Opportunity"}
+                      </Link>
+                      {application.opportunity?.location && (
+                        <p className="mb-0 mt-1 flex items-center gap-1 text-caption text-muted">
+                          <MapPin size={13} aria-hidden="true" />
+                          {application.opportunity.location}
+                        </p>
+                      )}
+                    </td>
+                    <td className="px-3 py-4 text-sm text-body">
+                      {application.company?.name || "—"}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-4 text-sm text-body">
+                      <span className="inline-flex items-center gap-1.5">
+                        <CalendarDays
+                          size={15}
+                          className="text-link"
+                          aria-hidden="true"
+                        />
+                        {formatDateOnly(application.appliedOn)}
+                      </span>
+                    </td>
+                    <td className="px-3 py-4">
+                      <div className="flex flex-col items-start gap-2">
+                        <StatusBadge status={application.status} />
+                        {application.offerExpired && (
+                          <span className="text-caption text-muted">
+                            Offer expired
+                          </span>
+                        )}
+                        {application.status === "Selected" &&
+                          application.offerExpiresOn && (
+                            <span className="text-caption text-muted">
+                              Expires{" "}
+                              {formatDateOnly(application.offerExpiresOn)}
+                            </span>
+                          )}
+                        {application.status === "Rejected" &&
+                          application.rejectReason && (
+                            <span className="max-w-48 text-caption text-muted">
+                              {application.rejectReason}
+                            </span>
+                          )}
+                      </div>
+                    </td>
+                    <td className="min-w-36 px-3 py-4">
+                      <div className="flex flex-wrap gap-2">
+                        {application.canWithdraw && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() =>
+                              askAction("withdraw", application)
+                            }
+                          >
+                            Withdraw
+                          </Button>
+                        )}
+                        {application.canRespond && (
+                          <>
+                            <Button
+                              size="sm"
+                              onClick={() => askAction("accept", application)}
+                            >
+                              Accept
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => askAction("decline", application)}
+                            >
+                              Decline
+                            </Button>
+                          </>
+                        )}
+                        {!application.canWithdraw &&
+                          !application.canRespond && (
+                            <span className="text-caption text-muted">
+                              No action available
+                            </span>
+                          )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </DataState>
+
+        {data && !loading && !error && (
+          <Pagination
+            page={data.page}
+            limit={data.limit}
+            total={data.total}
+            onChange={pagination.setPage}
+          />
+        )}
       </Card>
 
       <ConfirmDialog
