@@ -14,8 +14,6 @@ export { default as DataTable } from "./DataTable.jsx";
 export { default as FilterBar, SearchInput } from "./FilterBar.jsx";
 export { default as Modal } from "./Modal.jsx";
 export { default as ConfirmDialog } from "./ConfirmDialog.jsx";
-export { default as Notice } from "./Notice.jsx";
-export { default as MediaPicker } from "./MediaPicker.jsx";
 export { default as Tabs } from "./Tabs.jsx";
 export { ProgressBar, ProgressRing, ProgressPanel } from "./Progress.jsx";
 export { ToastProvider, useToast } from "./Toast.jsx";
