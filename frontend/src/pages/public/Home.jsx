@@ -100,27 +100,6 @@ function Hero() {
   );
 }
 
-function Overview() {
-  return (
-    <section className="container-page py-10">
-      <div className="mb-8 text-center">
-        <h2 className="m-0">AISC OJT Portal Overview</h2>
-        <span className="mx-auto mt-2 block h-1 w-12 rounded-pill bg-cyan-400" aria-hidden="true" />
-        <p className="mx-auto mb-0 mt-3 max-w-2xl text-body">A centralized platform that bridges the gap between students, companies and faculty mentors.</p>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-        {OVERVIEW.map(({ icon: Icon, tone, title, text }) => (
-          <article key={title} className="card card-hover flex flex-col items-center gap-2 text-center">
-            <span className={`grid h-12 w-12 place-items-center rounded-lg ${tone}`}><Icon size={24} aria-hidden="true" /></span>
-            <h3 className="m-0 text-sm font-bold text-heading">{title}</h3>
-            <p className="m-0 text-caption text-muted">{text}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function Journey() {
   return (
     <section className="border-y border-line bg-surface py-10">
@@ -190,7 +169,6 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Overview />
       <Journey />
       <LatestNews />
       <Partners />
