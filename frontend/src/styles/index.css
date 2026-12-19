@@ -99,6 +99,23 @@
   .section-card-head { @apply flex items-center justify-between gap-3 bg-section-head px-4 py-2.5; }
   .stat-card { @apply flex items-center gap-4 rounded-lg border p-4 shadow-card transition duration-200; }
   .stat-card-link { @apply hover:-translate-y-0.5 hover:shadow-card-hover; }
+  .stat-card { @apply justify-between; }
+  .stat-card-link { @apply block no-underline hover:no-underline; }
+  .stat-card-content { @apply flex min-w-0 flex-col gap-1; }
+  .stat-card-label { @apply text-sm font-semibold text-body; }
+  .stat-card-value { @apply text-[28px] font-extrabold leading-none text-heading; }
+  .stat-card-hint { @apply text-caption font-medium text-muted; }
+  .stat-card-icon { @apply grid h-12 w-12 flex-none place-items-center rounded-md border; }
+  .stat-card-arrow { @apply ml-1 flex-none text-muted; }
+  /* tone classes are written out in full (and listed in StatCard.jsx) so Tailwind does not purge them */
+  .stat-card-blue { @apply border-tint-blue-chip bg-tint-blue-bg; }
+  .stat-card-blue .stat-card-icon { @apply border-tint-blue-chip bg-tint-blue-chip text-tint-blue-icon; }
+  .stat-card-purple { @apply border-tint-purple-chip bg-tint-purple-bg; }
+  .stat-card-purple .stat-card-icon { @apply border-tint-purple-chip bg-tint-purple-chip text-tint-purple-icon; }
+  .stat-card-green { @apply border-tint-green-chip bg-tint-green-bg; }
+  .stat-card-green .stat-card-icon { @apply border-tint-green-chip bg-tint-green-chip text-tint-green-icon; }
+  .stat-card-pink { @apply border-tint-pink-chip bg-tint-pink-bg; }
+  .stat-card-pink .stat-card-icon { @apply border-tint-pink-chip bg-tint-pink-chip text-tint-pink-icon; }
   .alert-banner { @apply flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border px-4 py-3 text-sm; }
   .hero-card { @apply relative mb-5 overflow-hidden rounded-lg border border-line bg-gradient-to-r from-surface to-section-head shadow-card; }
   .title-underline { @apply mb-4 mt-1 block h-1 w-14 rounded-pill bg-cyan-300; }
