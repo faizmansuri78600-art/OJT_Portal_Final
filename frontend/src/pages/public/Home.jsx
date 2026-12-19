@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Award, BarChart3, BookOpen, Briefcase, CalendarCheck, FileCheck, FileText, LogIn, Newspaper, Pencil, Search, Star, UserPlus, Users } from "lucide-react";
 import usePublicContent from "../../hooks/usePublicContent.js";
@@ -6,7 +7,7 @@ import { assetUrl } from "../../services/api.js";
 import { newsDetailPath, PATHS } from "../../routes/paths.js";
 import { Loader, ErrorState } from "../../components/common";
 import { formatDateIST } from "../../utils/formatDate.js";
-import banner from "../../assets/campus-banner.jpg";
+import campus from "../../assets/login-campus.jpg";
 
 // OWNER: Junaid
 // Route: /   Layout of design-system/reference (hero, overview, OJT journey, news, partners).
@@ -48,6 +49,26 @@ function SectionTitle({ children, action }) {
   );
 }
 
+// Hero photo: uses the image from the API, but falls back to the campus photo when it is missing, broken
+// or only a tiny placeholder (stretching a 100px image over the hero looks blurry/broken).
+function HeroImage({ src }) {
+  const [failed, setFailed] = useState(false);
+  const url = src && !failed ? src : campus;
+  const fade = "linear-gradient(to right, transparent 0%, #000 28%, #000 100%)";
+  return (
+    <div className="relative hidden h-72 lg:block xl:h-80">
+      <img
+        src={url}
+        alt="Abeda Inamdar Senior College campus"
+        className="h-full w-full rounded-lg object-cover object-center"
+        style={{ WebkitMaskImage: fade, maskImage: fade }}
+        onError={() => setFailed(true)}
+        onLoad={(e) => { if (e.currentTarget.naturalWidth < 500) setFailed(true); }}
+      />
+    </div>
+  );
+}
+
 function Hero() {
   const { data, loading, error, reload } = usePublicContent(() => getPage("home"), []);
   const hero = data?.sections?.find((s) => s.key === "hero");
@@ -73,7 +94,7 @@ function Hero() {
             <Link to={`${PATHS.AUTH.REGISTER}?role=company`} className="btn btn-accent no-underline hover:no-underline">Company Registration</Link>
           </div>
         </div>
-        <img src={hero?.imageUrl ? assetUrl(hero.imageUrl) : banner} alt="" className="hidden max-h-72 w-full rounded-lg object-cover shadow-card lg:block" />
+        <HeroImage src={hero?.imageUrl ? assetUrl(hero.imageUrl) : ""} />
       </div>
     </section>
   );
