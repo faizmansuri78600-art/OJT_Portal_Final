@@ -56,7 +56,7 @@ export default function PublicFooter({ site }) {
           {social.length > 0 ? (
             <div className="flex gap-3">
               {social.map(({ key, label, icon: Icon }) => (
-                <a key={key} href={site.socialLinks[key]} target="_blank" rel="noopener noreferrer" aria-label={label} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 hover:no-underline">
+                <a key={key} href={site.socialLinks[key]} target="_blank" rel="noopener noreferrer" aria-label={label} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 hover:no-underline">
                   <Icon size={18} aria-hidden="true" />
                 </a>
               ))}

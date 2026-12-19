@@ -5,6 +5,15 @@ export function idOf(item) {
   return String(item._id || item.id || "");
 }
 
-export const asItems = (data) => (Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : []);
+// API lists arrive either as a plain array or as { items: [...] }. Always return an array.
+export function asItems(data) {
+  if (Array.isArray(data)) return data;
+  if (data && Array.isArray(data.items)) return data.items;
+  return [];
+}
 
-export const totalOf = (data) => (typeof data?.total === "number" ? data.total : asItems(data).length);
+// Total number of records of a list response: { total } from the API, else the length of the items.
+export function totalOf(data) {
+  if (data && typeof data.total === "number") return data.total;
+  return asItems(data).length;
+}

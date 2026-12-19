@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 // (put the image in src/assets/logos/aisc-logo.png and use <img> here).
 export function LogoMark({ size = 40 }) {
   return (
-    <span className="grid flex-none place-items-center rounded-full border-2 border-ice-400 bg-white font-extrabold text-navy-800" style={{ width: size, height: size, fontSize: size * 0.3 }} aria-hidden="true">
+    <span className="flex flex-none items-center justify-center rounded-full border-2 border-ice-400 bg-white font-extrabold text-navy-800" style={{ width: size, height: size, fontSize: size * 0.3 }} aria-hidden="true">
       AISC
     </span>
   );
