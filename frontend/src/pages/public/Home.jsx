@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Award, BarChart3, BookOpen, Briefcase, CalendarCheck, FileCheck, FileText, LogIn, Newspaper, Pencil, Search, Star, UserPlus, Users } from "lucide-react";
 import usePublicContent from "../../hooks/usePublicContent.js";
@@ -6,7 +7,7 @@ import { assetUrl } from "../../services/api.js";
 import { newsDetailPath, PATHS } from "../../routes/paths.js";
 import { Loader, ErrorState } from "../../components/common";
 import { formatDateIST } from "../../utils/formatDate.js";
-import banner from "../../assets/campus-banner.jpg";
+import campus from "../../assets/login-campus.jpg";
 
 // OWNER: Junaid
 // Route: /   Layout of design-system/reference (hero, overview, OJT journey, news, partners).
@@ -48,6 +49,26 @@ function SectionTitle({ children, action }) {
   );
 }
 
+// Hero photo: uses the image from the API, but falls back to the campus photo when it is missing, broken
+// or only a tiny placeholder (stretching a 100px image over the hero looks blurry/broken).
+function HeroImage({ src }) {
+  const [failed, setFailed] = useState(false);
+  const url = src && !failed ? src : campus;
+  const fade = "linear-gradient(to right, transparent 0%, #000 28%, #000 100%)";
+  return (
+    <div className="relative hidden h-72 lg:block xl:h-80">
+      <img
+        src={url}
+        alt="Abeda Inamdar Senior College campus"
+        className="h-full w-full rounded-lg object-cover object-center"
+        style={{ WebkitMaskImage: fade, maskImage: fade }}
+        onError={() => setFailed(true)}
+        onLoad={(e) => { if (e.currentTarget.naturalWidth < 500) setFailed(true); }}
+      />
+    </div>
+  );
+}
+
 function Hero() {
   const { data, loading, error, reload } = usePublicContent(() => getPage("home"), []);
   const hero = data?.sections?.find((s) => s.key === "hero");
@@ -73,7 +94,7 @@ function Hero() {
             <Link to={`${PATHS.AUTH.REGISTER}?role=company`} className="btn btn-accent no-underline hover:no-underline">Company Registration</Link>
           </div>
         </div>
-        <img src={hero?.imageUrl ? assetUrl(hero.imageUrl) : banner} alt="" className="hidden max-h-72 w-full rounded-lg object-cover shadow-card lg:block" />
+        <HeroImage src={hero?.imageUrl ? assetUrl(hero.imageUrl) : ""} />
       </div>
     </section>
   );
@@ -82,14 +103,18 @@ function Hero() {
 function Overview() {
   return (
     <section className="container-page py-10">
-      <SectionTitle>AISC OJT Portal Overview</SectionTitle>
-      <p className="mb-6 mt-0 max-w-2xl text-body">A complete, role-based platform to manage the entire OJT lifecycle, from finding opportunities and applying, to attendance, weekly diary, evaluation and certificate.</p>
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mb-8 text-center">
+        <h2 className="m-0">AISC OJT Portal Overview</h2>
+        <span className="mx-auto mt-2 block h-1 w-12 rounded-pill bg-cyan-400" aria-hidden="true" />
+        <p className="mx-auto mb-0 mt-3 max-w-2xl text-body">A centralized platform that bridges the gap between students, companies and faculty mentors.</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
         {OVERVIEW.map(({ icon: Icon, tone, title, text }) => (
-          <div key={title} className="card flex items-start gap-4">
-            <span className={`grid h-12 w-12 flex-none place-items-center rounded-md ${tone}`}><Icon size={24} aria-hidden="true" /></span>
-            <div><h3 className="m-0 text-base">{title}</h3><p className="m-0 mt-1 text-sm text-muted">{text}</p></div>
-          </div>
+          <article key={title} className="card card-hover flex flex-col items-center gap-2 text-center">
+            <span className={`grid h-12 w-12 place-items-center rounded-lg ${tone}`}><Icon size={24} aria-hidden="true" /></span>
+            <h3 className="m-0 text-sm font-bold text-heading">{title}</h3>
+            <p className="m-0 text-caption text-muted">{text}</p>
+          </article>
         ))}
       </div>
     </section>

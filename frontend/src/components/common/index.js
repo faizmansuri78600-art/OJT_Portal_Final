@@ -22,3 +22,5 @@ export { default as Avatar } from "./Avatar.jsx";
 export { default as PlainTextView } from "./PlainTextView.jsx";
 export { default as PagePlaceholder } from "./PagePlaceholder.jsx";
 export { default as NotificationList } from "./NotificationList.jsx";
+export { default as Notice } from "./Notice.jsx";
+export { default as MediaPicker } from "./MediaPicker.jsx";

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Facebook, Instagram, Linkedin, Youtube } from "lucide-react";
+import { Facebook, Instagram, Linkedin, Youtube } from "./SocialIcons.jsx";
 import Logo from "./Logo.jsx";
 import { PATHS } from "../../routes/paths.js";
 
