@@ -81,15 +81,19 @@ function Hero() {
 
 function Overview() {
   return (
-    <section className="container-page py-10">
-      <SectionTitle>AISC OJT Portal Overview</SectionTitle>
-      <p className="mb-6 mt-0 max-w-2xl text-body">A complete, role-based platform to manage the entire OJT lifecycle, from finding opportunities and applying, to attendance, weekly diary, evaluation and certificate.</p>
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {OVERVIEW.map(({ icon: Icon, tone, title, text }) => (
-          <div key={title} className="card flex items-start gap-4">
-            <span className={`grid h-12 w-12 flex-none place-items-center rounded-md ${tone}`}><Icon size={24} aria-hidden="true" /></span>
-            <div><h3 className="m-0 text-base">{title}</h3><p className="m-0 mt-1 text-sm text-muted">{text}</p></div>
-          </div>
+    <section className="page-section">
+      <div className="row-between"><h2>Latest news</h2><Link to={PATHS.PUBLIC.NEWS}>All news</Link></div>
+      <div className="grid">
+        {data.items.map((n) => (
+          <article key={n._id} className="card news-card">
+            <h3><Link to={newsDetailPath(n._id)}>{n.title}</Link></h3>
+            <p className="muted">{n.category} | {formatDateIST(
+  n.category === "Event"
+    ? n.eventDate
+    : n.publishedOn
+)}</p>
+            <p>{n.summary}</p>
+          </article>
         ))}
       </div>
     </section>

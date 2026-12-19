@@ -1,15 +1,19 @@
-import { cn } from "../../utils/cn.js";
 
-// <Card title="Recent applications" actions={<Button size="sm">View all</Button>}>...</Card>
-export default function Card({ title, actions, hover = false, className, children }) {
+export default function Card({
+  title,
+  actions,
+  className = "",
+  children,
+}) {
   return (
-    <section className={cn("card", hover && "card-hover", className)}>
+    <section className={`card ${className}`.trim()}>
       {(title || actions) && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          {title ? <h3 className="m-0">{title}</h3> : <span />}
-          {actions}
+        <div className="row-between">
+          {title && <h3>{title}</h3>}
+          {actions && <div>{actions}</div>}
         </div>
       )}
+
       {children}
     </section>
   );
