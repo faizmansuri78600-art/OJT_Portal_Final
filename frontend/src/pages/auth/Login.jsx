@@ -6,10 +6,10 @@ import { ROLE_PREFIX } from "../../constants/roles.js";
 import { getErrorMessage, getErrorCode } from "../../services/api.js";
 import * as authService from "../../services/authService.js";
 import { PATHS } from "../../routes/paths.js";
-import { Button, Field } from "../../components/common";
+import { Button } from "../../components/common";
 import Notice from "../../components/common/Notice.jsx";
 import { LogoMark } from "../../components/layout/Logo.jsx";
-import banner from "../../assets/campus-banner.jpg";
+import campus from "../../assets/login-campus.jpg";
 
 // OWNER: Junaid
 // Route: /login (full screen, OUTSIDE AuthLayout)   POST /auth/login via useAuth().signIn.
@@ -66,23 +66,31 @@ export default function Login() {
 
   return (
     <div className="flex min-h-screen bg-page">
-      {/* Left: campus photo (fixed navy brand look in both themes) */}
-      <aside className="relative hidden flex-1 overflow-hidden bg-navy-950 text-white lg:flex lg:flex-col">
-        <img src={banner} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-b from-navy-950/80 via-navy-800/30 to-navy-950/95" aria-hidden="true" />
-        <div className="relative flex items-center gap-4 px-8 py-5">
-          <LogoMark size={48} />
+      {/* Left: navy brand panel + campus photo (fixed navy brand look in both themes) */}
+      <aside className="relative hidden flex-1 flex-col overflow-hidden bg-navy-950 text-white lg:flex">
+        <div className="absolute inset-0 bg-gradient-to-b from-navy-800 via-navy-900 to-navy-950" aria-hidden="true" />
+        <img
+          src={campus}
+          alt=""
+          className="absolute inset-x-0 top-[33%] h-[50%] w-full object-cover object-center"
+          style={{ WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%)", maskImage: "linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%)" }}
+        />
+        <div className="relative flex items-center gap-4 bg-navy-950/40 px-8 py-4 backdrop-blur-sm">
+          <LogoMark size={52} />
           <span className="leading-tight"><span className="block text-lg font-bold">{COLLEGE_NAME}</span><span className="block text-sm text-on-dark">{DEPARTMENT}</span></span>
+          <span className="mx-2 h-10 w-px bg-white/25" aria-hidden="true" />
+          <LogoMark size={44} />
+          <span className="text-xl font-bold">{PORTAL_NAME}</span>
         </div>
-        <div className="relative px-10 pt-16 text-center">
+        <div className="relative px-10 pt-14 text-center">
           <h1 className="m-0 text-5xl font-extrabold text-white">AISC <span className="text-cyan-300">OJT</span> Portal</h1>
-          <span className="mx-auto mb-4 mt-4 block h-1 w-16 rounded-pill bg-cyan-300" aria-hidden="true" />
-          <p className="m-0 text-lg text-on-dark">A unified platform for Industry-Academic On-the-Job Training (OJT)</p>
+          <span className="mx-auto mb-5 mt-4 block h-1 w-16 rounded-pill bg-cyan-300" aria-hidden="true" />
+          <p className="mx-auto m-0 max-w-md text-lg leading-snug text-on-dark">A unified platform for Industry&ndash;Academic On-the-Job Training (OJT)</p>
         </div>
-        <ul className="relative m-0 mt-auto grid list-none grid-cols-4 gap-2 p-0 px-8 pb-10 text-center">
+        <ul className="relative m-0 mt-auto grid list-none grid-cols-4 divide-x divide-white/20 p-0 px-8 pb-10 pt-6 text-center">
           {FEATURES.map(({ icon: Icon, label }) => (
-            <li key={label} className="flex flex-col items-center gap-2 text-sm font-medium">
-              <span className="grid h-14 w-14 place-items-center rounded-full bg-on-dark/20"><Icon size={26} aria-hidden="true" /></span>
+            <li key={label} className="flex flex-col items-center gap-3 px-2 text-sm font-medium leading-snug">
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-white/10 ring-1 ring-white/25"><Icon size={26} aria-hidden="true" /></span>
               {label}
             </li>
           ))}
@@ -90,9 +98,9 @@ export default function Login() {
       </aside>
 
       {/* Right: login card */}
-      <main className="relative flex flex-1 items-center justify-center bg-page px-5 py-10 lg:-ml-16 lg:rounded-l-[4rem]">
+      <main className="relative flex flex-1 items-center justify-center bg-page px-5 py-10 lg:-ml-16 lg:rounded-l-[4rem] lg:border-l-[6px] lg:border-cyan-400/70">
         <Link to={PATHS.PUBLIC.HOME} className="btn btn-sm btn-secondary absolute right-5 top-5 no-underline hover:no-underline"><Home size={16} aria-hidden="true" />Back to Home</Link>
-        <div className="w-full max-w-xl rounded-xl border border-line bg-surface p-8 shadow-card">
+        <div className="w-full max-w-xl rounded-[2rem] border border-line bg-surface p-8 shadow-card sm:p-10">
           <div className="mb-6 flex flex-col items-center text-center">
             <LogoMark size={64} />
             <p className="mb-0 mt-3 text-2xl font-extrabold text-heading">{PORTAL_NAME}</p>
@@ -107,21 +115,19 @@ export default function Login() {
             <Notice type="error">{error}</Notice>
             <Notice type="success">{info}</Notice>
 
-            <Field htmlFor="login-email" label="Email">
-              <span className="relative block">
-                <Mail size={20} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-                <input id="login-email" type="email" autoComplete="username" placeholder="Enter your email address" className="input pl-11" value={email} onChange={(e) => setEmail(e.target.value)} />
-              </span>
-            </Field>
-            <Field htmlFor="login-password" label="Password">
-              <span className="relative block">
-                <Lock size={20} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-                <input id="login-password" type={show ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" className="input px-11" value={password} onChange={(e) => setPassword(e.target.value)} />
-                <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted hover:text-heading">
-                  {show ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
-                </button>
-              </span>
-            </Field>
+            <label htmlFor="login-email" className="sr-only">Email</label>
+            <span className="relative mb-4 block">
+              <Mail size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-brand-700" aria-hidden="true" />
+              <input id="login-email" type="email" autoComplete="username" placeholder="Enter your email address" className="input h-12 pl-12" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </span>
+            <label htmlFor="login-password" className="sr-only">Password</label>
+            <span className="relative mb-4 block">
+              <Lock size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-brand-700" aria-hidden="true" />
+              <input id="login-password" type={show ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" className="input h-12 px-12" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <button type="button" onClick={() => setShow((x) => !x)} aria-label={show ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-brand-700 hover:text-heading">
+                {show ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+              </button>
+            </span>
 
             <div className="mb-5 flex items-center justify-between gap-3 text-sm">
               <label className="flex cursor-pointer items-center gap-2 text-body">

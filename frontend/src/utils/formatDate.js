@@ -1,20 +1,3 @@
-// // Backend stores UTC timestamps (Date) and IST date-only strings ("YYYY-MM-DD"). Show everything in IST.
-// export function formatTimestampIST(value) {
-//   if (!value) return "-";
-//   return new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
-// }
-// export function formatDateOnly(value) {
-//   if (!value) return "-";
-//   const [y, m, d] = value.split("-");
-//   return `${d}/${m}/${y}`;
-// }
-// export function formatDateIST(value) {
-//   if (!value) return "-";
-//   return new Date(value).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" });
-// }
-
-
-
 // Backend timestamps are stored in UTC. Display dates in IST.
 
 // Backend timestamps can be strings or MongoDB Extended JSON dates.
@@ -51,15 +34,6 @@ export function formatDateOnly(value) {
   return `${d} ${MONTHS[Number(m) - 1]} ${y}`;
 }
 
-export function formatTimestampIST(value) {
-  if (!value) return "-";
-
-  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match) return "-";
-
-  return `${match[3]}/${match[2]}/${match[1]}`;
-}
-
 export function formatDateIST(value) {
   const date = normalizeDate(value);
   if (!date) return "-";
@@ -72,3 +46,14 @@ export function formatDateIST(value) {
   });
 }
 
+
+// Today's date in IST as "YYYY-MM-DD" (same shape the backend stores for date-only fields).
+export function todayIST() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}
+
+// "40 / 120 h" (approved of required hours).
+export function formatHours(done, required) {
+  const d = Number.isFinite(Number(done)) ? Number(done) : 0;
+  return required ? `${d} / ${required} h` : `${d} h`;
+}
