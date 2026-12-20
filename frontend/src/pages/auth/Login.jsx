@@ -78,9 +78,6 @@ export default function Login() {
         <div className="relative flex items-center gap-4 bg-navy-950/40 px-8 py-4 backdrop-blur-sm">
           <LogoMark size={52} />
           <span className="leading-tight"><span className="block text-lg font-bold">{COLLEGE_NAME}</span><span className="block text-sm text-on-dark">{DEPARTMENT}</span></span>
-          <span className="mx-2 h-10 w-px bg-white/25" aria-hidden="true" />
-          <LogoMark size={44} />
-          <span className="text-xl font-bold">{PORTAL_NAME}</span>
         </div>
         <div className="relative px-10 pt-14 text-center">
           <h1 className="m-0 text-5xl font-extrabold text-white">AISC <span className="text-cyan-300">OJT</span> Portal</h1>
