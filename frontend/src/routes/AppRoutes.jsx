@@ -70,6 +70,7 @@ import MentorDashboard from "../pages/mentor/Dashboard.jsx";
 import MentorAssignedStudents from "../pages/mentor/AssignedStudents.jsx";
 import MentorStudentDetail from "../pages/mentor/StudentDetail.jsx";
 import MentorDiaryReview from "../pages/mentor/DiaryReview.jsx";
+import MentorDiaryDetail from "../pages/mentor/DiaryDetail.jsx";
 import MentorReportReview from "../pages/mentor/ReportReview.jsx";
 import MentorEvaluation from "../pages/mentor/Evaluation.jsx";
 import MentorNotifications from "../pages/mentor/Notifications.jsx";
@@ -154,6 +155,7 @@ export default function AppRoutes() {
           <Route path="students" element={<MentorAssignedStudents />} />
           <Route path="students/:id" element={<MentorStudentDetail />} />
           <Route path="diary" element={<MentorDiaryReview />} />
+          <Route path="diary/:id" element={<MentorDiaryDetail />} />
           <Route path="reports" element={<MentorReportReview />} />
           <Route path="evaluation" element={<MentorEvaluation />} />
           <Route path="notifications" element={<MentorNotifications />} />
