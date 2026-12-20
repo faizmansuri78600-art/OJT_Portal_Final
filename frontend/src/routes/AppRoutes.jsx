@@ -100,8 +100,8 @@ export default function AppRoutes() {
         <Route path="/success-stories" element={<PublicSuccessStories />} />
       </Route>
       <Route path="/login" element={<AuthLogin />} />{/* full-screen page, no navbar / footer */}
+      <Route path="/register" element={<AuthRegister />} />{/* full-screen page, no navbar / footer */}
       <Route element={<AuthLayout />}>
-        <Route path="/register" element={<AuthRegister />} />
         <Route path="/verify-email/:token" element={<AuthVerifyEmail />} />
         <Route path="/forgot-password" element={<AuthForgotPassword />} />
         <Route path="/reset-password/:token" element={<AuthResetPassword />} />

@@ -71,6 +71,7 @@ async function register(body, file) {
             [{
               _id: await nextId("students", session), userId, rollNumber: body.rollNumber, name: body.name,
               department: body.department, isVerified: false, verificationStatus: STUDENT.PENDING,
+              phone: body.phone, year: body.year, gender: body.gender, dateOfBirth: body.dateOfBirth, address: body.address,
             }],
             { session }
           );
