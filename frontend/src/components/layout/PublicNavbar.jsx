@@ -14,7 +14,7 @@ export default function PublicNavbar() {
   const { user, homePath } = useAuth();
   const link = ({ isActive }) => cn("border-b-2 border-transparent py-1 text-sm font-medium text-white no-underline hover:no-underline", isActive && "border-cyan-300");
   return (
-    <header className="relative bg-navy-800">
+    <header className="sticky top-0 z-topbar bg-navy-800 shadow-card">
       <div className="container-page flex h-navbar items-center justify-between gap-4">
         <Logo />
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Public navigation">
