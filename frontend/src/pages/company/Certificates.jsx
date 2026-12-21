@@ -21,21 +21,51 @@ import {
 
 import { studentLabel } from "../../components/company/companyHelpers.js";
 import useFetch from "../../hooks/useFetch.js";
-import usePagination from "../../hooks/usePagination.js";
+import { PATHS } from "../../routes/paths.js";
 import { getErrorMessage } from "../../services/api.js";
 import * as companyService from "../../services/companyService.js";
 import { saveBlob } from "../../services/fileService.js";
 import * as studentActivityService from "../../services/studentActivityService.js";
+import { cn } from "../../utils/cn.js";
 import { asItems, idOf } from "../../utils/data.js";
-import { formatDateOnly } from "../../utils/formatDate.js";
 
 // OWNER: Hafsa | Route: /company/certificates
-// Existing backend integration retained.
+// API (unchanged):
+//   GET  /company/ojt?status=Completed        -> completed placements (listPlacements)
+//   POST /company/certificates/:ojtId/issue   -> issueCertificate (server checks: result Finalized and total >= pass mark)
+//   GET  /certificates/:id/download           -> PDF blob (studentActivityService.downloadCertificate)
+// The stock list item has no result fields. This page reads them when they exist (resultStatus, totalMarks, passMark,
+// certificateId, opportunity.title: they come from the optional backend patch) and works without them: the cells
+// show a dash and the server decides when you press Issue (its message is shown). No extra call per row.
+// Total marks are out of 100 (20 + 10 + 20 + 15 + 20 + 15), so "total" and "percent" are the same number.
+
+const PAGE_SIZE = 5;
+const RESULT_OPTIONS = ["Finalized", "Pending"];
+const STATE_OPTIONS = [{ value: "Ready", label: "Ready to issue" }, { value: "Issued", label: "Issued" }, { value: "Not eligible", label: "Not eligible" }];
+
+async function loadCompleted() {
+  const first = await companyService.listPlacements({ status: "Completed", page: 1, limit: 100 });
+  let items = asItems(first);
+  const total = first?.total ?? items.length;
+  for (let page = 2; items.length < total && page <= 20; page += 1) {
+    const more = asItems(await companyService.listPlacements({ status: "Completed", page, limit: 100 }));
+    if (!more.length) break;
+    items = items.concat(more);
+  }
+  return items;
+}
+
+const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
 
 export default function Certificates() {
+  const navigate = useNavigate();
   const toast = useToast();
   const pg = usePagination(10);
 
+  const [search, setSearch] = useState("");
+  const [resultFilter, setResultFilter] = useState("");
+  const [stateFilter, setStateFilter] = useState("");
+  const [page, setPage] = useState(1);
   const [issuing, setIssuing] = useState(null);
   const [issuedIds, setIssuedIds] = useState({});
   const [downloadingId, setDownloadingId] = useState(null);
@@ -84,6 +114,28 @@ export default function Certificates() {
     return null;
   };
 
+  const all = useMemo(() => (data || []).map(decorate), [data, issuedIds]); // eslint-disable-line react-hooks/exhaustive-deps
+  const passMark = all.find((r) => typeof r.passMark === "number")?.passMark ?? null;
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return all.filter((r) => (
+      (!q || [r.student?.name, r.student?.rollNumber, r.opportunity?.title].some((v) => String(v || "").toLowerCase().includes(q)))
+      && (!resultFilter || (resultFilter === "Finalized" ? r._finalized : r._known && !r._finalized))
+      && (!stateFilter || r._state === stateFilter)
+    ));
+  }, [all, search, resultFilter, stateFilter]);
+
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const current = Math.min(page, pages);
+  const from = (current - 1) * PAGE_SIZE;
+  const rows = filtered.slice(from, from + PAGE_SIZE).map((r, i) => ({ ...r, _no: from + i + 1 }));
+  const firstShown = filtered.length ? from + 1 : 0;
+  const lastShown = from + rows.length;
+  const windowStart = Math.max(1, Math.min(current - 2, pages - 4));
+  const numbers = Array.from({ length: Math.min(5, pages) }, (_, i) => windowStart + i);
+  const onFilter = (setter) => (value) => { setter(value); setPage(1); };
+
   const issue = async () => {
     const ojtId = idOf(issuing);
 
@@ -111,8 +163,8 @@ export default function Certificates() {
     setDownloadingId(id);
 
     try {
-      const blob = await studentActivityService.downloadCertificate(id);
-      saveBlob(blob, `OJT-Certificate-${id}.pdf`);
+      const blob = await studentActivityService.downloadCertificate(row._cert);
+      saveBlob(blob, `OJT-Certificate-${row._cert}.pdf`);
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {

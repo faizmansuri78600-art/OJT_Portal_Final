@@ -48,13 +48,40 @@ describe("auth pages", () => {
     expect(screen.getByText(/enter your email and password/i)).toBeTruthy();
     expect(api.post).not.toHaveBeenCalled();
   });
-  test("Student register posts JSON and shows the check-email screen", async () => {
+  test("Student register walks the 4 steps, posts JSON and shows the check-email screen", async () => {
     wrap(<Register />);
     const type = (label, value) => fireEvent.change(screen.getByLabelText(new RegExp(label, "i")), { target: { value } });
-    type("Full name", "Zoya Khan"); type("^Email", "zoya@aisc.edu"); type("Roll number", "BCA-101"); type("Department", "BCA");
+    const next = () => fireEvent.click(screen.getByRole("button", { name: /next/i }));
+    type("Full name", "Zoya Khan"); type("^Email", "zoya@aisc.edu"); type("Mobile number", "9876543210"); type("Date of birth", "2004-05-10");
+    fireEvent.click(screen.getByLabelText("Female")); type("^Address", "Camp, Pune");
+    next();
+    type("Roll number", "BCA-101"); type("Department", "BCA"); type("^Year", "Second Year");
+    next();
     type("^Password", "Abcdef12"); type("Confirm password", "Abcdef12");
-    fireEvent.click(screen.getByRole("button", { name: /register/i }));
+    next();
+    expect(screen.getByText(/step 4 of 4/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^register$/i }));
     await waitFor(() => expect(screen.getByText(/check your email/i)).toBeTruthy());
-    expect(api.post).toHaveBeenCalledWith("/auth/register", { role: "Student", name: "Zoya Khan", email: "zoya@aisc.edu", password: "Abcdef12", rollNumber: "BCA-101", department: "BCA" });
+    expect(api.post).toHaveBeenCalledWith("/auth/register", {
+      role: "Student", name: "Zoya Khan", email: "zoya@aisc.edu", password: "Abcdef12", rollNumber: "BCA-101", department: "BCA",
+      phone: "9876543210", dateOfBirth: "2004-05-10", gender: "Female", address: "Camp, Pune", year: "Second Year",
+    });
+  });
+  test("Next stays on step 1 and shows errors when required fields are empty", () => {
+    wrap(<Register />);
+    fireEvent.click(screen.getByRole("button", { name: /next/i }));
+    expect(screen.getByText(/enter your full name/i)).toBeTruthy();
+    expect(screen.getByText(/step 1 of 4/i)).toBeTruthy();
+    expect(api.post).not.toHaveBeenCalled();
+  });
+  test("Company registration still posts FormData", async () => {
+    wrap(<Register />, "/register?role=company");
+    const type = (label, value) => fireEvent.change(screen.getByLabelText(new RegExp(label, "i")), { target: { value } });
+    type("Your name", "Sam"); type("^Email", "sam@acme.com"); type("^Company name", "Acme"); type("^Password", "Abcdef12"); type("Confirm password", "Abcdef12");
+    fireEvent.click(screen.getByRole("button", { name: /^register$/i }));
+    await waitFor(() => expect(screen.getByText(/check your email/i)).toBeTruthy());
+    const fd = api.post.mock.calls[0][1];
+    expect(fd instanceof FormData).toBe(true);
+    expect(fd.get("companyName")).toBe("Acme");
   });
 });

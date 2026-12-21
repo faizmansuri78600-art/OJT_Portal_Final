@@ -99,7 +99,7 @@ export default function MediaLibrary() {
       {error && <ErrorState message={error} onRetry={reload} />}
       {data && !data.length && <EmptyState text="No images yet." />}
       {data && data.length > 0 && (
-        <div className="grid">
+        <div className="auto-grid">
           {data.map((m) => (
             <div key={m._id} className="card media-card">
               <img src={assetUrl(m.url)} alt={m.altText || ""} />

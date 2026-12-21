@@ -14,9 +14,11 @@ import {
 
 import { APPLICATION_STATUS_OPTIONS } from "../../components/company/companyHelpers.js";
 import useFetch from "../../hooks/useFetch.js";
-import usePagination from "../../hooks/usePagination.js";
 import { buildPath, PATHS } from "../../routes/paths.js";
+import { getErrorMessage } from "../../services/api.js";
 import * as companyService from "../../services/companyService.js";
+import { saveBlob } from "../../services/fileService.js";
+import { cn } from "../../utils/cn.js";
 import { asItems, idOf } from "../../utils/data.js";
 import { formatDateOnly } from "../../utils/formatDate.js";
 
@@ -36,7 +38,65 @@ export default function Applications() {
   const pg = usePagination(10);
 
   const [opportunityId, setOpportunityId] = useState("");
+// OWNER: Hafsa | Route: /company/applications (optional ?opportunityId=...) | Reference: applications.jpeg
+// API (same calls as before):
+//   GET   /company/applications?page&limit(max 100) -> { items, page, limit, total }
+//         item = application { _id, status, appliedOn, ... } + student{name,rollNumber,department,...} + opportunity{_id,title,...}
+//   GET   /company/opportunities?limit=100          -> options of the opportunity filter
+//   PATCH /company/applications/:id/status          { status, reason? }  (changeApplicationStatus)
+// All applications are loaded once (100 per request) so the cards, the search, the filters and "Showing 1-5 of N" agree.
+// Status words in the design: Applied = Pending, Under Review = Shortlisted. Selected card = Selected + Offer Accepted.
+// Quick actions in the table: check = Applied -> Under Review (Shortlist) and Under Review -> Selected; cross = Reject (reason needed).
+
+const PAGE_SIZE = 5;
+const STATUS_LABEL = { Applied: "Pending", "Under Review": "Shortlisted" };
+const STATUS_OPTIONS = APPLICATION_STATUS_OPTIONS.map((s) => ({ value: s, label: STATUS_LABEL[s] || s }));
+const STATUS_VIEW = {
+  Applied: { status: "Pending", label: "Pending", Icon: Clock },
+  "Under Review": { status: "Approved", label: "Shortlisted", Icon: Check },
+  Selected: { status: "Selected", label: "Selected", Icon: Users },
+};
+
+async function loadAll() {
+  const first = await companyService.listApplications({ page: 1, limit: 100 });
+  let items = asItems(first);
+  const total = first?.total ?? items.length;
+  for (let page = 2; items.length < total && page <= 20; page += 1) {
+    const more = asItems(await companyService.listApplications({ page, limit: 100 }));
+    if (!more.length) break;
+    items = items.concat(more);
+  }
+  return items;
+}
+
+// 1 2 3 ... 29
+function pageList(current, pages) {
+  if (pages <= 6) return Array.from({ length: pages }, (_, i) => i + 1);
+  const keep = [...new Set([1, 2, 3, pages, current - 1, current, current + 1].filter((n) => n >= 1 && n <= pages))].sort((a, b) => a - b);
+  const out = [];
+  keep.forEach((n, i) => { if (i && n - keep[i - 1] > 1) out.push(`gap-${n}`); out.push(n); });
+  return out;
+}
+
+const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+
+function ApplicationBadge({ status }) {
+  const v = STATUS_VIEW[status] || { status, label: status, Icon: null };
+  const Icon = v.Icon;
+  return <StatusBadge status={v.status} label={<>{Icon && <Icon size={12} aria-hidden="true" />}{v.label}</>} />;
+}
+
+export default function Applications() {
+  const navigate = useNavigate();
+  const toast = useToast();
+  const [params] = useSearchParams(); // /company/applications?opportunityId=... (eye button on Manage Opportunities)
+  const [typed, setTyped] = useState("");
+  const [search, setSearch] = useState("");
+  const [opportunityId, setOpportunityId] = useState(params.get("opportunityId") || "");
   const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
+  const [action, setAction] = useState(null); // { type: "select" | "reject", row }
+  const [busyId, setBusyId] = useState(null);
 
   // Opportunity filter options from backend
   const opps = useFetch(
@@ -69,6 +129,67 @@ export default function Applications() {
       }),
     [opportunityId, status, pg.page]
   );
+  const opps = useFetch(() => companyService.listMyOpportunities({ page: 1, limit: 100 }), []);
+  const oppOptions = asItems(opps.data).map((o) => ({ value: idOf(o), label: o.title }));
+  const { data, loading, error, reload } = useFetch(loadAll, []);
+
+  const all = data || [];
+  const count = (...names) => all.filter((r) => names.includes(r.status)).length;
+  const ready = !loading && !error;
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return all.filter((r) => (
+      (!q || [r.student?.name, r.student?.rollNumber, r.opportunity?.title].some((v) => String(v || "").toLowerCase().includes(q)))
+      && (!opportunityId || r.opportunity?._id === opportunityId)
+      && (!status || r.status === status)
+    ));
+  }, [all, search, opportunityId, status]);
+
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const current = Math.min(page, pages);
+  const from = (current - 1) * PAGE_SIZE;
+  const rows = filtered.slice(from, from + PAGE_SIZE).map((r, i) => ({ ...r, _no: from + i + 1 }));
+  const firstShown = filtered.length ? from + 1 : 0;
+  const lastShown = from + rows.length;
+
+  const applySearch = (e) => { e?.preventDefault(); setSearch(typed); setPage(1); };
+
+  const move = async (row, body, okMessage) => {
+    setBusyId(idOf(row));
+    try {
+      await companyService.changeApplicationStatus(idOf(row), body);
+      toast.success(okMessage);
+      await reload();
+      return true;
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+      return false;
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const shortlistOrSelect = (row) => (row.status === "Applied"
+    ? move(row, { status: "Under Review" }, "Moved to Shortlisted (Under Review)")
+    : setAction({ type: "select", row }));
+
+  const confirmSelect = async () => {
+    await move(action.row, { status: "Selected" }, "Student selected. The offer has been sent.");
+    setAction(null);
+  };
+
+  const confirmReject = async (reason) => {
+    if (reason.length > 500) return toast.error("Reason can be at most 500 characters.");
+    if (await move(action.row, { status: "Rejected", reason }, "Application rejected")) setAction(null);
+    return undefined;
+  };
+
+  const exportList = () => {
+    const head = ["Student", "Roll No", "Program", "Opportunity", "Applied On", "Status"];
+    const lines = filtered.map((r) => [r.student?.name, r.student?.rollNumber, r.student?.department, r.opportunity?.title, r.appliedOn, STATUS_LABEL[r.status] || r.status].map(csvCell).join(","));
+    saveBlob(new Blob([[head.map(csvCell).join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" }), "applications.csv");
+  };
 
   // Table columns
   const columns = [
@@ -211,6 +332,13 @@ export default function Applications() {
           emptyText="Applications will appear here when students apply, or try a different filter."
         />
       </Card>
+
+      <ConfirmDialog open={action?.type === "select"} title="Select student" confirmLabel="Select"
+        message={`Select ${action?.row?.student?.name || "this student"} for "${action?.row?.opportunity?.title || "this opportunity"}"? They will receive an offer and must accept it before it expires.`}
+        onConfirm={confirmSelect} onClose={() => setAction(null)} />
+      <ConfirmDialog open={action?.type === "reject"} title="Reject application" danger needReason confirmLabel="Reject"
+        message={`Reject the application of ${action?.row?.student?.name || "this student"}? They will be notified with your reason.`}
+        onConfirm={confirmReject} onClose={() => setAction(null)} />
     </div>
   );
 }

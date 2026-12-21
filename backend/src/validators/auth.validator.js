@@ -12,6 +12,7 @@ const password = Joi.string()
 const token = Joi.string().hex().length(64);
 
 const forStudent = (schema) => schema.when("role", { is: ROLES.STUDENT, then: Joi.required(), otherwise: Joi.forbidden() });
+const forStudentOptional = (schema) => schema.when("role", { is: ROLES.STUDENT, then: Joi.optional(), otherwise: Joi.forbidden() });
 const forCompany = (schema, required) =>
   schema.when("role", { is: ROLES.COMPANY, then: required ? Joi.required() : Joi.optional(), otherwise: Joi.forbidden() });
 
@@ -23,6 +24,12 @@ const register = Joi.object({
   name: text(2, 100).required(),
   rollNumber: forStudent(Joi.string().trim().uppercase().pattern(/^[A-Z0-9\-\/]{3,30}$/)),
   department: forStudent(text(2, 80)),
+  // Optional student details from the registration form (Personal + Academic steps)
+  phone: forStudentOptional(Joi.string().trim().pattern(/^[0-9]{7,15}$/).messages({ "string.pattern.base": "Phone must be 7 to 15 digits" })),
+  dateOfBirth: forStudentOptional(Joi.date().iso().min("1950-01-01").max("now")),
+  gender: forStudentOptional(Joi.string().valid("Male", "Female", "Other")),
+  address: forStudentOptional(text(5, 200)),
+  year: forStudentOptional(Joi.string().valid("First Year", "Second Year", "Third Year")),
   companyName: forCompany(text(2, 120), true),
   designation: forCompany(text(2, 80), false),
   street: forCompany(text(1, 150), false),

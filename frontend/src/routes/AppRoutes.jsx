@@ -70,6 +70,7 @@ import MentorDashboard from "../pages/mentor/Dashboard.jsx";
 import MentorAssignedStudents from "../pages/mentor/AssignedStudents.jsx";
 import MentorStudentDetail from "../pages/mentor/StudentDetail.jsx";
 import MentorDiaryReview from "../pages/mentor/DiaryReview.jsx";
+import MentorDiaryDetail from "../pages/mentor/DiaryDetail.jsx";
 import MentorReportReview from "../pages/mentor/ReportReview.jsx";
 import MentorEvaluation from "../pages/mentor/Evaluation.jsx";
 import MentorNotifications from "../pages/mentor/Notifications.jsx";
@@ -100,8 +101,8 @@ export default function AppRoutes() {
         <Route path="/success-stories" element={<PublicSuccessStories />} />
       </Route>
       <Route path="/login" element={<AuthLogin />} />{/* full-screen page, no navbar / footer */}
+      <Route path="/register" element={<AuthRegister />} />{/* full-screen page, no navbar / footer */}
       <Route element={<AuthLayout />}>
-        <Route path="/register" element={<AuthRegister />} />
         <Route path="/verify-email/:token" element={<AuthVerifyEmail />} />
         <Route path="/forgot-password" element={<AuthForgotPassword />} />
         <Route path="/reset-password/:token" element={<AuthResetPassword />} />
@@ -154,6 +155,7 @@ export default function AppRoutes() {
           <Route path="students" element={<MentorAssignedStudents />} />
           <Route path="students/:id" element={<MentorStudentDetail />} />
           <Route path="diary" element={<MentorDiaryReview />} />
+          <Route path="diary/:id" element={<MentorDiaryDetail />} />
           <Route path="reports" element={<MentorReportReview />} />
           <Route path="evaluation" element={<MentorEvaluation />} />
           <Route path="notifications" element={<MentorNotifications />} />
