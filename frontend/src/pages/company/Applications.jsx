@@ -1,7 +1,17 @@
-import { useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, Download, Eye, FileText, Filter, Hourglass, Users, X } from "lucide-react";
-import { Avatar, Button, Card, ConfirmDialog, DataTable, IconButton, PageHeader, SearchInput, Select, StatCard, StatusBadge, useToast } from "../../components/common";
+
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Eye } from "lucide-react";
+
+import {
+  Button,
+  Card,
+  DataTable,
+  FilterBar,
+  PageHeader,
+  Select,
+} from "../../components/common";
+
 import { APPLICATION_STATUS_OPTIONS } from "../../components/company/companyHelpers.js";
 import useFetch from "../../hooks/useFetch.js";
 import { buildPath, PATHS } from "../../routes/paths.js";
@@ -12,6 +22,22 @@ import { cn } from "../../utils/cn.js";
 import { asItems, idOf } from "../../utils/data.js";
 import { formatDateOnly } from "../../utils/formatDate.js";
 
+// OWNER: Hafsa | Route: /company/applications
+// Existing backend API and functionality retained.
+
+const STATUS_STYLES = {
+  applied: "bg-tint-blue-chip text-tint-blue-icon",
+  "offer accepted": "bg-tint-green-chip text-tint-green-icon",
+  rejected: "bg-tint-pink-chip text-tint-pink-icon",
+  withdrawn: "bg-surface-alt text-muted",
+};
+
+export default function Applications() {
+  const navigate = useNavigate();
+
+  const pg = usePagination(10);
+
+  const [opportunityId, setOpportunityId] = useState("");
 // OWNER: Hafsa | Route: /company/applications (optional ?opportunityId=...) | Reference: applications.jpeg
 // API (same calls as before):
 //   GET   /company/applications?page&limit(max 100) -> { items, page, limit, total }
@@ -72,6 +98,37 @@ export default function Applications() {
   const [action, setAction] = useState(null); // { type: "select" | "reject", row }
   const [busyId, setBusyId] = useState(null);
 
+  // Opportunity filter options from backend
+  const opps = useFetch(
+    () =>
+      companyService.listMyOpportunities({
+        page: 1,
+        limit: 100,
+      }),
+    []
+  );
+
+  const oppOptions = asItems(opps.data).map((o) => ({
+    value: idOf(o),
+    label: o.title,
+  }));
+
+  // Applications from existing backend
+  const {
+    data,
+    loading,
+    error,
+    reload,
+  } = useFetch(
+    () =>
+      companyService.listApplications({
+        ...(opportunityId && { opportunityId }),
+        ...(status && { status }),
+        page: pg.page,
+        limit: pg.limit,
+      }),
+    [opportunityId, status, pg.page]
+  );
   const opps = useFetch(() => companyService.listMyOpportunities({ page: 1, limit: 100 }), []);
   const oppOptions = asItems(opps.data).map((o) => ({ value: idOf(o), label: o.title }));
   const { data, loading, error, reload } = useFetch(loadAll, []);
@@ -134,76 +191,146 @@ export default function Applications() {
     saveBlob(new Blob([[head.map(csvCell).join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" }), "applications.csv");
   };
 
+  // Table columns
   const columns = [
-    { key: "_no", header: "#" },
-    { key: "student", header: "Student Name", render: (r) => (
-      <span className="flex items-center gap-2.5">
-        <Avatar name={r.student?.name || ""} size={36} />
-        <span className="min-w-0">
-          <span className="block font-semibold text-heading">{r.student?.name || "-"}</span>
-          <span className="block text-caption text-muted">{r.student?.rollNumber || ""}</span>
-        </span>
-      </span>
-    ) },
-    { key: "program", header: "Program", render: (r) => r.student?.department || "-" },
-    { key: "opportunity", header: "Opportunity Title", render: (r) => r.opportunity?.title || "-" },
-    { key: "appliedOn", header: "Applied On", render: (r) => formatDateOnly(r.appliedOn) },
-    { key: "status", header: "Status", render: (r) => <ApplicationBadge status={r.status} /> },
-    { key: "actions", header: "Action", render: (r) => {
-      const open = r.status === "Applied" || r.status === "Under Review";
-      const busy = busyId === idOf(r);
-      return (
-        <div className="flex items-center gap-2">
-          <IconButton icon={Eye} label="View application" className="rounded-md bg-tint-blue-chip text-tint-blue-icon hover:bg-tint-blue-chip"
-            onClick={() => navigate(buildPath(PATHS.COMPANY.APPLICANT_DETAIL, { id: idOf(r) }))} />
-          <IconButton icon={Check} label={r.status === "Applied" ? "Shortlist (move to Under Review)" : "Select student"} disabled={!open || busy}
-            className="rounded-md bg-tint-green-chip text-tint-green-icon hover:bg-tint-green-chip" onClick={() => shortlistOrSelect(r)} />
-          <IconButton icon={X} label="Reject application" disabled={!open || busy}
-            className="rounded-md bg-tint-pink-chip text-tint-pink-icon hover:bg-tint-pink-chip" onClick={() => setAction({ type: "reject", row: r })} />
+    {
+      key: "student",
+      header: "Student",
+      render: (r) => (
+        <div className="min-w-[130px]">
+          <p className="m-0 font-semibold text-heading">
+            {r.student?.name || "-"}
+          </p>
+          <p className="m-0 text-xs text-muted">
+            {r.student?.rollNumber || ""}
+          </p>
         </div>
-      );
-    } },
+      ),
+    },
+    {
+      key: "department",
+      header: "Department",
+      render: (r) => (
+        <span className="text-body">
+          {r.student?.department || "-"}
+        </span>
+      ),
+    },
+    {
+      key: "opportunity",
+      header: "Opportunity",
+      render: (r) => (
+        <span className="font-medium text-heading">
+          {r.opportunity?.title || "-"}
+        </span>
+      ),
+    },
+    {
+      key: "appliedOn",
+      header: "Applied On",
+      render: (r) => (
+        <span className="text-body">
+          {formatDateOnly(r.appliedOn)}
+        </span>
+      ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      render: (r) => {
+        const normalizedStatus = String(r.status || "")
+          .toLowerCase()
+          .replace(/[_-]/g, " ")
+          .trim();
+
+        const style =
+          STATUS_STYLES[normalizedStatus] ||
+          "bg-surface-alt text-body";
+
+        return (
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${style}`}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-current" />
+            {r.status || "-"}
+          </span>
+        );
+      },
+    },
+    {
+      key: "actions",
+      header: "Actions",
+      render: (r) => (
+        <Button
+          size="sm"
+          variant="secondary"
+          icon={Eye}
+          onClick={() =>
+            navigate(
+              buildPath(
+                PATHS.COMPANY.APPLICANT_DETAIL,
+                { id: idOf(r) }
+              )
+            )
+          }
+        >
+          View
+        </Button>
+      ),
+    },
   ];
 
   return (
-    <div>
-      <PageHeader title="Applications" subtitle="Review and manage student applications for your opportunities." />
+    <div className="space-y-5">
+      {/* Page heading */}
+      <PageHeader
+        title="Applications"
+        subtitle="Students who applied to your opportunities."
+      />
 
-      <div className="mb-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard tone="blue" icon={FileText} label="Total Applications" value={ready ? all.length : null} />
-        <StatCard tone="pink" icon={Hourglass} label="Pending" value={ready ? count("Applied") : null} />
-        <StatCard tone="green" icon={CheckCircle2} label="Shortlisted" value={ready ? count("Under Review") : null} />
-        <StatCard tone="purple" icon={Users} label="Selected" value={ready ? count("Selected", "Offer Accepted") : null} />
-      </div>
+      {/* Applications table card */}
+      <Card>
+        {/* Filters */}
+        <FilterBar>
+          <Select
+            label="Opportunity"
+            fieldClassName="min-w-[220px]"
+            value={opportunityId}
+            placeholder="All opportunities"
+            options={oppOptions}
+            onChange={(e) => {
+              setOpportunityId(e.target.value);
+              pg.reset();
+            }}
+          />
 
-      <form onSubmit={applySearch} className="mb-4 flex flex-wrap items-center gap-3">
-        <SearchInput value={typed} onChange={(v) => { setTyped(v); if (!v) { setSearch(""); setPage(1); } }} placeholder="Search by student name or ID..." label="Search applications" />
-        <Select fieldClassName="mb-0 w-52" aria-label="Filter by opportunity" value={opportunityId} placeholder="All Opportunities" options={oppOptions}
-          onChange={(e) => { setOpportunityId(e.target.value); setPage(1); }} />
-        <Select fieldClassName="mb-0 w-44" aria-label="Filter by status" value={status} placeholder="All Statuses" options={STATUS_OPTIONS}
-          onChange={(e) => { setStatus(e.target.value); setPage(1); }} />
-        <Button className="ml-auto" variant="secondary" icon={Download} disabled={!filtered.length} onClick={exportList}>Export</Button>
-        <Button type="submit" icon={Filter}>Filter</Button>
-      </form>
+          <Select
+            label="Status"
+            fieldClassName="min-w-[180px]"
+            value={status}
+            placeholder="All statuses"
+            options={APPLICATION_STATUS_OPTIONS}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              pg.reset();
+            }}
+          />
+        </FilterBar>
 
-      <Card className="p-0">
-        <DataTable columns={columns} rows={rows} loading={loading} error={error} onRetry={reload}
-          emptyTitle={all.length ? "No applications match your filters" : "No applications found"}
-          emptyText={all.length ? "Try a different search or filter." : "Applications will appear here when students apply to your opportunities."} />
-        {ready && filtered.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-4 pt-2">
-            <p className="m-0 text-sm text-body">Showing {firstShown}&ndash;{lastShown} of {filtered.length} applications</p>
-            {pages > 1 && (
-              <nav className="flex items-center gap-1.5" aria-label="Pagination">
-                <button type="button" className="page-btn" disabled={current <= 1} onClick={() => setPage(current - 1)} aria-label="Previous page"><ChevronLeft size={16} /></button>
-                {pageList(current, pages).map((n) => (typeof n === "string"
-                  ? <span key={n} className="px-1 text-muted" aria-hidden="true">...</span>
-                  : <button key={n} type="button" className={cn("page-btn", n === current && "page-btn-active")} aria-current={n === current ? "page" : undefined} onClick={() => setPage(n)}>{n}</button>))}
-                <button type="button" className="page-btn" disabled={current >= pages} onClick={() => setPage(current + 1)} aria-label="Next page"><ChevronRight size={16} /></button>
-              </nav>
-            )}
-          </div>
-        )}
+        {/* Applications data */}
+        <DataTable
+          columns={columns}
+          rows={asItems(data)}
+          loading={loading}
+          error={error}
+          onRetry={reload}
+          page={data?.page}
+          limit={data?.limit}
+          total={data?.total}
+          onPageChange={pg.setPage}
+          emptyTitle="No applications found"
+          emptyText="Applications will appear here when students apply, or try a different filter."
+        />
       </Card>
 
       <ConfirmDialog open={action?.type === "select"} title="Select student" confirmLabel="Select"

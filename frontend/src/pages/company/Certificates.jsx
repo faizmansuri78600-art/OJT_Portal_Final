@@ -1,7 +1,25 @@
+
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Award, Check, ChevronLeft, ChevronRight, Clock, Download, Info } from "lucide-react";
-import { Avatar, Button, Card, ConfirmDialog, DataTable, IconButton, SearchInput, Select, StatusBadge, useToast } from "../../components/common";
+import {
+  Award,
+  Download,
+  Search,
+  Info,
+  CheckCircle2,
+  Clock,
+} from "lucide-react";
+
+import {
+  Button,
+  Card,
+  ConfirmDialog,
+  DataTable,
+  PageHeader,
+  StatusBadge,
+  useToast,
+} from "../../components/common";
+
+import { studentLabel } from "../../components/company/companyHelpers.js";
 import useFetch from "../../hooks/useFetch.js";
 import { PATHS } from "../../routes/paths.js";
 import { getErrorMessage } from "../../services/api.js";
@@ -42,28 +60,58 @@ const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
 export default function Certificates() {
   const navigate = useNavigate();
   const toast = useToast();
+  const pg = usePagination(10);
+
   const [search, setSearch] = useState("");
   const [resultFilter, setResultFilter] = useState("");
   const [stateFilter, setStateFilter] = useState("");
   const [page, setPage] = useState(1);
   const [issuing, setIssuing] = useState(null);
-  const [issuedIds, setIssuedIds] = useState({}); // ojtId -> certificate id, kept for this visit so Download works right after issuing
+  const [issuedIds, setIssuedIds] = useState({});
   const [downloadingId, setDownloadingId] = useState(null);
-  const { data, loading, error, reload } = useFetch(loadCompleted, []);
 
-  // One place that decides what a row shows.
-  const decorate = (r) => {
-    const certId = r.certificateId || issuedIds[idOf(r)] || null;
-    const known = r.resultStatus !== undefined;
-    const finalized = r.resultStatus === "Finalized";
-    const total = typeof r.totalMarks === "number" ? r.totalMarks : null;
-    const pass = typeof r.passMark === "number" ? r.passMark : null;
-    let reason = null;
-    if (!certId && known) {
-      if (!finalized) reason = "Not eligible: Result is still Pending.";
-      else if (total !== null && pass !== null && total < pass) reason = `Not eligible: Total (${total}%) is below pass mark (${pass}%).`;
+  const [search, setSearch] = useState("");
+  const [resultFilter, setResultFilter] = useState("");
+  const [placementFilter, setPlacementFilter] = useState("");
+
+  const {
+    data,
+    loading,
+    error,
+    reload,
+  } = useFetch(
+    () =>
+      companyService.listPlacements({
+        status: "Completed",
+        page: pg.page,
+        limit: pg.limit,
+      }),
+    [pg.page]
+  );
+
+  const rows = asItems(data);
+
+  const certificateOf = (row) =>
+    row.certificateId || issuedIds[idOf(row)] || null;
+
+  const blockedReason = (row) => {
+    if (certificateOf(row)) return "Certificate already issued";
+
+    if (row.resultStatus === undefined) return null;
+
+    if (row.resultStatus !== "Finalized") {
+      return "Waiting for the coordinator to finalise the result";
     }
-    return { ...r, _cert: certId, _known: known, _finalized: finalized, _total: total, _reason: reason, _state: certId ? "Issued" : reason ? "Not eligible" : "Ready" };
+
+    if (
+      typeof row.totalMarks === "number" &&
+      typeof row.passMark === "number" &&
+      row.totalMarks < row.passMark
+    ) {
+      return `Total marks are below the pass mark (${row.passMark})`;
+    }
+
+    return null;
   };
 
   const all = useMemo(() => (data || []).map(decorate), [data, issuedIds]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -90,10 +138,19 @@ export default function Certificates() {
 
   const issue = async () => {
     const ojtId = idOf(issuing);
+
     try {
       const cert = await companyService.issueCertificate(ojtId);
-      setIssuedIds((m) => ({ ...m, [ojtId]: idOf(cert) }));
-      toast.success("Certificate issued. The student can download it now.");
+
+      setIssuedIds((m) => ({
+        ...m,
+        [ojtId]: idOf(cert),
+      }));
+
+      toast.success(
+        "Certificate issued. The student can download it now."
+      );
+
       setIssuing(null);
       reload();
     } catch (err) {
@@ -102,7 +159,9 @@ export default function Certificates() {
   };
 
   const download = async (row) => {
-    setDownloadingId(row._cert);
+    const id = certificateOf(row);
+    setDownloadingId(id);
+
     try {
       const blob = await studentActivityService.downloadCertificate(row._cert);
       saveBlob(blob, `OJT-Certificate-${row._cert}.pdf`);
@@ -113,112 +172,281 @@ export default function Certificates() {
     }
   };
 
-  // Exports exactly what the table shows (after search and filters). Built in the browser, no server call.
-  const exportList = () => {
-    const head = ["Student", "Roll No", "Opportunity", "Result Status", "Total Marks", "Certificate"];
-    const lines = filtered.map((r) => [r.student?.name, r.student?.rollNumber, r.opportunity?.title, r._known ? (r._finalized ? "Finalized" : "Pending") : "", r._total ?? "", r._state].map(csvCell).join(","));
-    saveBlob(new Blob([[head.map(csvCell).join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" }), "certificates.csv");
-  };
+  // Client-side filtering of the currently loaded page.
+  const filteredRows = useMemo(() => {
+    return rows.filter((r) => {
+      const student = studentLabel(r.student) || "";
+      const opportunity = r.opportunity?.title || "";
+
+      const matchesSearch =
+        `${student} ${opportunity}`
+          .toLowerCase()
+          .includes(search.toLowerCase());
+
+      const matchesResult =
+        !resultFilter || r.resultStatus === resultFilter;
+
+      const matchesPlacement =
+        !placementFilter ||
+        idOf(r.opportunity) === placementFilter;
+
+      return (
+        matchesSearch &&
+        matchesResult &&
+        matchesPlacement
+      );
+    });
+  }, [rows, search, resultFilter, placementFilter]);
+
+  const placementOptions = [
+    ...new Map(
+      rows
+        .filter((r) => r.opportunity)
+        .map((r) => [
+          idOf(r.opportunity),
+          {
+            value: idOf(r.opportunity),
+            label: r.opportunity.title,
+          },
+        ])
+    ).values(),
+  ];
+
+  const resultOptions = [
+    ...new Set(
+      rows.map((r) => r.resultStatus).filter(Boolean)
+    ),
+  ];
 
   const columns = [
-    { key: "_no", header: "#" },
-    { key: "student", header: "Student", render: (r) => (
-      <span className="flex items-center gap-2.5">
-        <Avatar name={r.student?.name || ""} size={32} />
-        <span className="min-w-0">
-          <span className="block font-semibold text-heading">{r.student?.name || "-"}</span>
-          <span className="block text-caption text-muted">{r.student?.rollNumber || ""}</span>
+    {
+      key: "student",
+      header: "Student",
+      render: (r) => (
+        <div className="font-medium text-heading">
+          {studentLabel(r.student)}
+        </div>
+      ),
+    },
+    {
+      key: "opportunity",
+      header: "Opportunity",
+      render: (r) => (
+        <span className="text-body">
+          {r.opportunity?.title || "-"}
         </span>
-      </span>
-    ) },
-    { key: "opportunity", header: "Opportunity", render: (r) => r.opportunity?.title || "-" },
-    { key: "result", header: "Result Status", render: (r) => {
-      if (!r._known) return "-";
-      return r._finalized
-        ? <StatusBadge status="Finalized" label={<><Check size={12} aria-hidden="true" />Finalized</>} />
-        : <StatusBadge status="Pending" label={<><Clock size={12} aria-hidden="true" />Pending</>} />;
-    } },
-    { key: "total", header: "Total", render: (r) => (r._total !== null ? `${r._total} / 100 (${r._total}%)` : "\u2014") },
-    { key: "actions", header: "Action", render: (r) => (
-      <div className="flex flex-wrap items-center gap-3">
-        {r._cert ? (
-          <Button size="sm" variant="secondary" icon={Download} loading={downloadingId === r._cert} onClick={() => download(r)}>Download</Button>
-        ) : (
-          <Button size="sm" icon={Award} disabled={Boolean(r._reason)} onClick={() => setIssuing(r)}>Issue Certificate</Button>
-        )}
-        {r._reason && !r._cert && (
-          <span className="inline-flex max-w-[220px] items-start gap-1.5 rounded-md bg-surface-alt px-2.5 py-1.5 text-caption text-body">
-            <Info size={14} className="mt-0.5 flex-none text-link" aria-hidden="true" />{r._reason}
-          </span>
-        )}
-      </div>
-    ) },
+      ),
+    },
+    {
+      key: "result",
+      header: "Result Status",
+      render: (r) => {
+        if (!r.resultStatus) {
+          return <span className="text-muted">-</span>;
+        }
+
+        return (
+          <StatusBadge status={r.resultStatus} />
+        );
+      },
+    },
+    {
+      key: "totalMarks",
+      header: "Total",
+      render: (r) => (
+        <span className="font-semibold text-heading">
+          {typeof r.totalMarks === "number"
+            ? `${r.totalMarks}${typeof r.passMark === "number" ? ` / ${r.passMark}` : ""}`
+            : "-"}
+        </span>
+      ),
+    },
+    {
+      key: "actions",
+      header: "Action",
+      render: (r) => {
+        const reason = blockedReason(r);
+        const certId = certificateOf(r);
+
+        return (
+          <div className="flex flex-col items-start gap-1.5">
+            {certId ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                icon={Download}
+                loading={downloadingId === certId}
+                onClick={() => download(r)}
+              >
+                Download
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                icon={Award}
+                disabled={Boolean(reason)}
+                onClick={() => setIssuing(r)}
+              >
+                Issue Certificate
+              </Button>
+            )}
+
+            {reason && !certId && (
+              <span className="max-w-[190px] text-xs text-muted">
+                {reason}
+              </span>
+            )}
+          </div>
+        );
+      },
+    },
   ];
 
   return (
-    <div>
-      <div className="mb-5 flex items-start gap-3">
-        <IconButton icon={ArrowLeft} label="Back" className="mt-1 flex-none" onClick={() => navigate(PATHS.COMPANY.DASHBOARD)} />
-        <div className="min-w-0">
-          <h1 className="m-0">Certificates</h1>
-          <p className="mb-0 mt-1 text-sm text-muted">View and issue OJT completion certificates.</p>
-        </div>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Certificates"
+        subtitle="View and issue OJT completion certificates."
+      />
 
-      <Card className="mb-5">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-          <div className="flex items-center gap-4">
-            <span className="grid h-14 w-14 flex-none place-items-center rounded-full bg-tint-blue-chip text-tint-blue-icon"><Award size={28} aria-hidden="true" /></span>
+      {/* Eligibility information */}
+      <Card>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="flex items-center gap-4 rounded-xl border border-line bg-surface-alt p-4">
+            <div className="grid h-12 w-12 place-items-center rounded-xl bg-surface text-link">
+              <Award size={27} />
+            </div>
+
             <div>
-              <p className="m-0 text-sm font-bold text-heading">Pass Mark</p>
-              <p className="m-0 text-h2 font-extrabold text-heading">{passMark !== null ? `${passMark}%` : "\u2014"}</p>
+              <p className="m-0 text-sm font-semibold text-heading">
+                Pass Mark
+              </p>
+              <p className="m-0 text-2xl font-bold text-heading">
+                {rows.find((r) => typeof r.passMark === "number")?.passMark ?? "—"}
+                {rows.some((r) => typeof r.passMark === "number") ? "%" : ""}
+              </p>
             </div>
           </div>
-          <div className="hidden h-12 w-px bg-line md:block" aria-hidden="true" />
-          <div className="flex min-w-0 flex-1 items-start gap-3">
-            <Info size={20} className="mt-0.5 flex-none text-link" aria-hidden="true" />
+
+          <div className="flex items-center gap-3 rounded-xl border border-line bg-surface-alt p-4">
+            <Info size={25} className="flex-none text-link" />
+
             <div>
-              <p className="m-0 text-sm font-bold text-heading">Certificate Eligibility</p>
-              <p className="m-0 text-sm text-body">
-                A certificate can be issued only when the result status is Finalized and the total marks are greater than or equal to the pass mark{passMark !== null ? ` (\u2265 ${passMark}%)` : ""}.
+              <p className="m-0 text-sm font-bold text-heading">
+                Certificate Eligibility
+              </p>
+              <p className="m-0 mt-1 text-sm text-muted">
+                A certificate can be issued when the result is Finalized
+                and the student meets the pass mark, where result data is available.
+                The server makes the final eligibility decision.
               </p>
             </div>
           </div>
         </div>
       </Card>
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <SearchInput value={search} onChange={onFilter(setSearch)} placeholder="Search student or opportunity..." label="Search placements" />
-        <Select fieldClassName="mb-0 w-48" aria-label="Filter by result status" value={resultFilter} placeholder="All Result Status" options={RESULT_OPTIONS}
-          onChange={(e) => onFilter(setResultFilter)(e.target.value)} />
-        <Select fieldClassName="mb-0 w-48" aria-label="Filter placements" value={stateFilter} placeholder="All Placements" options={STATE_OPTIONS}
-          onChange={(e) => onFilter(setStateFilter)(e.target.value)} />
-        <Button className="ml-auto" variant="secondary" icon={Download} disabled={!filtered.length} onClick={exportList}>Export List</Button>
-      </div>
+      {/* Search and filters */}
+      <Card>
+        <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-end">
+          <div className="relative min-w-0 flex-1">
+            <label
+              htmlFor="certificate-search"
+              className="mb-2 block text-sm font-semibold text-heading"
+            >
+              Search
+            </label>
 
-      <Card className="p-0">
-        <DataTable columns={columns} rows={rows} loading={loading} error={error} onRetry={reload}
-          emptyTitle={all.length ? "No placements match your search" : "No completed placements"}
-          emptyText={all.length ? "Try a different search or filter." : "Students appear here when their OJT is completed."} />
-        {!loading && !error && filtered.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-4 pt-2">
-            <p className="m-0 text-sm text-body">Showing {firstShown}&ndash;{lastShown} of {filtered.length} placements</p>
-            {pages > 1 && (
-              <nav className="flex items-center gap-1.5" aria-label="Pagination">
-                <button type="button" className="page-btn" disabled={current <= 1} onClick={() => setPage(current - 1)} aria-label="Previous page"><ChevronLeft size={16} /></button>
-                {numbers.map((n) => (
-                  <button key={n} type="button" className={cn("page-btn", n === current && "page-btn-active")} aria-current={n === current ? "page" : undefined} onClick={() => setPage(n)}>{n}</button>
-                ))}
-                <button type="button" className="page-btn" disabled={current >= pages} onClick={() => setPage(current + 1)} aria-label="Next page"><ChevronRight size={16} /></button>
-              </nav>
-            )}
+            <Search
+              size={18}
+              className="absolute left-3 top-[42px] text-muted"
+            />
+
+            <input
+              id="certificate-search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search student or opportunity..."
+              className="h-11 w-full rounded-xl border border-line bg-surface pl-10 pr-3 text-sm text-heading outline-none focus:border-primary"
+            />
           </div>
-        )}
+
+          <div className="w-full lg:w-48">
+            <label
+              htmlFor="certificate-result-filter"
+              className="mb-2 block text-sm font-semibold text-heading"
+            >
+              Result Status
+            </label>
+
+            <select
+              id="certificate-result-filter"
+              value={resultFilter}
+              onChange={(e) => setResultFilter(e.target.value)}
+              className="h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm text-heading outline-none"
+            >
+              <option value="">All Result Status</option>
+              {resultOptions.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="w-full lg:w-48">
+            <label
+              htmlFor="certificate-placement-filter"
+              className="mb-2 block text-sm font-semibold text-heading"
+            >
+              Placement
+            </label>
+
+            <select
+              id="certificate-placement-filter"
+              value={placementFilter}
+              onChange={(e) => setPlacementFilter(e.target.value)}
+              className="h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm text-heading outline-none"
+            >
+              <option value="">All Placements</option>
+              {placementOptions.map((option) => (
+                <option
+                  key={option.value}
+                  value={option.value}
+                >
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Certificate table */}
+        <DataTable
+          columns={columns}
+          rows={filteredRows}
+          loading={loading}
+          error={error}
+          onRetry={reload}
+          page={data?.page}
+          limit={data?.limit}
+          total={data?.total}
+          onPageChange={pg.setPage}
+          emptyTitle="No completed placements"
+          emptyText="Students appear here when their OJT is completed."
+        />
       </Card>
 
-      <ConfirmDialog open={Boolean(issuing)} title="Issue certificate" confirmLabel="Issue certificate"
-        message={`Issue the OJT certificate for ${issuing?.student?.name || "this student"}? This can only be done once.`}
-        onConfirm={issue} onClose={() => setIssuing(null)} />
+      {/* Issue confirmation */}
+      <ConfirmDialog
+        open={Boolean(issuing)}
+        title="Issue certificate"
+        confirmLabel="Issue certificate"
+        message={`Issue the OJT certificate for ${
+          issuing?.student?.name || "this student"
+        }? This can only be done once.`}
+        onConfirm={issue}
+        onClose={() => setIssuing(null)}
+      />
     </div>
   );
 }
