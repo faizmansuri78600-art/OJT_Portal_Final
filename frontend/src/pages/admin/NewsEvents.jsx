@@ -13,8 +13,7 @@ import { useState } from "react";
 import usePublicContent from "../../../hooks/usePublicContent.js";
 import {
   getAdminNews,
-  createAdminNews,
-  updateAdminNews,
+  createAdminNews,  updateAdminNews,
   updateAdminNewsStatus,
   deleteAdminNews,
 } from "../../../services/adminService.js";

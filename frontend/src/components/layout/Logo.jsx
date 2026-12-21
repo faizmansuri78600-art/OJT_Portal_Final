@@ -1,12 +1,11 @@
 import { Link } from "react-router-dom";
-import logo from "../../assets/logos/aisc-logo.png";
 
 // Brand mark. ONE place for the logo: when the real AISC logo file arrives, change only this file
 // (put the image in src/assets/logos/aisc-logo.png and use <img> here).
 export function LogoMark({ size = 40 }) {
   return (
-    <span className="flex flex-none items-center justify-center overflow-hidden rounded-full border-2 border-ice-400 bg-white" style={{ width: size, height: size }} aria-hidden="true">
-      <img src={logo} alt="" className="h-full w-full object-contain p-0.5" />
+    <span className="flex flex-none items-center justify-center rounded-full border-2 border-ice-400 bg-white font-extrabold text-navy-800" style={{ width: size, height: size, fontSize: size * 0.3 }} aria-hidden="true">
+      AISC
     </span>
   );
 }

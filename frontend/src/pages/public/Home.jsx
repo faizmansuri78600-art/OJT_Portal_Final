@@ -243,8 +243,6 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Overview />
-      <Roles />
       <Journey />
       <LatestNews />
       <Partners />

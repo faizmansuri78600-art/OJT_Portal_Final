@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Building2, ChevronLeft, ChevronRight, Eye, Pencil, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Building2, ChevronLeft, ChevronRight, Eye, Pencil, Search, CircleCheck, Hourglass, Users, Award } from "lucide-react";
 import { Avatar, Button, DataState, Input, Modal, useToast } from "../../components/common";
 import useFetch from "../../hooks/useFetch.js";
 import { getErrorMessage } from "../../services/api.js";
@@ -143,6 +143,70 @@ function MarksModal({ row, onClose, onChanged }) {
   );
 }
 
+/* ---------- look and feel helpers (local to this page) ---------- */
+const CHIP = {
+  blue: "bg-tint-blue-chip text-tint-blue-icon",
+  purple: "bg-tint-purple-chip text-tint-purple-icon",
+  green: "bg-tint-green-chip text-tint-green-icon",
+  orange: "bg-warning-bg text-warning-dot",
+};
+const EDGE = {
+  blue: "border-t-tint-blue-icon",
+  purple: "border-t-tint-purple-icon",
+  green: "border-t-tint-green-icon",
+  orange: "border-t-warning-dot",
+};
+
+// Fades and slides a block in once (index * 70 ms apart). No animation for people who prefer reduced motion.
+function Reveal({ index = 0, className, children }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return (
+    <div className={cn("transition duration-500 ease-out motion-reduce:transition-none", shown ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0", className)}
+      style={{ transitionDelay: `${index * 70}ms` }}>
+      {children}
+    </div>
+  );
+}
+
+// Page title card: icon, title, subtitle and optional actions on the right.
+function PageIntro({ icon: Icon, title, subtitle, actions }) {
+  return (
+    <header className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-gradient-to-r from-tint-blue-bg via-surface to-surface p-5 shadow-card">
+      <div className="flex min-w-0 items-center gap-4">
+        <span className="flex h-14 w-14 flex-none items-center justify-center rounded-lg bg-primary text-primary-fg shadow-card"><Icon size={28} aria-hidden="true" /></span>
+        <div className="min-w-0">
+          <h1 className="m-0 text-[30px] font-extrabold leading-tight">{title}</h1>
+          <p className="m-0 mt-0.5 text-base text-body">{subtitle}</p>
+        </div>
+      </div>
+      {actions}
+    </header>
+  );
+}
+
+// Small number card. With onClick it works as a filter button (active = currently applied).
+function MiniStat({ icon: Icon, tone = "blue", label, value, hint, active, onClick }) {
+  const Tag = onClick ? "button" : "div";
+  return (
+    <Tag type={onClick ? "button" : undefined} onClick={onClick} aria-pressed={onClick ? Boolean(active) : undefined}
+      className={cn("group flex h-full w-full items-center gap-4 rounded-lg border border-t-4 border-line bg-surface p-4 text-left shadow-card transition duration-200", EDGE[tone],
+        onClick && "cursor-pointer hover:-translate-y-0.5 hover:shadow-card-hover", active && "ring-2 ring-primary")}>
+      <span className={cn("flex h-12 w-12 flex-none items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-110", CHIP[tone])}>
+        <Icon size={24} aria-hidden="true" />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[28px] font-extrabold leading-none text-heading">{value ?? "\u2014"}</span>
+        <span className="mt-1 block text-[15px] font-medium text-heading">{label}</span>
+        {hint && <span className="block text-xs text-muted">{hint}</span>}
+      </span>
+    </Tag>
+  );
+}
+
 export default function Evaluation() {
   const { data, loading, error, reload } = useFetch(loadAll);
   const [view, setView] = useState("");
@@ -159,6 +223,8 @@ export default function Evaluation() {
     const evaluated = evaluation?.collegeStatus === "Submitted";
     return { ...s, evaluation, score, grade: evaluated ? gradeOf(score) : null, evaluated };
   }), [data, patched]);
+  const evaluatedCount = students.filter((x) => x.evaluated).length;
+  const readyCount = students.filter((x) => x.evaluation?.finalReportStatus === "Approved" && !x.evaluated).length;
   const companies = useMemo(() => [...new Set(students.map((s) => s.companyName).filter(Boolean))].sort(), [students]);
 
   const filtered = useMemo(() => {
@@ -188,10 +254,21 @@ export default function Evaluation() {
 
   return (
     <div>
-      <header className="mb-5">
-        <h1 className="m-0 text-[34px] font-extrabold leading-tight">Evaluation</h1>
-        <p className="m-0 mt-1 text-lg text-body">Evaluate and record the final performance of OJT students.</p>
-      </header>
+      <PageIntro icon={Award} title="Evaluation" subtitle="Evaluate and record the final performance of OJT students." />
+
+      <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          { label: "Total Students", icon: Users, tone: "blue", value: students.length, on: !status && !view, set: ["", ""] },
+          { label: "Evaluated", icon: CircleCheck, tone: "green", value: evaluatedCount, on: status === "Evaluated", set: ["Evaluated", ""] },
+          { label: "Pending", icon: Hourglass, tone: "orange", value: students.length - evaluatedCount, on: status === "Pending", set: ["Pending", ""] },
+          { label: "Ready to Evaluate", icon: Award, tone: "purple", value: readyCount, on: view === "ready", set: ["", "ready"] },
+        ].map((x, i) => (
+          <Reveal key={x.label} index={i} className="h-full">
+            <MiniStat icon={x.icon} tone={x.tone} label={x.label} value={data ? x.value : undefined} active={x.on}
+              onClick={() => { setStatus(x.set[0]); setView(x.set[1]); setPage(1); }} />
+          </Reveal>
+        ))}
+      </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-4">
         <div className="w-full sm:w-[200px]">
@@ -222,6 +299,7 @@ export default function Evaluation() {
 
       <DataState loading={loading} error={error} onRetry={reload} empty={!students.length}
         emptyIcon={Building2} emptyTitle="No students to evaluate" emptyText="Students assigned to you will be listed here.">
+        <Reveal index={4}>
         <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-card">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] border-collapse text-left">
@@ -267,6 +345,7 @@ export default function Evaluation() {
             </table>
           </div>
         </div>
+        </Reveal>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <p className="m-0 text-[17px] font-medium text-heading" aria-live="polite">
