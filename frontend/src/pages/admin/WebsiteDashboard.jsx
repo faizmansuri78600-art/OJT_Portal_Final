@@ -26,7 +26,7 @@ export default function WebsiteDashboard() {
     <div className="stack">
       <h1>Website dashboard</h1>
 
-      <div className="grid">
+      <div className="auto-grid">
         <div className="card">
           <h3>Contact messages</h3>
           <div className="stat">{data.messages.new}</div>
@@ -47,7 +47,7 @@ export default function WebsiteDashboard() {
         </div>
       </div>
 
-      <div className="grid">
+      <div className="auto-grid">
         {TYPES.map(([key, label, path]) => (
           <div key={key} className="card">
             <h3>{label}</h3>

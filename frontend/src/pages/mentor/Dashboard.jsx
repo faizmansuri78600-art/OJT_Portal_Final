@@ -494,6 +494,12 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+          <button type="button" onClick={refreshAll} disabled={refreshing} className="inline-flex items-center gap-1.5 rounded-md px-1 text-sm font-semibold text-link hover:underline disabled:opacity-70">
+            <RefreshCw size={15} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
+            {refreshing ? "Refreshing..." : dash.updatedAt ? `Updated ${timeAgo(dash.updatedAt).toLowerCase()}` : "Refresh"}
+          </button>
+        </div>
+      </header>
 
       {lateDiaries > 0 && (
         <div role="alert" className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-warning-dot/40 bg-warning-bg px-4 py-3 text-sm text-warning-text">
