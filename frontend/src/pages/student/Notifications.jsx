@@ -1,12 +1,18 @@
-import { PageHeader, NotificationList } from "../../components/common";
 
-// OWNER: Sameer
-// Route: /student/notifications   GET /notifications, PATCH /notifications/:id/read, PATCH /notifications/read-all (all inside NotificationList)
+import {
+  NotificationList,
+  PageHeader,
+} from "../../components/common/index.js";
+
 export default function Notifications() {
   return (
-    <>
-      <PageHeader title="Notifications" subtitle="Updates about your OJT" />
-      <NotificationList />
-    </>
+    <div className="grid gap-5">
+      <PageHeader
+        title="Notifications"
+        subtitle="Stay updated with the latest OJT announcements, updates and activities."
+      />
+
+      <NotificationList role="student" />
+    </div>
   );
 }
