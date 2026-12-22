@@ -1,53 +1,32 @@
-
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getErrorMessage } from "../services/api.js";
 
-export default function useFetch(fetcher) {
+export default function useFetch(fetcher, deps = [], { enabled = true } = {}) {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(enabled);
+  const [error, setError] = useState("");
+  const latest = useRef(0);
   const fetcherRef = useRef(fetcher);
   fetcherRef.current = fetcher;
 
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [requestId, setRequestId] = useState(0);
-
-  const reload = useCallback(() => {
-    setRequestId((previous) => previous + 1);
+  const run = useCallback(async () => {
+    const id = ++latest.current;
+    setLoading(true);
+    setError("");
+    try {
+      const result = await fetcherRef.current();
+      if (id === latest.current) setData(result);
+    } catch (err) {
+      if (id === latest.current) setError(getErrorMessage(err));
+    } finally {
+      if (id === latest.current) setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
-    let active = true;
+    if (enabled) run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, ...deps]);
 
-    async function loadData() {
-      setLoading(true);
-      setError(null);
-
-      try {
-        const result = await fetcherRef.current();
-
-        if (active) {
-          setData(result);
-        }
-      } catch (err) {
-        if (active) {
-          setError(
-            err.response?.data?.message ||
-            err.message ||
-            "Something went wrong."
-          );
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadData();
-
-    return () => {
-      active = false;
-    };
-  }, [requestId]);
-
-  return { data, loading, error, reload };
+  return { data, loading, error, reload: run, setData };
 }
