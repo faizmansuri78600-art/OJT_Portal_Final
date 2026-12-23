@@ -56,6 +56,7 @@ module.exports = {
     verificationStatus: { type: String, enum: vals(ST.STUDENT), default: ST.STUDENT.PENDING },
     rejectReason: { type: String, default: null },
     phone: String, year: String, skills: [String],
+    gender: { type: String, enum: ["Male", "Female", "Other"] }, dateOfBirth: Date, address: String,
   }),
   OJTOpportunity: make("OJTOpportunity", "ojtopportunities", {
     companyId: { type: String, required: true }, createdByCoordinatorId: String,

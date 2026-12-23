@@ -8,6 +8,7 @@ export const PATHS = {
     NEWS_DETAIL: "/news/:id",
     FAQ: "/faq",
     SUCCESS_STORIES: "/success-stories",
+    PARTNERS: "/partners",
   },
 
   AUTH: {
@@ -57,6 +58,7 @@ export const PATHS = {
     ASSIGNED_STUDENTS: "/mentor/students",
     STUDENT_DETAIL: "/mentor/students/:id",
     DIARY_REVIEW: "/mentor/diary",
+    DIARY_DETAIL: "/mentor/diary/:id",
     REPORT_REVIEW: "/mentor/reports",
     EVALUATION: "/mentor/evaluation",
     NOTIFICATIONS: "/mentor/notifications",

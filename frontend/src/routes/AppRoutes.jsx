@@ -1,5 +1,6 @@
 
 import { Routes, Route, Navigate } from "react-router-dom";
+
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import { ROLES } from "../constants/roles.js";
 
@@ -73,6 +74,7 @@ import MentorDashboard from "../pages/mentor/Dashboard.jsx";
 import MentorAssignedStudents from "../pages/mentor/AssignedStudents.jsx";
 import MentorStudentDetail from "../pages/mentor/StudentDetail.jsx";
 import MentorDiaryReview from "../pages/mentor/DiaryReview.jsx";
+import MentorDiaryDetail from "../pages/mentor/DiaryDetail.jsx";
 import MentorReportReview from "../pages/mentor/ReportReview.jsx";
 import MentorEvaluation from "../pages/mentor/Evaluation.jsx";
 import MentorNotifications from "../pages/mentor/Notifications.jsx";
@@ -114,24 +116,87 @@ export default function AppRoutes() {
 
       {/* PUBLIC WEBSITE */}
       <Route element={<PublicLayout />}>
+
         <Route path="/" element={<PublicHome />} />
+
         <Route path="/about" element={<PublicAbout />} />
+
         <Route path="/contact" element={<PublicContact />} />
+
         <Route path="/news" element={<PublicNews />} />
-        <Route path="/news/:id" element={<PublicNewsDetail />} />
+
+        <Route
+          path="/news/:id"
+          element={<PublicNewsDetail />}
+        />
+
         <Route path="/faq" element={<PublicFaq />} />
-        <Route path="/success-stories" element={<PublicSuccessStories />} />
+
+        <Route
+          path="/success-stories"
+          element={<PublicSuccessStories />}
+        />
+
+        <Route
+          path="/partners"
+          element={<PublicPartners />}
+        />
+
+        {/* Forbidden */}
+        <Route
+          path="/403"
+          element={<SharedForbidden />}
+        />
+
+        {/* Not Found */}
+        <Route
+          path="*"
+          element={<SharedNotFound />}
+        />
+
       </Route>
 
       {/* AUTHENTICATION */}
       <Route path="/login" element={<AuthLogin />} />
 
       <Route element={<AuthLayout />}>
-        <Route path="/register" element={<AuthRegister />} />
-        <Route path="/verify-email/:token" element={<AuthVerifyEmail />} />
-        <Route path="/forgot-password" element={<AuthForgotPassword />} />
-        <Route path="/reset-password/:token" element={<AuthResetPassword />} />
-        <Route path="/change-password" element={<AuthChangePassword />} />
+
+        {/* Login */}
+        <Route
+          path="/login"
+          element={<AuthLogin />}
+        />
+
+        {/* Register */}
+        <Route
+          path="/register"
+          element={<AuthRegister />}
+        />
+
+        {/* Verify Email */}
+        <Route
+          path="/verify-email/:token"
+          element={<AuthVerifyEmail />}
+        />
+
+        {/* Forgot Password */}
+        <Route
+          path="/forgot-password"
+          element={<AuthForgotPassword />}
+        />
+
+        {/* Reset Password */}
+        <Route
+          path="/reset-password/:token"
+          element={<AuthResetPassword />}
+        />
+
+        {/* Change Password */}
+        <Route
+          path="/change-password"
+          element={<AuthChangePassword />}
+        />
+
       </Route>
 
       {/* SHARED */}
@@ -180,6 +245,7 @@ export default function AppRoutes() {
         element={<ProtectedRoute allowedRole={ROLES.COMPANY} />}
       >
         <Route element={<CompanyLayout />}>
+
           <Route element={<CompanyGate />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="pending" element={<CompanyApprovalPending />} />
@@ -224,14 +290,52 @@ export default function AppRoutes() {
         element={<ProtectedRoute allowedRole={ROLES.MENTOR} />}
       >
         <Route element={<MentorLayout />}>
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" element={<MentorDashboard />} />
-          <Route path="students" element={<MentorAssignedStudents />} />
-          <Route path="students/:id" element={<MentorStudentDetail />} />
-          <Route path="diary" element={<MentorDiaryReview />} />
-          <Route path="reports" element={<MentorReportReview />} />
-          <Route path="evaluation" element={<MentorEvaluation />} />
-          <Route path="notifications" element={<MentorNotifications />} />
+
+          <Route
+            index
+            element={<Navigate to="dashboard" replace />}
+          />
+
+          <Route
+            path="dashboard"
+            element={<MentorDashboard />}
+          />
+
+          <Route
+            path="students"
+            element={<MentorAssignedStudents />}
+          />
+
+          <Route
+            path="students/:id"
+            element={<MentorStudentDetail />}
+          />
+
+          <Route
+            path="diary"
+            element={<MentorDiaryReview />}
+          />
+
+          <Route
+            path="diary/:id"
+            element={<MentorDiaryDetail />}
+          />
+
+          <Route
+            path="reports"
+            element={<MentorReportReview />}
+          />
+
+          <Route
+            path="evaluation"
+            element={<MentorEvaluation />}
+          />
+
+          <Route
+            path="notifications"
+            element={<MentorNotifications />}
+          />
+
         </Route>
       </Route>
 

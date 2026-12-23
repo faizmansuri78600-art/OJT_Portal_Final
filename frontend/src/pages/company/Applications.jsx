@@ -14,32 +14,25 @@ import {
 
 import { APPLICATION_STATUS_OPTIONS } from "../../components/company/companyHelpers.js";
 import useFetch from "../../hooks/useFetch.js";
-import usePagination from "../../hooks/usePagination.js";
 import { buildPath, PATHS } from "../../routes/paths.js";
 import * as companyService from "../../services/companyService.js";
 import { asItems, idOf } from "../../utils/data.js";
-import { formatDateOnly } from "../../utils/formatDate.js";
 
 // OWNER: Hafsa | Route: /company/applications
-// Existing backend API and functionality retained.
-
-const STATUS_STYLES = {
-  applied: "bg-tint-blue-chip text-tint-blue-icon",
-  "offer accepted": "bg-tint-green-chip text-tint-green-icon",
-  rejected: "bg-tint-pink-chip text-tint-pink-icon",
-  withdrawn: "bg-surface-alt text-muted",
-};
 
 export default function Applications() {
   const navigate = useNavigate();
 
-  const pg = usePagination(10);
-
   const [opportunityId, setOpportunityId] = useState("");
   const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
 
-  // Opportunity filter options from backend
-  const opps = useFetch(
+  const limit = 10;
+
+  // Fetch opportunities for filter dropdown
+  const {
+    data: opportunitiesData,
+  } = useFetch(
     () =>
       companyService.listMyOpportunities({
         page: 1,
@@ -48,12 +41,12 @@ export default function Applications() {
     []
   );
 
-  const oppOptions = asItems(opps.data).map((o) => ({
-    value: idOf(o),
-    label: o.title,
+  const oppOptions = asItems(opportunitiesData).map((opportunity) => ({
+    value: idOf(opportunity),
+    label: opportunity.title || "Untitled Opportunity",
   }));
 
-  // Applications from existing backend
+  // Fetch applications from backend
   const {
     data,
     loading,
@@ -62,68 +55,96 @@ export default function Applications() {
   } = useFetch(
     () =>
       companyService.listApplications({
-        ...(opportunityId && { opportunityId }),
-        ...(status && { status }),
-        page: pg.page,
-        limit: pg.limit,
+        ...(opportunityId ? { opportunityId } : {}),
+        ...(status ? { status } : {}),
+        page,
+        limit,
       }),
-    [opportunityId, status, pg.page]
+    [opportunityId, status, page]
   );
+
+  // Handle opportunity filter
+  const handleOpportunityChange = (value) => {
+    setOpportunityId(value);
+    setPage(1);
+  };
+
+  // Handle status filter
+  const handleStatusChange = (value) => {
+    setStatus(value);
+    setPage(1);
+  };
 
   // Table columns
   const columns = [
     {
       key: "student",
       header: "Student",
-      render: (r) => (
+      render: (row) => (
         <div className="min-w-[130px]">
           <p className="m-0 font-semibold text-heading">
-            {r.student?.name || "-"}
+            {row.student?.name || "-"}
           </p>
+
           <p className="m-0 text-xs text-muted">
-            {r.student?.rollNumber || ""}
+            {row.student?.rollNumber || ""}
           </p>
         </div>
       ),
     },
+
     {
       key: "department",
       header: "Department",
-      render: (r) => (
+      render: (row) => (
         <span className="text-body">
-          {r.student?.department || "-"}
+          {row.student?.department || "-"}
         </span>
       ),
     },
+
     {
       key: "opportunity",
       header: "Opportunity",
-      render: (r) => (
+      render: (row) => (
         <span className="font-medium text-heading">
-          {r.opportunity?.title || "-"}
+          {row.opportunity?.title || "-"}
         </span>
       ),
     },
+
     {
       key: "appliedOn",
       header: "Applied On",
-      render: (r) => (
+      render: (row) => (
         <span className="text-body">
-          {formatDateOnly(r.appliedOn)}
+          {row.appliedOn
+            ? new Date(row.appliedOn).toLocaleDateString("en-IN")
+            : "-"}
         </span>
       ),
     },
+
     {
       key: "status",
       header: "Status",
-      render: (r) => {
-        const normalizedStatus = String(r.status || "")
+      render: (row) => {
+        const normalizedStatus = String(row.status || "")
           .toLowerCase()
           .replace(/[_-]/g, " ")
           .trim();
 
+        const statusStyles = {
+          applied: "bg-tint-blue-chip text-tint-blue-icon",
+          "offer accepted": "bg-tint-green-chip text-tint-green-icon",
+          rejected: "bg-tint-pink-chip text-tint-pink-icon",
+          withdrawn: "bg-surface-alt text-muted",
+          "under review": "bg-tint-blue-chip text-tint-blue-icon",
+          selected: "bg-tint-green-chip text-tint-green-icon",
+        };
+
         const style =
-          STATUS_STYLES[normalizedStatus] ||
+          statusStyles[normalizedStatus] ||
           "bg-surface-alt text-body";
 
         return (
@@ -131,15 +152,16 @@ export default function Applications() {
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${style}`}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-current" />
-            {r.status || "-"}
+            {row.status || "-"}
           </span>
         );
       },
     },
+
     {
       key: "actions",
       header: "Actions",
-      render: (r) => (
+      render: (row) => (
         <Button
           size="sm"
           variant="secondary"
@@ -148,7 +170,7 @@ export default function Applications() {
             navigate(
               buildPath(
                 PATHS.COMPANY.APPLICANT_DETAIL,
-                { id: idOf(r) }
+                { id: idOf(row) }
               )
             )
           }
@@ -167,7 +189,7 @@ export default function Applications() {
         subtitle="Students who applied to your opportunities."
       />
 
-      {/* Applications table card */}
+      {/* Applications table */}
       <Card>
         {/* Filters */}
         <FilterBar>
@@ -177,10 +199,7 @@ export default function Applications() {
             value={opportunityId}
             placeholder="All opportunities"
             options={oppOptions}
-            onChange={(e) => {
-              setOpportunityId(e.target.value);
-              pg.reset();
-            }}
+            onChange={handleOpportunityChange}
           />
 
           <Select
@@ -189,10 +208,7 @@ export default function Applications() {
             value={status}
             placeholder="All statuses"
             options={APPLICATION_STATUS_OPTIONS}
-            onChange={(e) => {
-              setStatus(e.target.value);
-              pg.reset();
-            }}
+            onChange={handleStatusChange}
           />
         </FilterBar>
 
@@ -203,10 +219,10 @@ export default function Applications() {
           loading={loading}
           error={error}
           onRetry={reload}
-          page={data?.page}
-          limit={data?.limit}
-          total={data?.total}
-          onPageChange={pg.setPage}
+          page={data?.page ?? page}
+          limit={data?.limit ?? limit}
+          total={data?.total ?? asItems(data).length}
+          onPageChange={setPage}
           emptyTitle="No applications found"
           emptyText="Applications will appear here when students apply, or try a different filter."
         />

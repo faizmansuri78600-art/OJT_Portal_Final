@@ -1,7 +1,13 @@
-import PagePlaceholder from "../../components/common/PagePlaceholder.jsx";
 
-// OWNER: Junaid
-// Route: *
+import ErrorPage from "./ErrorPage.jsx";
+
 export default function NotFound() {
-  return <PagePlaceholder title="NotFound" owner="Junaid" />;
+  return (
+    <ErrorPage
+      code="404"
+      title="Page Not Found"
+      description="Sorry, the page you’re looking for doesn’t exist or may have been moved."
+      type="not-found"
+    />
+  );
 }

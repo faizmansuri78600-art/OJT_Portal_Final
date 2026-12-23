@@ -34,10 +34,7 @@ export function formatTimestampIST(value) {
   const date = normalizeDate(value);
 
   if (!date) return "-";
-
-  return date.toLocaleString("en-IN", {
-    timeZone: "Asia/Kolkata",
-  });
+  return date.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 }
 
 // Display date-only values as DD Mon YYYY
@@ -68,13 +65,12 @@ export function formatDateIST(value) {
   const date = normalizeDate(value);
 
   if (!date) return "-";
+  return date.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" });
+}
 
-  return date.toLocaleDateString("en-IN", {
-    timeZone: "Asia/Kolkata",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+// Today's date in IST as "YYYY-MM-DD" (en-CA formats as ISO). Use for <input type="date" min/max> and date rules.
+export function todayIST() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 }
 
 // Display approved hours out of required hours

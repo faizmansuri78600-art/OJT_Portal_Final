@@ -69,7 +69,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const signIn = async (email, password) => {
-    const data = await authService.login(email, password);
+    const data = await authService.login({ email, password });
 
     if (!data?.token || !data?.user) {
       throw new Error("Invalid login response from server");

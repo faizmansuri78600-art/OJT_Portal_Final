@@ -16,7 +16,7 @@ export function Loader({ text = "Loading..." }) {
 export function EmptyState({ icon: Icon = Inbox, title = "Nothing here yet", text, action }) {
   return (
     <div className="state-box">
-      <span className="grid h-16 w-16 place-items-center rounded-full bg-tint-blue-chip text-tint-blue-icon">
+      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-tint-blue-chip text-tint-blue-icon">
         <Icon size={32} aria-hidden="true" />
       </span>
       <p className="m-0 text-base font-bold text-heading">{title}</p>
