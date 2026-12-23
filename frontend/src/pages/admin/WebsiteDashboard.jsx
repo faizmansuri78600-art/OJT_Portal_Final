@@ -102,7 +102,7 @@ export default function WebsiteDashboard() {
       </div>
 
       {/* STATISTICS CARDS */}
-      <div className="grid">
+      <div className="auto-grid">
         {stats.map(([label, value, description]) => (
           <div className="card" key={label}>
             <h3>{label}</h3>

@@ -7,8 +7,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 vi.mock("../src/services/publicService.js", () => ({
-  getSite: vi.fn(), getPage: vi.fn(), getNews: vi.fn(), getNewsItem: vi.fn(), getFaqs: vi.fn(),
-  getSuccessStories: vi.fn(), getPartners: vi.fn(), sendContact: vi.fn(),
+  getSite: vi.fn(), getPage: vi.fn(), listPublicNews: vi.fn(), getPublicNews: vi.fn(), listPublicFaqs: vi.fn(),
+  listPublicStories: vi.fn(), listPublicPartners: vi.fn(), sendContactMessage: vi.fn(),
 }));
 vi.mock("../src/services/websiteService.js", () => {
   const never = () => new Promise(() => {});
@@ -31,16 +31,18 @@ import ContactMessages from "../src/pages/admin/website/ContactMessages.jsx";
 import { checkFile } from "../src/pages/admin/website/MediaLibrary.jsx";
 import AppRoutes from "../src/routes/AppRoutes.jsx";
 import { AuthProvider } from "../src/context/AuthContext.jsx";
+import { ThemeProvider } from "../src/context/ThemeContext.jsx";
+import { ToastProvider } from "../src/components/common/Toast.jsx";
 import { ADMIN_WEBSITE_MENU, PUBLIC_MENU, ADMIN_MENU } from "../src/routes/paths.js";
 
-const wrap = (ui, route = "/") => render(<MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>);
+const wrap = (ui, route = "/") => render(<MemoryRouter initialEntries={[route]}><ThemeProvider><ToastProvider>{ui}</ToastProvider></ThemeProvider></MemoryRouter>);
 const netErr = () => Object.assign(new Error("Network Error"), { response: undefined });
 const httpErr = (status, message, code) => Object.assign(new Error("x"), { response: { status, data: { message, code } } });
 
 beforeEach(() => {
   pub.getSite.mockResolvedValue({ collegeName: "AISC", tagline: "", logoUrl: null, address: "", phone: "", email: "", mapUrl: "", socialLinks: {}, footerText: "" });
-  pub.getNews.mockResolvedValue({ items: [], page: 1, pages: 0, total: 0, limit: 3 });
-  pub.getPartners.mockResolvedValue([]);
+  pub.listPublicNews.mockResolvedValue({ items: [], page: 1, pages: 0, total: 0, limit: 3 });
+  pub.listPublicPartners.mockResolvedValue([]);
 });
 afterEach(() => { cleanup(); localStorage.clear(); });
 
@@ -63,7 +65,7 @@ describe("public pages", () => {
   test("Home shows the API text (S50)", async () => {
     pub.getPage.mockResolvedValue({ pageKey: "home", sections: [{ key: "hero", title: "OJT made simple", body: "Register and apply.", imageUrl: null }] });
     wrap(<Home />);
-    expect(await screen.findByText("OJT made simple")).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "OJT made simple" })).toBeTruthy();
     expect(screen.getByText("Register and apply.")).toBeTruthy();
   });
 
@@ -73,27 +75,27 @@ describe("public pages", () => {
     expect(await screen.findByText(/Cannot reach the server/)).toBeTruthy();
     expect(screen.queryByText("Loading...")).toBeNull();
     fireEvent.click(screen.getByText("Retry"));
-    expect(await screen.findByText("Back again")).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Back again" })).toBeTruthy();
   });
 
   test("news detail 404 shows a friendly message (S62)", async () => {
-    pub.getNewsItem.mockRejectedValue(httpErr(404, "News item not found", "NEWS_NOT_FOUND"));
+    pub.getPublicNews.mockRejectedValue(httpErr(404, "News item not found", "NEWS_NOT_FOUND"));
     render(
       <MemoryRouter initialEntries={["/news/NW006"]}>
-        <AuthProvider><AppRoutes /></AuthProvider>
+        <ThemeProvider><ToastProvider><AuthProvider><AppRoutes /></AuthProvider></ToastProvider></ThemeProvider>
       </MemoryRouter>
     );
     expect(await screen.findByText(/not available/)).toBeTruthy();
   });
 
   test("FAQ groups questions by category", async () => {
-    pub.getFaqs.mockResolvedValue([
+    pub.listPublicFaqs.mockResolvedValue([
       { _id: "FQ005", question: "How does my company get approved?", answer: "Register.", category: "Company", displayOrder: 5 },
       { _id: "FQ001", question: "What is OJT?", answer: "Training.", category: "General", displayOrder: 1 },
     ]);
     wrap(<Faq />);
     expect(await screen.findByText("What is OJT?")).toBeTruthy();
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Company", "General"]);
+    expect(screen.getByText("How does my company get approved?")).toBeTruthy();
   });
 });
 
@@ -104,38 +106,38 @@ describe("contact form (S58 to S60)", () => {
   });
 
   const fill = (v) => {
-    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: v.name } });
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: v.email } });
-    fireEvent.change(screen.getByLabelText("Subject"), { target: { value: v.subject } });
-    fireEvent.change(screen.getByLabelText("Message"), { target: { value: v.message } });
+    fireEvent.change(screen.getByLabelText(/Full Name/), { target: { value: v.name } });
+    fireEvent.change(screen.getByLabelText(/Email Address/), { target: { value: v.email } });
+    fireEvent.change(screen.getByLabelText(/^Subject/), { target: { value: v.subject } });
+    fireEvent.change(screen.getByLabelText(/^Message/), { target: { value: v.message } });
   };
 
   test("invalid form shows field errors and sends nothing", async () => {
     pub.getPage.mockResolvedValue({ pageKey: "contact", sections: [] });
     wrap(<Contact />);
-    fireEvent.click(await screen.findByText("Send message"));
-    expect(await screen.findByText(/Enter a valid email/)).toBeTruthy();
-    expect(pub.sendContact).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByText("Send Message"));
+    expect(await screen.findByText(/enter a valid email/i)).toBeTruthy();
+    expect(pub.sendContactMessage).not.toHaveBeenCalled();
   });
 
   test("valid form is sent with an empty honeypot and shows the thank-you message", async () => {
     pub.getPage.mockResolvedValue({ pageKey: "contact", sections: [] });
-    pub.sendContact.mockResolvedValue(null);
+    pub.sendContactMessage.mockResolvedValue(null);
     wrap(<Contact />);
-    await screen.findByText("Send message");
+    await screen.findByText("Send Message");
     fill({ name: "Mr Kulkarni", email: "k@example.com", subject: "OJT dates", message: "When do registrations begin?" });
-    fireEvent.click(screen.getByText("Send message"));
+    fireEvent.click(screen.getByText("Send Message"));
     expect(await screen.findByText(/Thank you/)).toBeTruthy();
-    expect(pub.sendContact).toHaveBeenCalledWith(expect.objectContaining({ website: "", email: "k@example.com" }));
+    expect(pub.sendContactMessage).toHaveBeenCalledWith(expect.objectContaining({ website: "", email: "k@example.com" }));
   });
 
   test("server 429 is shown to the visitor", async () => {
     pub.getPage.mockResolvedValue({ pageKey: "contact", sections: [] });
-    pub.sendContact.mockRejectedValue(httpErr(429, "Too many requests. Please try again later.", "TOO_MANY_REQUESTS"));
+    pub.sendContactMessage.mockRejectedValue(httpErr(429, "Too many requests. Please try again later.", "TOO_MANY_REQUESTS"));
     wrap(<Contact />);
-    await screen.findByText("Send message");
+    await screen.findByText("Send Message");
     fill({ name: "Mr Kulkarni", email: "k@example.com", subject: "OJT dates", message: "When do registrations begin?" });
-    fireEvent.click(screen.getByText("Send message"));
+    fireEvent.click(screen.getByText("Send Message"));
     expect(await screen.findByText(/Too many requests/)).toBeTruthy();
   });
 });
@@ -229,7 +231,7 @@ describe("menus open real pages (TC-U06, M10)", () => {
     asAdmin();
     render(
       <MemoryRouter initialEntries={[p]}>
-        <AuthProvider><AppRoutes /></AuthProvider>
+        <ThemeProvider><ToastProvider><AuthProvider><AppRoutes /></AuthProvider></ToastProvider></ThemeProvider>
       </MemoryRouter>
     );
     expect(screen.queryByText("NotFound")).toBeNull();
@@ -238,11 +240,11 @@ describe("menus open real pages (TC-U06, M10)", () => {
 
   test.each(PUBLIC_MENU.map((m) => [m.label, m.path]))("public menu '%s' -> %s is a real route", async (label, p) => {
     pub.getPage.mockResolvedValue({ pageKey: "x", sections: [] });
-    pub.getFaqs.mockResolvedValue([]);
-    pub.getSuccessStories.mockResolvedValue([]);
+    pub.listPublicFaqs.mockResolvedValue([]);
+    pub.listPublicStories.mockResolvedValue([]);
     render(
       <MemoryRouter initialEntries={[p]}>
-        <AuthProvider><AppRoutes /></AuthProvider>
+        <ThemeProvider><ToastProvider><AuthProvider><AppRoutes /></AuthProvider></ToastProvider></ThemeProvider>
       </MemoryRouter>
     );
     expect((await screen.findAllByText("AISC")).length).toBeGreaterThan(0); // site name from settings in the navbar

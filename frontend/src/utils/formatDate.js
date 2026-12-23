@@ -19,16 +19,6 @@ function normalizeDate(value) {
   return date;
 }
 
-// Get today's date in YYYY-MM-DD format using IST
-export function todayIST() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-}
-
 // Display date and time in IST
 export function formatTimestampIST(value) {
   const date = normalizeDate(value);

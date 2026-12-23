@@ -659,6 +659,7 @@ export default function Reports() {
       {/* GENERATE REPORT MODAL */}
       {showGenerateModal && (
         <Modal
+          open
           title="Generate New Report"
           onClose={() => setShowGenerateModal(false)}
         >
@@ -729,6 +730,7 @@ export default function Reports() {
       {/* VIEW REPORT MODAL */}
       {selectedReport && (
         <Modal
+          open
           title="Report Details"
           onClose={() => setSelectedReport(null)}
         >
@@ -761,12 +763,13 @@ export default function Reports() {
       {/* DELETE CONFIRMATION */}
       {toDelete && (
         <ConfirmDialog
+          open
           title="Delete Report?"
           message={`Are you sure you want to delete "${toDelete.title}" from this preview list?`}
           confirmLabel="Delete"
           danger
           onConfirm={deleteReport}
-          onCancel={() => setToDelete(null)}
+          onClose={() => setToDelete(null)}
         />
       )}
 

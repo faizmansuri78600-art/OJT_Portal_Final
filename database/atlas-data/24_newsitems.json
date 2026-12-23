@@ -40,16 +40,16 @@
   {
     "_id": "NW003",
     "title": "OJT Orientation Session",
-    "summary": "Orientation for students on 18 December.",
+    "summary": "Orientation for students on 18 December 2027.",
     "body": "Venue and time will be shared on the notice board.",
     "category": "Event",
-    "eventDate": "2026-12-18",
+    "eventDate": "2027-12-18",
     "coverMediaId": null,
     "status": "Published",
     "publishedOn": {
       "$date": "2026-12-03T12:00:00Z"
     },
-    "expiresOn": "2026-12-19",
+    "expiresOn": "2027-12-19",
     "createdByUserId": "U003",
     "createdByRole": "CollegeCoordinator",
     "updatedAt": {

@@ -42,7 +42,7 @@ img {
   justify-content: space-between;
 }
 
-.grid {
+.auto-grid {
   display: grid;
   gap: var(--space-2);
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -2443,6 +2443,7 @@ details.faq summary {
 
   .users-stat-icon svg {
     width: 23px;
+    height: 23px;
   }
 
   .users-stat-card p {
@@ -3147,6 +3148,7 @@ details.faq summary {
 
   .analytics-stat-icon svg {
     width: 24px;
+    height: 24px;
   }
 
   .analytics-stat-info > span {
@@ -3849,6 +3851,7 @@ details.faq summary {
 
   .reports-stat-icon svg {
     width: 24px;
+    height: 24px;
   }
 
   .reports-stat-card p {
@@ -5630,3 +5633,7 @@ details.faq summary {
   }
 }
 
+/* Icons must never be squeezed inside flex rows */
+svg.lucide {
+  flex-shrink: 0;
+}

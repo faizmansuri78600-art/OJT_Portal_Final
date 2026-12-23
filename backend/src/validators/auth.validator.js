@@ -24,8 +24,8 @@ const register = Joi.object({
   name: text(2, 100).required(),
   rollNumber: forStudent(Joi.string().trim().uppercase().pattern(/^[A-Z0-9\-\/]{3,30}$/)),
   department: forStudent(text(2, 80)),
-  // Optional student details from the registration form (Personal + Academic steps)
-  phone: forStudentOptional(Joi.string().trim().pattern(/^[0-9]{7,15}$/).messages({ "string.pattern.base": "Phone must be 7 to 15 digits" })),
+  // Optional details from the registration wizard. phone is accepted for students and companies.
+  phone: Joi.string().trim().pattern(/^[0-9]{7,15}$/).messages({ "string.pattern.base": "Phone must be 7 to 15 digits" }),
   dateOfBirth: forStudentOptional(Joi.date().iso().min("1950-01-01").max("now")),
   gender: forStudentOptional(Joi.string().valid("Male", "Female", "Other")),
   address: forStudentOptional(text(5, 200)),
@@ -38,6 +38,10 @@ const register = Joi.object({
   zipCode: forCompany(Joi.string().trim().pattern(/^[0-9A-Za-z\- ]{3,12}$/), false),
   website: forCompany(Joi.string().trim().uri({ scheme: ["http", "https"] }).max(200), false),
   description: forCompany(text(1, 1000), false),
+  companyType: forCompany(text(2, 60), false),
+  industry: forCompany(text(2, 80), false),
+  companySize: forCompany(text(2, 40), false),
+  registrationNumber: forCompany(text(2, 60), false),
 });
 
 const login = Joi.object({ email: email.required(), password: Joi.string().min(1).max(72).required() });

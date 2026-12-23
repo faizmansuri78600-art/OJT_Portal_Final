@@ -24,6 +24,7 @@ import PublicContact from "../pages/public/Contact.jsx";
 import PublicNews from "../pages/public/News.jsx";
 import PublicNewsDetail from "../pages/public/NewsDetail.jsx";
 import PublicFaq from "../pages/public/Faq.jsx";
+import PublicPartners from "../pages/public/Partners.jsx";
 import PublicSuccessStories from "../pages/public/SuccessStories.jsx";
 
 // Authentication pages
