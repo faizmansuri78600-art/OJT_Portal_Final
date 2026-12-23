@@ -1,40 +1,38 @@
-// // Backend stores UTC timestamps (Date) and IST date-only strings ("YYYY-MM-DD"). Show everything in IST.
-// export function formatTimestampIST(value) {
-//   if (!value) return "-";
-//   return new Date(value).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
-// }
-// export function formatDateOnly(value) {
-//   if (!value) return "-";
-//   const [y, m, d] = value.split("-");
-//   return `${d}/${m}/${y}`;
-// }
-// export function formatDateIST(value) {
-//   if (!value) return "-";
-//   return new Date(value).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" });
-// }
 
+// Backend timestamps are stored in UTC.
+// Display timestamps in Indian Standard Time (IST).
 
-
-// Backend timestamps are stored in UTC. Display dates in IST.
-
-// Backend timestamps can be strings or MongoDB Extended JSON dates.
 function normalizeDate(value) {
   if (!value) return null;
 
-  // Handle MongoDB Extended JSON: { $date: "..." }
+  // Handle MongoDB Extended JSON dates
   if (typeof value === "object" && value.$date) {
     value = value.$date;
   }
 
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) return null;
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
 
   return date;
 }
 
+// Get today's date in YYYY-MM-DD format using IST
+export function todayIST() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+// Display date and time in IST
 export function formatTimestampIST(value) {
   const date = normalizeDate(value);
+
   if (!date) return "-";
 
   return date.toLocaleString("en-IN", {
@@ -42,17 +40,33 @@ export function formatTimestampIST(value) {
   });
 }
 
+// Display date-only values as DD Mon YYYY
 export function formatDateOnly(value) {
   if (!value) return "-";
 
-  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+
   if (!match) return "-";
 
-  return `${match[3]}/${match[2]}/${match[1]}`;
+  const [, year, month, day] = match;
+
+  const months = [
+    "Jan", "Feb", "Mar", "Apr",
+    "May", "Jun", "Jul", "Aug",
+    "Sep", "Oct", "Nov", "Dec",
+  ];
+
+  const monthIndex = Number(month) - 1;
+
+  if (monthIndex < 0 || monthIndex > 11) return "-";
+
+  return `${day} ${months[monthIndex]} ${year}`;
 }
 
+// Display date in IST
 export function formatDateIST(value) {
   const date = normalizeDate(value);
+
   if (!date) return "-";
 
   return date.toLocaleDateString("en-IN", {
@@ -63,3 +77,25 @@ export function formatDateIST(value) {
   });
 }
 
+// Display approved hours out of required hours
+export function formatHours(approvedHours, requiredHours) {
+  const approved = Number(approvedHours);
+  const required = Number(requiredHours);
+
+  const validApproved = Number.isFinite(approvedHours !== null && approvedHours !== undefined && approvedHours !== "" ? approved : NaN);
+  const validRequired = Number.isFinite(requiredHours !== null && requiredHours !== undefined && requiredHours !== "" ? required : NaN);
+
+  const formatter = new Intl.NumberFormat("en-IN", {
+    maximumFractionDigits: 2,
+  });
+
+  if (!validApproved && !validRequired) return "-";
+
+  const approvedValue = validApproved ? formatter.format(approved) : "0";
+
+  if (!validRequired) {
+    return `${approvedValue} hrs`;
+  }
+
+  return `${approvedValue} / ${formatter.format(required)} hrs`;
+}

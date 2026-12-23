@@ -1,14 +1,17 @@
 # 05 FRONTEND
 
-React 18 + Vite + react-router-dom 6 + axios. The design system has NOT arrived: do not style pages yet. Build structure, data fetching, forms and states first.
-Rules: pages call only `services/*.js`; every list has loading/empty/error; statuses shown with the shared StatusBadge (tone map in `constants/statuses.js`); colours only from `styles/tokens.css`; no mock data in finished pages;
-role guard = `ProtectedRoute` (the server checks again); logout on 401 is already in `services/api.js`; dates via `utils/formatDate.js` (IST).
+React 18 + Vite + Tailwind CSS 3 + react-router-dom 6 + axios + lucide-react. The design system v2 (light and dark) HAS arrived: see `design-system/DESIGN_SYSTEM.md`, `design-system/COLOR_PALETTE.md`, `docs/frontend/00_COMMON_READ_FIRST.md` and your task card `docs/frontend/members/<name>.md`.
+Rules: Tailwind semantic colour classes only (never hex, never `dark:`); fixed shell sizes (sidebar 256, topbar 64, footer 48, navbar 72); reuse `components/common`; pages call only `services/*.js` (one function per endpoint already exists); every list has loading / empty / error; statuses through `StatusBadge`; icons only lucide-react; no mock data; role guard = `ProtectedRoute` (server checks again); run `npm run check:ui` and `npm run build` before a PR.
 
 | Role | Route | Page file | Owner |
 |---|---|---|---|
 | public | / | pages/public/Home.jsx | Junaid |
 | public | /about | pages/public/About.jsx | Junaid |
 | public | /contact | pages/public/Contact.jsx | Junaid |
+| public | /news | pages/public/News.jsx | Junaid |
+| public | /news/:id | pages/public/NewsDetail.jsx | Junaid |
+| public | /faq | pages/public/Faq.jsx | Junaid |
+| public | /success-stories | pages/public/SuccessStories.jsx | Junaid |
 | auth | /login | pages/auth/Login.jsx | Junaid |
 | auth | /register | pages/auth/Register.jsx | Junaid |
 | auth | /verify-email/:token | pages/auth/VerifyEmail.jsx | Junaid |
@@ -17,12 +20,26 @@ role guard = `ProtectedRoute` (the server checks again); logout on 401 is alread
 | auth | /change-password | pages/auth/ChangePassword.jsx | Junaid |
 | shared | /403 | pages/shared/Forbidden.jsx | Junaid |
 | shared | * | pages/shared/NotFound.jsx | Junaid |
+| admin | /admin/website/media | pages/admin/website/MediaLibrary.jsx | Junaid |
+| admin | /admin/dashboard | pages/admin/Dashboard.jsx | Faizan |
+| admin | /admin/users | pages/admin/Users.jsx | Faizan |
+| admin | /admin/analytics | pages/admin/Analytics.jsx | Faizan |
+| admin | /admin/reports | pages/admin/Reports.jsx | Faizan |
+| admin | /admin/export | pages/admin/ExportData.jsx | Faizan |
+| admin | /admin/settings | pages/admin/Settings.jsx | Faizan |
+| admin | /admin/audit-log | pages/admin/AuditLog.jsx | Faizan |
+| admin | /admin/website | pages/admin/website/WebsiteDashboard.jsx | Faizan |
+| admin | /admin/website/pages | pages/admin/website/PageContent.jsx | Faizan |
+| admin | /admin/website/site | pages/admin/website/SiteSettings.jsx | Faizan |
+| admin | /admin/website/messages | pages/admin/website/ContactMessages.jsx | Faizan |
 | student | /student/dashboard | pages/student/Dashboard.jsx | Safwan |
 | student | /student/profile | pages/student/Profile.jsx | Safwan |
 | student | /student/opportunities | pages/student/BrowseOpportunities.jsx | Safwan |
 | student | /student/opportunities/:id | pages/student/OpportunityDetails.jsx | Safwan |
 | student | /student/applications | pages/student/MyApplications.jsx | Safwan |
 | student | /student/my-ojt | pages/student/MyOJT.jsx | Safwan |
+| admin | /admin/website/stories | pages/admin/website/SuccessStories.jsx | Safwan |
+| admin | /admin/website/partners | pages/admin/website/PartnerCompanies.jsx | Safwan |
 | student | /student/attendance | pages/student/Attendance.jsx | Sameer |
 | student | /student/diary | pages/student/WeeklyDiary.jsx | Sameer |
 | student | /student/diary/:weekNo | pages/student/DiaryEntry.jsx | Sameer |
@@ -51,18 +68,14 @@ role guard = `ProtectedRoute` (the server checks again); logout on 401 is alread
 | mentor | /mentor/reports | pages/mentor/ReportReview.jsx | Ayesha |
 | mentor | /mentor/evaluation | pages/mentor/Evaluation.jsx | Ayesha |
 | mentor | /mentor/notifications | pages/mentor/Notifications.jsx | Ayesha |
+| admin | /admin/website/news | pages/admin/website/NewsEvents.jsx | Ayesha |
+| admin | /admin/website/faqs | pages/admin/website/Faqs.jsx | Ayesha |
 | coordinator | /coordinator/dashboard | pages/coordinator/Dashboard.jsx | Noziya |
 | coordinator | /coordinator/students | pages/coordinator/Students.jsx | Noziya |
 | coordinator | /coordinator/companies | pages/coordinator/Companies.jsx | Noziya |
 | coordinator | /coordinator/mentors | pages/coordinator/MentorAssignment.jsx | Noziya |
 | coordinator | /coordinator/tracking | pages/coordinator/Tracking.jsx | Noziya |
 | coordinator | /coordinator/announcements | pages/coordinator/Announcements.jsx | Noziya |
+| coordinator | /coordinator/news | pages/coordinator/News.jsx | Noziya |
 | coordinator | /coordinator/reports | pages/coordinator/Reports.jsx | Noziya |
 | coordinator | /coordinator/notifications | pages/coordinator/Notifications.jsx | Noziya |
-| admin | /admin/dashboard | pages/admin/Dashboard.jsx | Faizan |
-| admin | /admin/users | pages/admin/Users.jsx | Faizan |
-| admin | /admin/analytics | pages/admin/Analytics.jsx | Faizan |
-| admin | /admin/reports | pages/admin/Reports.jsx | Faizan |
-| admin | /admin/export | pages/admin/ExportData.jsx | Faizan |
-| admin | /admin/settings | pages/admin/Settings.jsx | Faizan |
-| admin | /admin/audit-log | pages/admin/AuditLog.jsx | Faizan |

@@ -1,13 +1,13 @@
 const router = require("express").Router();
 const { authenticate } = require("../middleware/authenticate");
-const { authorize } = require("../middleware/authorize");
-const { ROLES } = require("../constants/roles");
-const todo = require("../utils/notImplemented");
+const c = require("../controllers/files.controller");
 
-// OWNER: Junaid  (Auth, Notifications, Jobs, Files, Certificate PDF)
-// Replace todo(...) with the real controller. Keep the middleware order: authenticate -> authorize -> validate -> controller.
-
-// Private file serving with ownership check (resumes, proofs, reports, certificates).
-router.get("/files/:folder/:name", authenticate, todo("Junaid", "GET /files/:folder/:name"));
+// OWNER: Junaid  (Files)
+// Private file serving. The service checks that the user owns the record or is allowed to see it:
+//   resumes:      student owner, company that has an application from the student, assigned mentor, coordinator, admin
+//   proofs/logos: own company, coordinator, admin (an Approved company's logo is open to every logged-in user)
+//   reports/diary: student owner, assigned mentor, coordinator, admin
+//   certificates: see certificate.service getDownload
+router.get("/files/:folder/:name", authenticate, c.getFile);
 
 module.exports = router;

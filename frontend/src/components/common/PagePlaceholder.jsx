@@ -1,9 +1,14 @@
-// Temporary box shown by every empty page. Delete usage when the real page is built.
+import PageHeader from "./PageHeader.jsx";
+import Card from "./Card.jsx";
+
+// Shown by pages that are not built yet. Delete the usage when the real page is done.
 export default function PagePlaceholder({ title, owner }) {
   return (
-    <div style={{ padding: 24 }}>
-      <h2>{title}</h2>
-      <p>Page not built yet. Owner: {owner}</p>
+    <div>
+      <PageHeader title={title} />
+      <Card>
+        <p className="m-0 text-sm text-muted">This page is not built yet. Owner: <strong className="text-heading">{owner}</strong></p>
+      </Card>
     </div>
   );
 }

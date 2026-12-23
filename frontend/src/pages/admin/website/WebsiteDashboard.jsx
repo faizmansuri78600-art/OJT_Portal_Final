@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import {
   FileText,
@@ -27,7 +28,6 @@ import { formatTimestampIST } from "../../../utils/formatDate.js";
 // Format audit action for display
 function formatAction(action = "") {
   const value = action.split(".").pop() || action;
-
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
@@ -48,21 +48,10 @@ function getActionClass(action = "") {
 function ActionIcon({ action = "" }) {
   const value = action.toLowerCase();
 
-  if (value.includes("create")) {
-    return <PlusCircle size={14} />;
-  }
-
-  if (value.includes("publish")) {
-    return <Upload size={14} />;
-  }
-
-  if (value.includes("delete")) {
-    return <Trash2 size={14} />;
-  }
-
-  if (value.includes("draft")) {
-    return <FileCheck2 size={14} />;
-  }
+  if (value.includes("create")) return <PlusCircle size={14} />;
+  if (value.includes("publish")) return <Upload size={14} />;
+  if (value.includes("delete")) return <Trash2 size={14} />;
+  if (value.includes("draft")) return <FileCheck2 size={14} />;
 
   return <Pencil size={14} />;
 }
@@ -175,13 +164,10 @@ export default function WebsiteDashboard() {
 
   return (
     <div className="website-dashboard">
-
       {/* PAGE HEADER */}
       <div className="website-dashboard-header">
         <h2>Website Dashboard</h2>
-        <p>
-          Overview of website content and activity.
-        </p>
+        <p>Overview of website content and activity.</p>
       </div>
 
       {/* LOADING / ERROR / DASHBOARD */}
@@ -191,10 +177,8 @@ export default function WebsiteDashboard() {
         onRetry={reload}
       >
         <>
-
           {/* WEBSITE STATISTICS */}
           <div className="website-dashboard-stats">
-
             {stats.map((item) => {
               const Icon = item.icon;
 
@@ -245,16 +229,13 @@ export default function WebsiteDashboard() {
                 <strong>{messages.new ?? 0}</strong>
               </div>
             </Link>
-
           </div>
 
           {/* QUICK ACTIONS */}
           <section className="website-quick-panel">
-
             <h3>Quick Actions</h3>
 
             <div className="website-quick-actions">
-
               {quickActions.map((item) => {
                 const Icon = item.icon;
 
@@ -265,36 +246,26 @@ export default function WebsiteDashboard() {
                     className={`website-quick-action ${item.color}`}
                   >
                     <Icon size={17} />
-
                     <span>{item.title}</span>
-
                     <ArrowRight size={14} />
                   </Link>
                 );
               })}
-
             </div>
-
           </section>
 
           {/* RECENT WEBSITE ACTIVITY */}
           <section className="website-activity-panel">
-
             <div className="website-activity-heading">
-
               <div className="website-activity-title">
-
                 <span className="website-activity-clock">
                   <Clock size={25} />
                 </span>
 
                 <div>
                   <h3>Recent Website Activity</h3>
-                  <p>
-                    Latest 10 actions on website content.
-                  </p>
+                  <p>Latest 10 actions on website content.</p>
                 </div>
-
               </div>
 
               <Link
@@ -304,14 +275,11 @@ export default function WebsiteDashboard() {
                 <ExternalLink size={16} />
                 View All Activity
               </Link>
-
             </div>
 
             {/* ACTIVITY TABLE */}
             <div className="website-activity-scroll">
-
               <table className="website-activity-table">
-
                 <thead>
                   <tr>
                     <th>#</th>
@@ -325,13 +293,9 @@ export default function WebsiteDashboard() {
                 </thead>
 
                 <tbody>
-
                   {activity.length > 0 ? (
-
                     activity.map((row, index) => (
-
                       <tr key={row._id || row.id || index}>
-
                         <td>{index + 1}</td>
 
                         <td>
@@ -365,9 +329,7 @@ export default function WebsiteDashboard() {
                           </span>
                         </td>
 
-                        <td>
-                          {row.entityId || "—"}
-                        </td>
+                        <td>{row.entityId || "—"}</td>
 
                         <td>
                           <Link
@@ -379,32 +341,21 @@ export default function WebsiteDashboard() {
                             <Eye size={17} />
                           </Link>
                         </td>
-
                       </tr>
-
                     ))
-
                   ) : (
-
                     <tr>
                       <td colSpan="7" className="text-center">
                         No recent website activity available.
                       </td>
                     </tr>
-
                   )}
-
                 </tbody>
-
               </table>
-
             </div>
-
           </section>
-
         </>
       </DataState>
-
     </div>
   );
 }

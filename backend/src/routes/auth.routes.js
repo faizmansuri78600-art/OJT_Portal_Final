@@ -1,37 +1,39 @@
 const router = require("express").Router();
 const { authenticate } = require("../middleware/authenticate");
-const { authorize } = require("../middleware/authorize");
-const { ROLES } = require("../constants/roles");
-const todo = require("../utils/notImplemented");
+const { validate } = require("../middleware/validate");
+const { authLimiter } = require("../middleware/rateLimit");
+const v = require("../validators/auth.validator");
+const c = require("../controllers/auth.controller");
 
-// OWNER: Junaid  (Auth, Notifications, Jobs, Files, Certificate PDF)
-// Replace todo(...) with the real controller. Keep the middleware order: authenticate -> authorize -> validate -> controller.
+// OWNER: Junaid  (Auth)
+// Middleware order: (rate limit) -> authenticate -> validate -> controller.
 
 // Student or CompanyCoordinator only. users + profile in ONE transaction. Send verification mail.
-router.post("/auth/register", todo("Junaid", "POST /auth/register"));
+// Company can send the proof as multipart field "proof".
+router.post("/auth/register", authLimiter, c.receiveProof, validate(v.register), c.register, c.dropProofOnError);
 
-// Rate limited. Generic error message. Returns token + {id,name,email,role}.
-router.post("/auth/login", todo("Junaid", "POST /auth/login"));
+// Rate limited. Generic error message. Returns token + {id,name,email,role,mustChangePassword}.
+router.post("/auth/login", authLimiter, validate(v.login), c.login);
 
 // Activates account (PendingEmail -> Active). Token valid 24h.
-router.get("/auth/verify-email/:token", todo("Junaid", "GET /auth/verify-email/:token"));
+router.get("/auth/verify-email/:token", validate(v.verifyEmailParams, "params"), c.verifyEmail);
 
 // Generic response.
-router.post("/auth/resend-verification", todo("Junaid", "POST /auth/resend-verification"));
+router.post("/auth/resend-verification", authLimiter, validate(v.emailOnly), c.resendVerification);
 
 // Same message whether email exists or not. Link valid 30 min.
-router.post("/auth/forgot-password", todo("Junaid", "POST /auth/forgot-password"));
+router.post("/auth/forgot-password", authLimiter, validate(v.emailOnly), c.forgotPassword);
 
 // One-time token.
-router.post("/auth/reset-password", todo("Junaid", "POST /auth/reset-password"));
+router.post("/auth/reset-password", authLimiter, validate(v.resetPassword), c.resetPassword);
 
 // Current user + profile.
-router.get("/auth/me", authenticate, todo("Junaid", "GET /auth/me"));
+router.get("/auth/me", authenticate, c.me);
 
 // Clears mustChangePassword.
-router.post("/auth/change-password", authenticate, todo("Junaid", "POST /auth/change-password"));
+router.post("/auth/change-password", authenticate, validate(v.changePassword), c.changePassword);
 
-// Client clears token.
-router.post("/auth/logout", authenticate, todo("Junaid", "POST /auth/logout"));
+// Client clears the token.
+router.post("/auth/logout", authenticate, c.logout);
 
 module.exports = router;

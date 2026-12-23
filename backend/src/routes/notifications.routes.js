@@ -1,19 +1,18 @@
 const router = require("express").Router();
 const { authenticate } = require("../middleware/authenticate");
-const { authorize } = require("../middleware/authorize");
-const { ROLES } = require("../constants/roles");
-const todo = require("../utils/notImplemented");
+const { validate } = require("../middleware/validate");
+const v = require("../validators/notifications.validator");
+const c = require("../controllers/notifications.controller");
 
-// OWNER: Junaid  (Auth, Notifications, Jobs, Files, Certificate PDF)
-// Replace todo(...) with the real controller. Keep the middleware order: authenticate -> authorize -> validate -> controller.
+// OWNER: Junaid  (Notifications). Every role may call these, but only for its own notifications.
 
-// Own notifications only, newest first, paginated.
-router.get("/notifications", authenticate, todo("Junaid", "GET /notifications"));
+// Own notifications only, newest first, paginated. ?unread=true for unread only.
+router.get("/notifications", authenticate, validate(v.list, "query"), c.list);
+
+// Own only. Declared before "/:id/read" for clarity.
+router.patch("/notifications/read-all", authenticate, c.markAllRead);
 
 // Owner only.
-router.patch("/notifications/:id/read", authenticate, todo("Junaid", "PATCH /notifications/:id/read"));
-
-// Own only.
-router.patch("/notifications/read-all", authenticate, todo("Junaid", "PATCH /notifications/read-all"));
+router.patch("/notifications/:id/read", authenticate, validate(v.idParams, "params"), c.markRead);
 
 module.exports = router;

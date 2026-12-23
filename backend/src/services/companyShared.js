@@ -1,9 +1,5 @@
+const { Company, AssignedOJT, Attendance, Setting: Settings, CollegeCoordinator } = require("../models");
 // Small helpers shared by the Step 4 services (placements + evaluation).
-const Company = require("../models/Company");
-const AssignedOJT = require("../models/AssignedOJT");
-const Attendance = require("../models/Attendance");
-const Settings = require("../models/Settings");
-const CollegeCoordinator = require("../models/CollegeCoordinator");
 const notifyModule = require("./notification.service");
 const { httpError } = require("./companyProfile.service"); // from Step 1
 
@@ -55,7 +51,7 @@ async function requiredHoursOf(placement) {
 // ONE place to adjust if notify() in notification.service.js has a different signature.
 async function sendNotification(userId, message, link) {
   if (!userId) return;
-  await notify(userId, message, { type: "ojt", link });
+  await notify(userId, { type: "ojt", message, link }); // notify(userId, { type, message, link }, session)
 }
 
 async function notifyCoordinators(message, link = "/coordinator/tracking") {

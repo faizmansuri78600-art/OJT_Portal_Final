@@ -1,7 +1,8 @@
-import { STATUS_TONE } from "../../constants/statuses.js";
+import { getStatusTone } from "../../constants/statusColors.js";
+import { cn } from "../../utils/cn.js";
 
-// Colour comes only from the shared STATUS_TONE map.
-export default function StatusBadge({ status, label }) {
-  const tone = STATUS_TONE[status] || "muted";
-  return <span className={`badge badge-${tone}`}>{label || status}</span>;
+// <StatusBadge status="Under Review" />  Tone and colour come only from constants/statusColors.js.
+export default function StatusBadge({ status, label, className }) {
+  if (!status) return null;
+  return <span className={cn("badge", `badge-${getStatusTone(status)}`, className)}>{label || status}</span>;
 }

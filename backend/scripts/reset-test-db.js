@@ -1,6 +1,7 @@
 // TEST DATABASE ONLY. Drops every collection of the database in MONGODB_URI and re-imports
 // ../database/atlas-data/*.json (Extended JSON, so {"$date": ...} becomes a real Date).
-// Refuses to run unless the database name ends with "_test".   npm run db:reset-test [-- --dry]
+// Refuses to run unless the database name ends with "_test".
+// Uses deleteMany per collection (no dropDatabase), so a normal readWrite Atlas user is enough.   npm run db:reset-test [-- --dry]
 // This is NOT a production seed. Production has its own database and users.
 const fs = require("fs");
 const path = require("path");
@@ -23,8 +24,10 @@ const dir = path.join(__dirname, "..", "..", "database", "atlas-data");
   const name = mongoose.connection.name;
   if (!name.endsWith("_test")) throw new Error(`Refusing: database "${name}" does not end with _test`);
   const db = mongoose.connection.db;
-  await db.dropDatabase();
-  for (const [col, docs] of data) await db.collection(col).insertMany(docs);
+  for (const [col, docs] of data) {
+    await db.collection(col).deleteMany({});
+    await db.collection(col).insertMany(docs);
+  }
   console.log("Reset done:", name);
   await mongoose.disconnect();
 })().catch((e) => { console.error(e.message); process.exit(1); });

@@ -1,13 +1,7 @@
-import { Outlet } from "react-router-dom";
+import DashboardShell from "../components/layout/DashboardShell.jsx";
+import { ROLES } from "../constants/roles.js";
 
-// Mentor shell: Navbar + Sidebar + <Outlet /> will be added after the design system arrives.
+// Same shell as every other role. Do not add role-specific colours or sizes here.
 export default function MentorLayout() {
-  return (
-    <div>
-      <header style={{ padding: 12, borderBottom: "1px solid #ddd" }}>Mentor layout</header>
-      <main>
-        <Outlet />
-      </main>
-    </div>
-  );
+  return <DashboardShell role={ROLES.MENTOR} />;
 }

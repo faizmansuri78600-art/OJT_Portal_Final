@@ -1,5 +1,4 @@
-const Evaluation = require("../models/Evaluation");
-const Student = require("../models/Student");
+const { Evaluation, Student } = require("../models");
 const idModule = require("../utils/nextId");
 const { httpError } = require("./companyProfile.service"); // from Step 1
 const {

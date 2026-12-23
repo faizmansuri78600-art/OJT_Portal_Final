@@ -1,4 +1,4 @@
-// ONE place for every URL. Sidebar and router both read from here.
+
 export const PATHS = {
   PUBLIC: {
     HOME: "/",
@@ -9,6 +9,7 @@ export const PATHS = {
     FAQ: "/faq",
     SUCCESS_STORIES: "/success-stories",
   },
+
   AUTH: {
     LOGIN: "/login",
     REGISTER: "/register",
@@ -17,6 +18,7 @@ export const PATHS = {
     RESET_PASSWORD: "/reset-password/:token",
     CHANGE_PASSWORD: "/change-password",
   },
+
   STUDENT: {
     DASHBOARD: "/student/dashboard",
     PROFILE: "/student/profile",
@@ -32,6 +34,7 @@ export const PATHS = {
     NOTIFICATIONS: "/student/notifications",
     SETTINGS: "/student/settings",
   },
+
   COMPANY: {
     APPROVAL_PENDING: "/company/pending",
     DASHBOARD: "/company/dashboard",
@@ -48,6 +51,7 @@ export const PATHS = {
     NOTIFICATIONS: "/company/notifications",
     SETTINGS: "/company/settings",
   },
+
   MENTOR: {
     DASHBOARD: "/mentor/dashboard",
     ASSIGNED_STUDENTS: "/mentor/students",
@@ -57,6 +61,7 @@ export const PATHS = {
     EVALUATION: "/mentor/evaluation",
     NOTIFICATIONS: "/mentor/notifications",
   },
+
   COORDINATOR: {
     DASHBOARD: "/coordinator/dashboard",
     STUDENTS: "/coordinator/students",
@@ -64,9 +69,11 @@ export const PATHS = {
     MENTOR_ASSIGNMENT: "/coordinator/mentors",
     TRACKING: "/coordinator/tracking",
     ANNOUNCEMENTS: "/coordinator/announcements",
+    NEWS: "/coordinator/news",
     REPORTS: "/coordinator/reports",
     NOTIFICATIONS: "/coordinator/notifications",
   },
+
   ADMIN: {
     DASHBOARD: "/admin/dashboard",
     USERS: "/admin/users",
@@ -75,48 +82,49 @@ export const PATHS = {
     EXPORT_DATA: "/admin/export",
     SETTINGS: "/admin/settings",
     AUDIT_LOG: "/admin/audit-log",
-    WEBSITE: "/admin/website",
-    WEBSITE_PAGES: "/admin/website/pages",
-    WEBSITE_SITE: "/admin/website/site",
-    WEBSITE_NEWS: "/admin/website/news",
-    WEBSITE_FAQS: "/admin/website/faqs",
-    WEBSITE_STORIES: "/admin/website/stories",
-    WEBSITE_PARTNERS: "/admin/website/partners",
-    WEBSITE_MEDIA: "/admin/website/media",
-    WEBSITE_MESSAGES: "/admin/website/messages",
+
+    WEBSITE: {
+      DASHBOARD: "/admin/website",
+      PAGES: "/admin/website/pages",
+      SITE: "/admin/website/site",
+      NEWS: "/admin/website/news",
+      FAQS: "/admin/website/faqs",
+      STORIES: "/admin/website/stories",
+      PARTNERS: "/admin/website/partners",
+      MEDIA: "/admin/website/media",
+      MESSAGES: "/admin/website/messages",
+    },
   },
 };
 
-// Menus are built from PATHS (M10): the sidebar and the router can never disagree.
-export const PUBLIC_MENU = [
-  { label: "Home", path: PATHS.PUBLIC.HOME, end: true },
-  { label: "About", path: PATHS.PUBLIC.ABOUT },
-  { label: "News & Events", path: PATHS.PUBLIC.NEWS },
-  { label: "FAQ", path: PATHS.PUBLIC.FAQ },
-  { label: "Success Stories", path: PATHS.PUBLIC.SUCCESS_STORIES },
-  { label: "Contact", path: PATHS.PUBLIC.CONTACT },
-];
-
+// Main Admin Menu
 export const ADMIN_MENU = [
-  { label: "Dashboard", path: PATHS.ADMIN.DASHBOARD },
-  { label: "Users", path: PATHS.ADMIN.USERS },
+  { label: "Dashboard", path: PATHS.ADMIN.DASHBOARD, end: true },
+  { label: "Manage Users", path: PATHS.ADMIN.USERS },
   { label: "Analytics", path: PATHS.ADMIN.ANALYTICS },
-  { label: "Reports", path: PATHS.ADMIN.REPORTS },
+  { label: "System Reports", path: PATHS.ADMIN.REPORTS },
   { label: "Export Data", path: PATHS.ADMIN.EXPORT_DATA },
-  { label: "Settings", path: PATHS.ADMIN.SETTINGS },
+  { label: "System Settings", path: PATHS.ADMIN.SETTINGS },
   { label: "Audit Log", path: PATHS.ADMIN.AUDIT_LOG },
 ];
 
+// Website Admin Menu
 export const ADMIN_WEBSITE_MENU = [
-  { label: "Website Dashboard", path: PATHS.ADMIN.WEBSITE, end: true },
-  { label: "Page Content", path: PATHS.ADMIN.WEBSITE_PAGES },
-  { label: "Site Settings", path: PATHS.ADMIN.WEBSITE_SITE },
-  { label: "News and Events", path: PATHS.ADMIN.WEBSITE_NEWS },
-  { label: "FAQs", path: PATHS.ADMIN.WEBSITE_FAQS },
-  { label: "Success Stories", path: PATHS.ADMIN.WEBSITE_STORIES },
-  { label: "Partner Companies", path: PATHS.ADMIN.WEBSITE_PARTNERS },
-  { label: "Media Library", path: PATHS.ADMIN.WEBSITE_MEDIA },
-  { label: "Contact Messages", path: PATHS.ADMIN.WEBSITE_MESSAGES },
+  { label: "Website Dashboard", path: PATHS.ADMIN.WEBSITE.DASHBOARD, end: true },
+  { label: "Manage Pages", path: PATHS.ADMIN.WEBSITE.PAGES },
+  { label: "Site Settings", path: PATHS.ADMIN.WEBSITE.SITE },
+  { label: "Manage News", path: PATHS.ADMIN.WEBSITE.NEWS },
+  { label: "Manage FAQs", path: PATHS.ADMIN.WEBSITE.FAQS },
+  { label: "Success Stories", path: PATHS.ADMIN.WEBSITE.STORIES },
+  { label: "Partners", path: PATHS.ADMIN.WEBSITE.PARTNERS },
+  { label: "Media Library", path: PATHS.ADMIN.WEBSITE.MEDIA },
+  { label: "Messages", path: PATHS.ADMIN.WEBSITE.MESSAGES },
 ];
 
-export const newsDetailPath = (id) => `/news/${id}`;
+export const buildPath = (pattern, params = {}) =>
+  pattern.replace(/:(\w+)/g, (_, key) =>
+    encodeURIComponent(params[key] ?? "")
+  );
+
+export const newsDetailPath = (id) =>
+  buildPath(PATHS.PUBLIC.NEWS_DETAIL, { id });

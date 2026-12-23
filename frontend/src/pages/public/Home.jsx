@@ -1,33 +1,89 @@
-import { Link } from "react-router-dom";
-import usePublicContent from "../../hooks/usePublicContent.js";
-import { getPage, getNews, getPartners } from "../../services/publicService.js";
-import { assetUrl } from "../../services/api.js";
-import { newsDetailPath, PATHS } from "../../routes/paths.js";
-import Loader from "../../components/common/Loader.jsx";
-import ErrorState from "../../components/common/ErrorState.jsx";
-import PageSections from "../../components/common/PageSections.jsx";
-import { formatDateIST } from "../../utils/formatDate.js";
 
-// OWNER: Junaid
-// Route: /   All text comes from the API (P2). Latest news (P3) and partners (P7) are extra blocks.
-function LatestNews() {
-  const { data, loading, error, reload } = usePublicContent(() => getNews({ limit: 3 }), []);
-  if (loading) return <Loader />;
-  if (error) return <ErrorState message={error} onRetry={reload} />;
-  if (!data.items.length) return null;
+import {
+  GraduationCap,
+  Building2,
+  Users,
+  ClipboardCheck,
+  BookOpen,
+  Award,
+} from "lucide-react";
+
+// OJT Portal Overview Cards
+const OVERVIEW = [
+  {
+    icon: GraduationCap,
+    tone: "bg-blue-100 text-blue-600",
+    title: "Student Management",
+    text: "Students can register, manage their profiles and explore available OJT opportunities.",
+  },
+  {
+    icon: Building2,
+    tone: "bg-green-100 text-green-600",
+    title: "Company Management",
+    text: "Companies can register, post opportunities and manage student applications.",
+  },
+  {
+    icon: Users,
+    tone: "bg-purple-100 text-purple-600",
+    title: "Mentor Support",
+    text: "Mentors guide students, review their progress and provide feedback.",
+  },
+  {
+    icon: ClipboardCheck,
+    tone: "bg-orange-100 text-orange-600",
+    title: "Attendance Tracking",
+    text: "Track student attendance and monitor completed OJT working hours.",
+  },
+  {
+    icon: BookOpen,
+    tone: "bg-pink-100 text-pink-600",
+    title: "Weekly Reports",
+    text: "Students can submit weekly diaries and reports about their OJT activities.",
+  },
+  {
+    icon: Award,
+    tone: "bg-yellow-100 text-yellow-600",
+    title: "Certificates",
+    text: "Manage student evaluations and OJT completion certificates.",
+  },
+];
+
+// Section Heading
+function SectionTitle({ children }) {
   return (
-    <section className="page-section">
-      <div className="row-between"><h2>Latest news</h2><Link to={PATHS.PUBLIC.NEWS}>All news</Link></div>
-      <div className="grid">
-        {data.items.map((n) => (
-          <article key={n._id} className="card news-card">
-            <h3><Link to={newsDetailPath(n._id)}>{n.title}</Link></h3>
-            <p className="muted">{n.category} | {formatDateIST(
-  n.category === "Event"
-    ? n.eventDate
-    : n.publishedOn
-)}</p>
-            <p>{n.summary}</p>
+    <h2 className="mb-8 text-2xl font-bold text-heading">
+      {children}
+    </h2>
+  );
+}
+
+// Overview Component
+function Overview() {
+  return (
+    <section className="container-page py-10">
+      <SectionTitle>OJT Portal Overview</SectionTitle>
+
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {OVERVIEW.map(({ icon: Icon, tone, title, text }) => (
+          <article
+            key={title}
+            className="card flex items-start gap-4"
+          >
+            <span
+              className={`grid h-12 w-12 flex-none place-items-center rounded-lg ${tone}`}
+            >
+              <Icon size={24} aria-hidden="true" />
+            </span>
+
+            <div>
+              <h3 className="mb-2 mt-0 text-base font-bold text-heading">
+                {title}
+              </h3>
+
+              <p className="m-0 text-sm text-body">
+                {text}
+              </p>
+            </div>
           </article>
         ))}
       </div>
@@ -35,35 +91,11 @@ function LatestNews() {
   );
 }
 
-function Partners() {
-  const { data, loading, error, reload } = usePublicContent(() => getPartners(), []);
-  if (loading) return <Loader />;
-  if (error) return <ErrorState message={error} onRetry={reload} />;
-  if (!data.length) return null;
-  return (
-    <section className="page-section">
-      <h2>Our partner companies</h2>
-      <div className="partner-logos">
-        {data.map((p) => {
-          const inner = <>{p.logoUrl && <img src={assetUrl(p.logoUrl)} alt="" />}<span>{p.name}</span></>;
-          return p.website
-            ? <a key={p._id} href={p.website} target="_blank" rel="noopener noreferrer">{inner}</a>
-            : <span key={p._id}>{inner}</span>;
-        })}
-      </div>
-    </section>
-  );
-}
-
+// Home Page - Default Export
 export default function Home() {
-  const { data, loading, error, reload } = usePublicContent(() => getPage("home"), []);
-  if (loading) return <Loader />;
-  if (error) return <ErrorState message={error} onRetry={reload} />;
   return (
-    <>
-      <PageSections sections={data.sections} />
-      <LatestNews />
-      <Partners />
-    </>
+    <main>
+      <Overview />
+    </main>
   );
 }
