@@ -9,6 +9,7 @@ export const PATHS = {
     NEWS_DETAIL: "/news/:id",
     FAQ: "/faq",
     SUCCESS_STORIES: "/success-stories",
+    PARTNERS: "/partners",
   },
   AUTH: {
     LOGIN: "/login",

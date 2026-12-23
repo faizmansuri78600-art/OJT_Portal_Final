@@ -70,10 +70,7 @@ export default function Certificates() {
   const [issuedIds, setIssuedIds] = useState({});
   const [downloadingId, setDownloadingId] = useState(null);
 
-  const [search, setSearch] = useState("");
-  const [resultFilter, setResultFilter] = useState("");
-  const [placementFilter, setPlacementFilter] = useState("");
-
+ const [placementFilter, setPlacementFilter] = useState("");
   const {
     data,
     loading,
@@ -89,7 +86,6 @@ export default function Certificates() {
     [pg.page]
   );
 
-  const rows = asItems(data);
 
   const certificateOf = (row) =>
     row.certificateId || issuedIds[idOf(row)] || null;

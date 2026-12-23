@@ -9,7 +9,6 @@ import { getErrorMessage } from "../../services/api.js";
 import { asItems, idOf } from "../../utils/data.js";
 import { formatDateIST } from "../../utils/formatDate.js";
 import { cn } from "../../utils/cn.js";
-
 // OWNER: Ayesha | Route: /mentor/dashboard
 // Live dashboard. Every number comes from the API (no mock data):
 //   GET /mentor/dashboard -> { assignedStudents, pendingDiaries, pendingReports, upcomingVivas, notifications[] }
@@ -470,7 +469,7 @@ export default function Dashboard() {
   const lateDiaries = asItems(diaries.data).filter((x) => x.isLate).length;
   const needsReview = d ? (Number(d.pendingDiaries) || 0) + (Number(d.pendingReports) || 0) : 0;
 
-  return (
+    return (
     <div>
       <DashboardHero
         title="Mentor Dashboard"
@@ -480,54 +479,90 @@ export default function Dashboard() {
       />
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="m-0 text-base font-semibold text-heading">
-          {d ? (needsReview > 0 ? `${needsReview} ${needsReview === 1 ? "item needs" : "items need"} your review today.` : "You are all caught up. Nothing is waiting for review.") : "Loading your overview..."}
+        <p className="m-0 text-sm text-muted">
+          {todayLabel()}
         </p>
+
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={refreshAll} disabled={refreshing} className="inline-flex items-center gap-1.5 rounded-md px-1 text-sm font-semibold text-link hover:underline disabled:opacity-70">
-            <RefreshCw size={15} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
-            {refreshing ? "Refreshing..." : dash.updatedAt ? `Updated ${timeAgo(dash.updatedAt).toLowerCase()}` : "Refresh"}
+          <button
+            type="button"
+            onClick={refreshAll}
+            disabled={refreshing}
+            className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-4 py-2 text-sm font-semibold text-heading hover:bg-surface-alt disabled:opacity-60"
+          >
+            <RefreshCw
+              size={16}
+              className={refreshing ? "animate-spin" : ""}
+            />
+            {refreshing
+              ? "Refreshing..."
+              : dash.updatedAt
+                ? `Updated ${timeAgo(dash.updatedAt).toLowerCase()}`
+                : "Refresh"}
           </button>
-          <div className="inline-flex h-11 flex-none items-center gap-2.5 rounded-md border border-line bg-surface px-4 text-[17px] font-semibold text-heading shadow-card">
-            <CalendarDays size={20} aria-hidden="true" />
+
+          <div className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-4 py-2 text-sm text-heading">
+            <CalendarDays size={16} />
             {todayLabel()}
           </div>
         </div>
       </div>
-          <button type="button" onClick={refreshAll} disabled={refreshing} className="inline-flex items-center gap-1.5 rounded-md px-1 text-sm font-semibold text-link hover:underline disabled:opacity-70">
-            <RefreshCw size={15} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
-            {refreshing ? "Refreshing..." : dash.updatedAt ? `Updated ${timeAgo(dash.updatedAt).toLowerCase()}` : "Refresh"}
-          </button>
-        </div>
-      </header>
 
       {lateDiaries > 0 && (
-        <div role="alert" className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-warning-dot/40 bg-warning-bg px-4 py-3 text-sm text-warning-text">
+        <div
+          role="alert"
+          className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-warning-dot/40 bg-warning-bg px-4 py-3 text-sm text-warning-text"
+        >
           <AlertTriangle size={18} className="flex-none" aria-hidden="true" />
-          <span className="font-semibold">{lateDiaries} late {lateDiaries === 1 ? "diary is" : "diaries are"} waiting for your review.</span>
-          <Link to={M.DIARY_REVIEW} className="font-bold text-warning-text underline">Review now</Link>
+
+          <span className="font-semibold">
+            {lateDiaries} late{" "}
+            {lateDiaries === 1 ? "diary is" : "diaries are"} waiting for your review.
+          </span>
+
+          <Link
+            to={M.DIARY_REVIEW}
+            className="font-bold text-warning-text underline"
+          >
+            Review now
+          </Link>
         </div>
       )}
 
-      {dash.error ? (
-        <DataState error={dash.error} onRetry={dash.reload} />
-      ) : (
-        <>
-          <div className="mb-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {STATS.map(({ key, ...stat }, i) => (
-              <Reveal key={key} index={i} className="h-full"><StatBox {...stat} value={d ? d[key] ?? 0 : undefined} /></Reveal>
-            ))}
-          </div>
-          <div className="mb-5 grid gap-5 lg:grid-cols-2">
-            <Reveal index={4} className="h-full"><ProgressCard students={students} /></Reveal>
-            <Reveal index={5} className="h-full"><ActivityCard notifications={d?.notifications} /></Reveal>
-          </div>
-          <div className="grid gap-5 lg:grid-cols-2">
-            <Reveal index={6} className="h-full"><ReviewQueue diaries={diaries} reports={reports} /></Reveal>
-            <Reveal index={7} className="h-full"><StudentProgress students={students} /></Reveal>
-          </div>
-        </>
-      )}
+      <DataState
+        loading={dash.loading}
+        error={dash.error}
+        onRetry={refreshAll}
+        empty={!d}
+        emptyIcon={Users}
+        emptyTitle="Dashboard unavailable"
+        emptyText="Unable to load mentor dashboard data."
+      >
+        {d && (
+          <>
+            <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {STATS.map((stat, index) => (
+                <Reveal key={stat.key} index={index}>
+                  <StatBox
+                    {...stat}
+                    value={Number(d[stat.key]) || 0}
+                  />
+                </Reveal>
+              ))}
+            </div>
+
+            <div className="mb-6 grid grid-cols-1 gap-5 xl:grid-cols-2">
+              <ProgressCard students={students} />
+              <ActivityCard notifications={d.notifications} />
+            </div>
+
+            <div className="mb-6 grid grid-cols-1 gap-5 xl:grid-cols-2">
+              <ReviewQueue diaries={diaries} reports={reports} />
+              <StudentProgress students={students} />
+            </div>
+          </>
+        )}
+      </DataState>
     </div>
   );
 }
