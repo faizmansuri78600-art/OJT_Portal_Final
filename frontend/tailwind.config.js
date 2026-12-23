@@ -7,7 +7,14 @@ const v = (name) => `rgb(var(${name}) / <alpha-value>)`;
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
-  safelist: [{ pattern: /^badge-(success|warning|danger|info|accent|neutral)$/ }], // StatusBadge builds this class name at runtime
+ safelist: [
+  "badge-success",
+  "badge-warning",
+  "badge-danger",
+  "badge-info",
+  "badge-accent",
+  "badge-neutral",
+], // StatusBadge builds this class name at runtime
   darkMode: ["selector", '[data-theme="dark"]'],
   theme: {
     colors: {

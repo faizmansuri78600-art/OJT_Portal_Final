@@ -1,323 +1,465 @@
 
 import { Link } from "react-router-dom";
 import {
-  Activity,
-  ArrowRight,
-  BriefcaseBusiness,
-  Building2,
-  CheckCircle2,
-  ClipboardList,
-  FileText,
   GraduationCap,
+  Building2,
+  BriefcaseBusiness,
+  CircleCheck,
+  TrendingUp,
+  CalendarDays,
+  Clock3,
+  ArrowRight,
+  UserRoundPlus,
+  Upload,
   Settings,
-  ShieldCheck,
+  CircleCheckBig,
+  Users,
+  PencilLine,
+  FileText,
 } from "lucide-react";
 
-import {
-  Card,
-  DataState,
-  EmptyState,
-  PageHeader,
-  StatCard,
-} from "../../components/common/index.js";
-
-import useFetch from "../../hooks/useFetch.js";
-import { getAdminDashboard } from "../../services/adminService.js";
 import { PATHS } from "../../routes/paths.js";
-import { ROLES } from "../../constants/roles.js";
-import { idOf } from "../../utils/data.js";
-import { formatTimestampIST } from "../../utils/formatDate.js";
 
-export default function Dashboard() {
+// Dashboard demonstration data.
+// These values will be connected to the real database later.
 
-  // Fetch dashboard data from existing backend API
-  const {
-    data,
-    loading,
-    error,
-    reload,
-  } = useFetch(() => getAdminDashboard());
+const statistics = [
+  {
+    title: "Total Students",
+    value: "248",
+    growth: "+6%",
+    description: "vs. last month",
+    icon: GraduationCap,
+    color: "blue",
+    link: PATHS.ADMIN.USERS,
+  },
+  {
+    title: "Total Companies",
+    value: "42",
+    growth: "+12%",
+    description: "vs. last month",
+    icon: Building2,
+    color: "purple",
+    link: PATHS.ADMIN.USERS,
+  },
+  {
+    title: "Total Placements",
+    value: "186",
+    growth: "+8%",
+    description: "vs. last month",
+    icon: BriefcaseBusiness,
+    color: "green",
+    link: PATHS.ADMIN.ANALYTICS,
+  },
+  {
+    title: "Completed OJT",
+    value: "42",
+    growth: "+20%",
+    description: "vs. last month",
+    icon: CircleCheck,
+    color: "orange",
+    link: PATHS.ADMIN.ANALYTICS,
+  },
+];
 
-  // API response data
-  const users = data?.users;
-  const placements = data?.placements;
-  const activities = data?.recentActivity ?? [];
+const trendData = [
+  { month: "Jan", value: 70 },
+  { month: "Feb", value: 90 },
+  { month: "Mar", value: 105 },
+  { month: "Apr", value: 130 },
+  { month: "May", value: 150 },
+  { month: "Jun", value: 172 },
+];
 
-  // Calculate pending approvals
-  const pendingApprovals = data
-    ? (data.pendingStudents ?? 0) +
-      (data.pendingCompanies ?? 0)
-    : null;
+const programs = [
+  { name: "BS Computer Science", count: 67, percent: 36, color: "blue" },
+  { name: "BS Software Engineering", count: 52, percent: 28, color: "purple" },
+  { name: "BS Information Technology", count: 41, percent: 22, color: "green" },
+  { name: "Other Programs", count: 26, percent: 14, color: "yellow" },
+];
+
+const activities = [
+  {
+    title: "OJT placement completed",
+    user: "Ayesha Khan",
+    time: "Dec 14, 2026, 11:24 AM",
+    icon: CircleCheckBig,
+    color: "green",
+  },
+  {
+    title: "New company registered",
+    user: "TechNova Ltd.",
+    time: "Dec 14, 2026, 10:15 AM",
+    icon: UserRoundPlus,
+    color: "blue",
+  },
+  {
+    title: "Student profile updated",
+    user: "Muhammad Ali",
+    time: "Dec 13, 2026, 05:30 PM",
+    icon: PencilLine,
+    color: "purple",
+  },
+  {
+    title: "New OJT application submitted",
+    user: "Zainab Fatima",
+    time: "Dec 13, 2026, 02:20 PM",
+    icon: FileText,
+    color: "orange",
+  },
+];
+
+// SVG line chart.
+function PlacementTrendChart() {
+  const width = 560;
+  const height = 205;
+  const left = 42;
+  const right = 18;
+  const top = 18;
+  const bottom = 34;
+
+  const chartWidth = width - left - right;
+  const chartHeight = height - top - bottom;
+
+  const points = trendData.map((item, index) => ({
+    x: left + (chartWidth / (trendData.length - 1)) * index,
+    y: top + chartHeight - (item.value / 200) * chartHeight,
+    ...item,
+  }));
+
+  const linePath = points
+    .map((point, index) =>
+      `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`
+    )
+    .join(" ");
+
+  const areaPath = [
+    linePath,
+    `L ${points[points.length - 1].x} ${top + chartHeight}`,
+    `L ${points[0].x} ${top + chartHeight}`,
+    "Z",
+  ].join(" ");
 
   return (
-    <div className="space-y-5">
-
-      {/* Page Header */}
-      <PageHeader
-        title="Admin Dashboard"
-        subtitle="Monitor and manage your OJT portal activities."
-      />
-
-      {/* Main Dashboard */}
-      <DataState
-        loading={loading}
-        error={error}
-        onRetry={reload}
-        empty={!data}
-        emptyTitle="No dashboard data"
-        emptyText="Dashboard information is currently unavailable."
+    <div className="dashboard-chart-scroll">
+      <svg
+        className="dashboard-line-chart"
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label="OJT placements trend from January to June"
       >
-        <>
+        <defs>
+          <linearGradient id="placementArea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#3982e8" stopOpacity=".25" />
+            <stop offset="100%" stopColor="#3982e8" stopOpacity=".02" />
+          </linearGradient>
+        </defs>
 
-          {/* First Row - Statistics */}
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {[0, 40, 80, 120, 160, 200].map((value) => {
+          const y = top + chartHeight - (value / 200) * chartHeight;
 
-            <StatCard
-              label="Total Students"
-              value={users?.byRole?.[ROLES.STUDENT]}
-              icon={GraduationCap}
-              tone="blue"
-              to={PATHS.ADMIN.USERS}
-            />
-
-            <StatCard
-              label="Company Coordinators"
-              value={users?.byRole?.[ROLES.COMPANY]}
-              icon={Building2}
-              tone="blue"
-              to={PATHS.ADMIN.USERS}
-            />
-
-            <StatCard
-              label="Open Opportunities"
-              value={data?.openOpportunities}
-              icon={BriefcaseBusiness}
-              tone="purple"
-              to={PATHS.ADMIN.ANALYTICS}
-            />
-
-            <StatCard
-              label="Ongoing OJTs"
-              value={placements?.Ongoing}
-              icon={Activity}
-              tone="purple"
-              to={PATHS.ADMIN.ANALYTICS}
-            />
-
-          </div>
-
-          {/* Second Row - Statistics */}
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-
-            <StatCard
-              label="Total Applications"
-              value={data?.applications}
-              icon={FileText}
-              tone="blue"
-              to={PATHS.ADMIN.ANALYTICS}
-            />
-
-            <StatCard
-              label="Completed OJTs"
-              value={placements?.Completed}
-              icon={CheckCircle2}
-              tone="green"
-              to={PATHS.ADMIN.ANALYTICS}
-            />
-
-            <StatCard
-              label="Pending Approvals"
-              value={pendingApprovals}
-              icon={ShieldCheck}
-              tone="pink"
-              hint={
-                data
-                  ? `${data.pendingStudents ?? 0} students · ${data.pendingCompanies ?? 0} companies`
-                  : undefined
-              }
-              to={PATHS.ADMIN.ANALYTICS}
-            />
-
-          </div>
-
-          {/* Recent Activity + Quick Actions */}
-          <div className="grid gap-5 lg:grid-cols-3">
-
-            {/* Recent Activity */}
-            <Card
-              className="lg:col-span-2"
-              title="Recent Activity"
-              actions={
-                <Link
-                  to={PATHS.ADMIN.AUDIT_LOG}
-                  className="text-sm font-semibold text-link hover:underline"
-                >
-                  View All
-                  <ArrowRight
-                    size={15}
-                    className="ml-1 inline"
-                  />
-                </Link>
-              }
-            >
-
-              <DataState
-                loading={false}
-                error={null}
-                empty={activities.length === 0}
-                emptyIcon={Activity}
-                emptyTitle="No recent activity"
-                emptyText="New administrative activities will appear here."
+          return (
+            <g key={value}>
+              <line
+                x1={left}
+                y1={y}
+                x2={width - right}
+                y2={y}
+                className="chart-grid-line"
+              />
+              <text
+                x={left - 10}
+                y={y + 4}
+                textAnchor="end"
+                className="chart-axis-label"
               >
+                {value}
+              </text>
+            </g>
+          );
+        })}
 
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[550px] text-left">
+        <path d={areaPath} fill="url(#placementArea)" />
 
-                    <thead>
-                      <tr className="border-b border-line text-sm text-muted">
-                        <th className="px-3 py-3 font-semibold">
-                          Activity
-                        </th>
+        <path
+          d={linePath}
+          fill="none"
+          stroke="#347fe1"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
 
-                        <th className="px-3 py-3 font-semibold">
-                          Entity
-                        </th>
+        {points.map((point) => (
+          <g key={point.month}>
+            <circle
+              cx={point.x}
+              cy={point.y}
+              r="4"
+              fill="#ffffff"
+              stroke="#347fe1"
+              strokeWidth="2.5"
+            />
+            <text
+              x={point.x}
+              y={height - 8}
+              textAnchor="middle"
+              className="chart-axis-label chart-month-label"
+            >
+              {point.month}
+            </text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
 
-                        <th className="px-3 py-3 font-semibold">
-                          Performed By
-                        </th>
+// SVG donut chart.
+function ProgramDonutChart() {
+  const radius = 64;
+  const circumference = 2 * Math.PI * radius;
 
-                        <th className="px-3 py-3 font-semibold">
-                          Date & Time
-                        </th>
-                      </tr>
-                    </thead>
+  let offset = 0;
 
-                    <tbody>
-                      {activities.map((item, index) => (
-                        <tr
-                          key={idOf(item) ?? `${item.entityId}-${index}`}
-                          className="border-b border-line last:border-0"
-                        >
+  return (
+    <div className="program-chart">
+      <div className="donut-wrap">
+        <svg
+          viewBox="0 0 180 180"
+          role="img"
+          aria-label="186 placements distributed across four programs"
+        >
+          {programs.map((program) => {
+            const length = (program.percent / 100) * circumference;
+            const currentOffset = offset;
 
-                          <td className="px-3 py-4">
-                            <div className="flex items-center gap-2">
-                              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-surface-alt text-link">
-                                <Activity size={17} />
-                              </span>
+            offset += length;
 
-                              <span className="text-sm font-semibold text-heading">
-                                {item.action ?? "-"}
-                              </span>
-                            </div>
-                          </td>
+            return (
+              <circle
+                key={program.name}
+                cx="90"
+                cy="90"
+                r={radius}
+                fill="none"
+                strokeWidth="22"
+                strokeLinecap="butt"
+                className={`donut-segment donut-${program.color}`}
+                strokeDasharray={`${length} ${circumference - length}`}
+                strokeDashoffset={-currentOffset}
+                transform="rotate(-90 90 90)"
+              />
+            );
+          })}
+        </svg>
 
-                          <td className="px-3 py-4">
-                            <p className="m-0 text-sm text-body">
-                              {item.entity ?? "-"}
-                            </p>
+        <div className="donut-center">
+          <strong>186</strong>
+          <span>Placements</span>
+        </div>
+      </div>
 
-                            <p className="m-0 mt-1 text-xs text-muted">
-                              {item.entityId ?? "-"}
-                            </p>
-                          </td>
+      <div className="program-legend">
+        {programs.map((program) => (
+          <div className="program-legend-item" key={program.name}>
+            <span className={`legend-dot legend-${program.color}`} />
 
-                          <td className="px-3 py-4">
-                            <span className="text-sm text-body">
-                              {item.actorUserId ?? "-"}
-                            </span>
-                          </td>
+            <span className="program-name">{program.name}</span>
 
-                          <td className="px-3 py-4">
-                            <span className="whitespace-nowrap text-xs text-muted">
-                              {formatTimestampIST(item.at)}
-                            </span>
-                          </td>
+            <strong>{program.percent}%</strong>
 
-                        </tr>
-                      ))}
-                    </tbody>
+            <span className="program-count">({program.count})</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
-                  </table>
-                </div>
+export default function Dashboard() {
+  return (
+    <div className="dashboard-page">
 
-              </DataState>
+      {/* Dashboard heading
+      <div className="dashboard-heading">
+        <div>
+          <h2>Admin Dashboard</h2>
+          <p>
+            Overview of OJT portal activities, users, and placements.
+          </p>
+        </div>
+      </div> }
 
-            </Card>
+      {/* Statistics cards */}
+      <section className="dashboard-stats">
+        {statistics.map((item) => {
+          const Icon = item.icon;
 
-            {/* Quick Actions */}
-            <Card title="Quick Actions">
-
-              <div className="space-y-3">
-
-                {/* Manage Users */}
-                <Link
-                  to={PATHS.ADMIN.USERS}
-                  className="flex min-h-control items-center justify-between gap-3 rounded-md border border-line bg-surface-alt p-3 no-underline hover:border-primary hover:no-underline"
-                >
-                  <div className="flex items-center gap-3">
-
-                    <span className="grid h-10 w-10 place-items-center rounded-md bg-tint-blue-chip text-tint-blue-icon">
-                      <ShieldCheck size={20} />
-                    </span>
-
-                    <span className="text-sm font-semibold text-heading">
-                      Manage Users
-                    </span>
-
-                  </div>
-
-                  <ArrowRight size={18} className="text-muted" />
-                </Link>
-
-                {/* System Settings */}
-                <Link
-                  to={PATHS.ADMIN.SETTINGS}
-                  className="flex min-h-control items-center justify-between gap-3 rounded-md border border-line bg-surface-alt p-3 no-underline hover:border-primary hover:no-underline"
-                >
-                  <div className="flex items-center gap-3">
-
-                    <span className="grid h-10 w-10 place-items-center rounded-md bg-tint-purple-chip text-tint-purple-icon">
-                      <Settings size={20} />
-                    </span>
-
-                    <span className="text-sm font-semibold text-heading">
-                      System Settings
-                    </span>
-
-                  </div>
-
-                  <ArrowRight size={18} className="text-muted" />
-                </Link>
-
-                {/* Audit Log */}
-                <Link
-                  to={PATHS.ADMIN.AUDIT_LOG}
-                  className="flex min-h-control items-center justify-between gap-3 rounded-md border border-line bg-surface-alt p-3 no-underline hover:border-primary hover:no-underline"
-                >
-                  <div className="flex items-center gap-3">
-
-                    <span className="grid h-10 w-10 place-items-center rounded-md bg-tint-green-chip text-tint-green-icon">
-                      <ClipboardList size={20} />
-                    </span>
-
-                    <span className="text-sm font-semibold text-heading">
-                      Audit Log
-                    </span>
-
-                  </div>
-
-                  <ArrowRight size={18} className="text-muted" />
-                </Link>
-
+          return (
+            <Link
+              to={item.link}
+              className={`dashboard-stat-card stat-${item.color}`}
+              key={item.title}
+            >
+              <div className="stat-icon-box">
+                <Icon size={31} strokeWidth={2} />
               </div>
 
-            </Card>
+              <div className="stat-information">
+                <span className="stat-title">{item.title}</span>
+                <strong className="stat-value">{item.value}</strong>
 
+                <div className="stat-growth">
+                  <TrendingUp size={15} />
+                  <strong>{item.growth}</strong>
+                </div>
+
+                <span className="stat-description">
+                  {item.description}
+                </span>
+              </div>
+            </Link>
+          );
+        })}
+      </section>
+
+      {/* Charts */}
+      <section className="dashboard-charts">
+
+        <div className="dashboard-panel trend-panel">
+          <div className="dashboard-panel-heading">
+            <h3>
+              <TrendingUp size={21} />
+              OJT Placements Trend
+            </h3>
+
+            <span className="dashboard-range-label">
+              <CalendarDays size={15} />
+              Last 6 Months
+            </span>
           </div>
 
-        </>
-      </DataState>
+          <PlacementTrendChart />
+        </div>
+
+        <div className="dashboard-panel program-panel">
+          <div className="dashboard-panel-heading">
+            <h3>
+              <BriefcaseBusiness size={21} />
+              Placements by Program
+            </h3>
+          </div>
+
+          <ProgramDonutChart />
+        </div>
+
+      </section>
+
+      {/* Recent Activity and Quick Actions */}
+      <section className="dashboard-bottom">
+
+        {/* Recent Activity */}
+        <div className="dashboard-panel recent-panel">
+          <div className="dashboard-panel-heading">
+            <h3>
+              <Clock3 size={21} />
+              Recent Activity
+            </h3>
+
+            <Link
+              to={PATHS.ADMIN.AUDIT_LOG}
+              className="dashboard-view-all"
+            >
+              View All
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+
+          <div className="activity-table-wrap">
+            <table className="activity-table">
+              <thead>
+                <tr>
+                  <th>Activity</th>
+                  <th>User</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {activities.map((activity) => {
+                  const Icon = activity.icon;
+
+                  return (
+                    <tr key={activity.title}>
+                      <td>
+                        <div className="activity-title-cell">
+                          <span className={`activity-icon activity-${activity.color}`}>
+                            <Icon size={17} />
+                          </span>
+
+                          <strong>{activity.title}</strong>
+                        </div>
+                      </td>
+
+                      <td>{activity.user}</td>
+
+                      <td className="activity-time">{activity.time}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="dashboard-panel quick-panel">
+          <div className="dashboard-panel-heading">
+            <h3>
+              <TrendingUp size={21} />
+              Quick Actions
+            </h3>
+          </div>
+
+          <div className="quick-actions-grid">
+
+            <Link to={PATHS.ADMIN.USERS} className="quick-action quick-blue">
+              <span>
+                <UserRoundPlus size={29} />
+              </span>
+              <strong>Add User</strong>
+            </Link>
+
+            <Link to={PATHS.ADMIN.USERS} className="quick-action quick-purple">
+              <span>
+                <Building2 size={29} />
+              </span>
+              <strong>Add Company</strong>
+            </Link>
+
+            <Link to={PATHS.ADMIN.EXPORT_DATA} className="quick-action quick-green">
+              <span>
+                <Upload size={29} />
+              </span>
+              <strong>Export Data</strong>
+            </Link>
+
+            <Link to={PATHS.ADMIN.SETTINGS} className="quick-action quick-yellow">
+              <span>
+                <Settings size={29} />
+              </span>
+              <strong>System Settings</strong>
+            </Link>
+
+          </div>
+        </div>
+
+      </section>
+
+      {/* <p className="dashboard-demo-note">
+        Dashboard currently displays sample data for layout development.
+      </p> */}
 
     </div>
   );

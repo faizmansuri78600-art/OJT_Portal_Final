@@ -9,32 +9,53 @@ import { Loader, ErrorState } from "../../components/common";
 import { formatDateIST } from "../../utils/formatDate.js";
 import campus from "../../assets/login-campus.jpg";
 
-// OWNER: Junaid
-// Route: /   Layout of design-system/reference (hero, overview, OJT journey, news, partners).
-// Hero text and image, news and partners come from the API (P2, P3, P7). The overview cards and journey steps below are fixed UI labels of the portal, like menu names.
-// Full class names (Tailwind cannot build class names from variables)
-const TONES = {
-  blue: "bg-tint-blue-chip text-tint-blue-icon",
-  purple: "bg-tint-purple-chip text-tint-purple-icon",
-  green: "bg-tint-green-chip text-tint-green-icon",
-  pink: "bg-tint-pink-chip text-tint-pink-icon",
-};
+import {
+  GraduationCap,
+  Building2,
+  Users,
+  ClipboardCheck,
+  BookOpen,
+  Award,
+} from "lucide-react";
+
+// OJT Portal Overview Cards
 const OVERVIEW = [
-  { icon: Briefcase, tone: TONES.blue, title: "OJT Opportunities", text: "Browse and discover company opportunities." },
-  { icon: FileText, tone: TONES.purple, title: "Applications", text: "Apply for suitable OJT opportunities." },
-  { icon: CalendarCheck, tone: TONES.green, title: "Digital Attendance", text: "Track and maintain your training hours." },
-  { icon: BookOpen, tone: TONES.blue, title: "Weekly Diary", text: "Submit weekly progress and learnings." },
-  { icon: Award, tone: TONES.pink, title: "Evaluation & Certification", text: "Get evaluated (100 marks) and receive your certificate." },
-  { icon: BarChart3, tone: TONES.blue, title: "Reports", text: "Track progress and view evaluation reports." },
-];
-const JOURNEY = [
-  { icon: UserPlus, title: "Register", text: "Create your account on the portal." },
-  { icon: LogIn, title: "Login", text: "A single login for students, companies, mentors, coordinators and admin." },
-  { icon: Search, title: "Explore", text: "Find or post suitable OJT opportunities." },
-  { icon: Pencil, title: "Apply", text: "Submit your application." },
-  { icon: Users, title: "Mentor", text: "Get a faculty mentor assigned by the college." },
-  { icon: Star, title: "Evaluate", text: "Performance evaluation (100 marks)." },
-  { icon: FileCheck, title: "Get Certificate", text: "Receive your OJT certificate after completion." },
+  {
+    icon: GraduationCap,
+    tone: "bg-blue-100 text-blue-600",
+    title: "Student Management",
+    text: "Students can register, manage their profiles and explore available OJT opportunities.",
+  },
+  {
+    icon: Building2,
+    tone: "bg-green-100 text-green-600",
+    title: "Company Management",
+    text: "Companies can register, post opportunities and manage student applications.",
+  },
+  {
+    icon: Users,
+    tone: "bg-purple-100 text-purple-600",
+    title: "Mentor Support",
+    text: "Mentors guide students, review their progress and provide feedback.",
+  },
+  {
+    icon: ClipboardCheck,
+    tone: "bg-orange-100 text-orange-600",
+    title: "Attendance Tracking",
+    text: "Track student attendance and monitor completed OJT working hours.",
+  },
+  {
+    icon: BookOpen,
+    tone: "bg-pink-100 text-pink-600",
+    title: "Weekly Reports",
+    text: "Students can submit weekly diaries and reports about their OJT activities.",
+  },
+  {
+    icon: Award,
+    tone: "bg-yellow-100 text-yellow-600",
+    title: "Certificates",
+    text: "Manage student evaluations and OJT completion certificates.",
+  },
 ];
 
 // Fixed portal names (design-system content rules). One login, five portals.
@@ -114,6 +135,7 @@ function Hero() {
   );
 }
 
+// Overview Component
 function Overview() {
   return (
     <section className="container-page relative z-10 -mt-14">
@@ -178,47 +200,17 @@ function Journey() {
   );
 }
 
-function LatestNews() {
-  const { data, loading, error, reload } = usePublicContent(() => listPublicNews({ limit: 3 }), []);
-  return (
-    <section className="container-page py-10">
-      <SectionTitle action={<Link to={PATHS.PUBLIC.NEWS} className="inline-flex items-center gap-1 text-sm font-semibold text-link">View all <ArrowRight size={16} aria-hidden="true" /></Link>}>Latest News & Events</SectionTitle>
-      {loading && <Loader />}
-      {error && <ErrorState message={error} onRetry={reload} />}
-      {data && !data.items.length && <p className="text-muted">No news published yet.</p>}
-      {data && data.items.length > 0 && (
-        <div className="grid gap-5 md:grid-cols-3">
-          {data.items.map((n) => (
-            <Link key={n._id} to={newsDetailPath(n._id)} className="card card-hover flex gap-4 no-underline hover:no-underline">
-              {n.coverUrl
-                ? <img src={assetUrl(n.coverUrl)} alt="" className="h-20 w-24 flex-none rounded-md object-cover" />
-                : <span className="grid h-20 w-24 flex-none place-items-center rounded-md bg-tint-blue-chip text-tint-blue-icon"><Newspaper size={28} aria-hidden="true" /></span>}
-              <span className="min-w-0">
-                <span className="block text-sm font-bold text-heading">{n.title}</span>
-                <span className="mt-1 block text-caption text-muted">{formatDateIST(n.publishedOn)}</span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      )}
-    </section>
-  );
-}
+            <div>
+              <h3 className="mb-2 mt-0 text-base font-bold text-heading">
+                {title}
+              </h3>
 
-function Partners() {
-  const { data } = usePublicContent(() => listPublicPartners(), []);
-  if (!data || !data.length) return null;
-  return (
-    <section className="container-page pb-10">
-      <SectionTitle>Our Partner Companies</SectionTitle>
-      <div className="flex flex-wrap gap-4">
-        {data.map((p) => {
-          const inner = <>{p.logoUrl && <img src={assetUrl(p.logoUrl)} alt="" className="h-8 w-auto" />}<span className="text-sm font-semibold text-heading">{p.name}</span></>;
-          const cls = "card flex items-center gap-3 py-3 no-underline hover:no-underline";
-          return p.website
-            ? <a key={p._id} href={p.website} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>
-            : <span key={p._id} className={cls}>{inner}</span>;
-        })}
+              <p className="m-0 text-sm text-body">
+                {text}
+              </p>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );

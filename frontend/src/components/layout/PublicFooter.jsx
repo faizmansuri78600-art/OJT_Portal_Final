@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import Logo from "./Logo.jsx";
 import { PATHS } from "../../routes/paths.js";
@@ -13,26 +14,35 @@ const Linkedin = svg(<><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-
 const Youtube = svg(<><path d="M2.5 17a24.1 24.1 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.1 24.1 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17" /><path d="m10 15 5-3-5-3z" /></>);
 
 const SOCIAL = [
-  { key: "facebook", label: "Facebook", icon: Facebook },
-  { key: "instagram", label: "Instagram", icon: Instagram },
-  { key: "linkedin", label: "LinkedIn", icon: Linkedin },
-  { key: "youtube", label: "YouTube", icon: Youtube },
+  { key: "facebook", label: "Facebook", symbol: "f" },
+  { key: "instagram", label: "Instagram", symbol: "◎" },
+  { key: "linkedin", label: "LinkedIn", symbol: "in" },
+  { key: "youtube", label: "YouTube", symbol: "▶" },
 ];
 
 const col = "m-0 flex list-none flex-col gap-2 p-0 text-sm";
 const lnk = "text-on-dark no-underline hover:text-white hover:underline";
 
-// Navy gradient footer, 4 columns, same on every public and auth page (also in dark mode).
 export default function PublicFooter({ site }) {
   const social = SOCIAL.filter((s) => site?.socialLinks?.[s.key]);
+
   return (
     <footer className="footer-band">
       <div className="container-page grid gap-8 py-8 sm:grid-cols-2 lg:grid-cols-4">
+
         <div>
           <Logo />
-          <p className="mb-0 mt-3 text-sm">{site?.collegeName || "Abeda Inamdar Senior College"}<br />Department of BCA Science</p>
-          {site?.footerText && <p className="mb-0 mt-2 text-sm">{site.footerText}</p>}
+          <p className="mb-0 mt-3 text-sm">
+            {site?.collegeName || "Abeda Inamdar Senior College"}
+            <br />
+            Department of BCA Science
+          </p>
+
+          {site?.footerText && (
+            <p className="mb-0 mt-2 text-sm">{site.footerText}</p>
+          )}
         </div>
+
         <div>
           <h4 className="mb-3 text-white">Quick Links</h4>
           <ul className={col}>
@@ -42,6 +52,7 @@ export default function PublicFooter({ site }) {
             <li><Link className={lnk} to={PATHS.PUBLIC.CONTACT}>Contact</Link></li>
           </ul>
         </div>
+
         <div>
           <h4 className="mb-3 text-white">OJT Resources</h4>
           <ul className={col}>
@@ -51,21 +62,37 @@ export default function PublicFooter({ site }) {
             <li><Link className={lnk} to={PATHS.AUTH.REGISTER}>Register</Link></li>
           </ul>
         </div>
+
         <div>
           <h4 className="mb-3 text-white">Follow Us</h4>
+
           {social.length > 0 ? (
             <div className="flex gap-3">
-              {social.map(({ key, label, icon: Icon }) => (
-                <a key={key} href={site.socialLinks[key]} target="_blank" rel="noopener noreferrer" aria-label={label} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 hover:no-underline">
-                  <Icon size={18} aria-hidden="true" />
+              {social.map(({ key, label, symbol }) => (
+                <a
+                  key={key}
+                  href={site.socialLinks[key]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  title={label}
+                  className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 hover:no-underline"
+                >
+                  <span className="text-lg font-bold" aria-hidden="true">
+                    {symbol}
+                  </span>
                 </a>
               ))}
             </div>
           ) : (
-            <p className="m-0 text-sm">Stay updated on the News page.</p>
+            <p className="m-0 text-sm">
+              Stay updated on the News page.
+            </p>
           )}
         </div>
+
       </div>
+
       <div className="border-t border-white/10 py-3 text-center text-caption font-medium">
         &copy; {new Date().getFullYear()} AISC OJT Portal. All rights reserved.
       </div>
