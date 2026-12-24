@@ -1,7 +1,6 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Eye } from "lucide-react";
+import { CheckCircle2, Clock, Eye, FileText, Inbox } from "lucide-react";
 
 import {
   Button,
@@ -10,6 +9,7 @@ import {
   FilterBar,
   PageHeader,
   Select,
+  StatCard,
 } from "../../components/common";
 
 import { APPLICATION_STATUS_OPTIONS } from "../../components/company/companyHelpers.js";
@@ -19,6 +19,13 @@ import * as companyService from "../../services/companyService.js";
 import { asItems, idOf } from "../../utils/data.js";
 
 // OWNER: Hafsa | Route: /company/applications
+
+const STAT_CARDS = [
+  { label: "Total applications", status: "", tone: "blue", icon: FileText },
+  { label: "New applications", status: "Applied", tone: "purple", icon: Inbox },
+  { label: "Under review", status: "Under Review", tone: "pink", icon: Clock },
+  { label: "Selected", status: "Selected", tone: "green", icon: CheckCircle2 },
+];
 
 export default function Applications() {
   const navigate = useNavigate();
@@ -61,6 +68,24 @@ export default function Applications() {
         limit,
       }),
     [opportunityId, status, page]
+  );
+
+  // Stat card counts from the same backend API (only "total" is needed)
+  const { data: counts } = useFetch(
+    () =>
+      Promise.all(
+        STAT_CARDS.map((card) =>
+          companyService
+            .listApplications({
+              ...(opportunityId ? { opportunityId } : {}),
+              ...(card.status ? { status: card.status } : {}),
+              page: 1,
+              limit: 1,
+            })
+            .then((result) => result.total)
+        )
+      ),
+    [opportunityId]
   );
 
   // Handle opportunity filter
@@ -188,6 +213,19 @@ export default function Applications() {
         title="Applications"
         subtitle="Students who applied to your opportunities."
       />
+
+      {/* Stat cards */}
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {STAT_CARDS.map((card, index) => (
+          <StatCard
+            key={card.label}
+            label={card.label}
+            value={counts?.[index]}
+            icon={card.icon}
+            tone={card.tone}
+          />
+        ))}
+      </div>
 
       {/* Applications table */}
       <Card>
