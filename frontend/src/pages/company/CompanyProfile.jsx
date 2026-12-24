@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { CertificateFormat, ProofUpload } from "../../components/company/CompanyDocuments.jsx";
 import { Building2, Eye, FileText, Link2, Lock, Save, Upload } from "lucide-react";
 import { AlertBanner, Button, Card, Field, IconButton, Input, PageHeader, StatusBadge, Textarea, useToast } from "../../components/common";
 import { useCompany } from "../../components/company/CompanyGate.jsx";
@@ -169,6 +170,11 @@ function ProfileForm({ company, status, refresh }) {
             </div>
             <IconButton icon={Eye} label="View proof document" disabled={!company?.proofUrl} onClick={viewProof} />
           </div>
+          {(!approved || !company?.proofUrl) && <ProofUpload onDone={refresh} />}
+        </Card>
+
+        <Card title="Certificate Format">
+          <CertificateFormat company={company} disabled={!approved} onDone={refresh} />
         </Card>
       </div>
     </div>

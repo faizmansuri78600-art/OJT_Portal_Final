@@ -8,7 +8,7 @@ const ApiError = require("../utils/ApiError");
 const certificateService = require("./certificate.service");
 
 const UPLOAD_ROOT = path.resolve(process.cwd(), "uploads");
-const FOLDERS = ["resumes", "proofs", "logos", "reports", "diary", "certificates"];
+const FOLDERS = ["resumes", "proofs", "logos", "reports", "diary", "certificates", "templates"];
 const MIME = {
   ".pdf": "application/pdf", ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
@@ -44,7 +44,7 @@ async function checkResume(ctx, name) {
 }
 
 async function checkCompanyFile(ctx, folder, name) {
-  const field = folder === "proofs" ? "proofUrl" : "logoUrl";
+  const field = { proofs: "proofUrl", logos: "logoUrl", templates: "certificateTemplateUrl" }[folder];
   const company = await Company.findOne({ [field]: storedPath(folder, name) }).lean();
   if (!company) throw notFound();
   if (isStaff(ctx)) return;
@@ -75,7 +75,7 @@ async function resolve(ctx, folder, name) {
   }
 
   if (folder === "resumes") await checkResume(ctx, name);
-  else if (folder === "proofs" || folder === "logos") await checkCompanyFile(ctx, folder, name);
+  else if (["proofs", "logos", "templates"].includes(folder)) await checkCompanyFile(ctx, folder, name);
   else if (folder === "reports") await checkPlacementFile(ctx, FinalReport, "fileUrl", name, folder);
   else await checkPlacementFile(ctx, WeeklyReport, "attachmentUrl", name, folder);
 

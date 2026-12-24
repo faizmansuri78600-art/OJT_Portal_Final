@@ -21,7 +21,7 @@ import usePagination from "../../hooks/usePagination.js";
 import { PATHS } from "../../routes/paths.js";
 import { getErrorMessage } from "../../services/api.js";
 import * as companyService from "../../services/companyService.js";
-import { saveBlob } from "../../services/fileService.js";
+import { openPrivateFile, saveBlob } from "../../services/fileService.js";
 import * as studentActivityService from "../../services/studentActivityService.js";
 import { asItems, idOf } from "../../utils/data.js";
 
@@ -129,9 +129,12 @@ export default function Certificates() {
       render: (r) => {
         if (r.certificateId) {
           return (
+            <div className="flex gap-2">
+            <Button size="sm" variant="secondary" onClick={() => openPrivateFile("certificates", `${r.certificateId}.pdf`).catch((e) => toast.error(getErrorMessage(e)))}>View</Button>
             <Button size="sm" variant="secondary" icon={Download} className="w-40" loading={downloadingId === r.certificateId} onClick={() => download(r.certificateId)}>
               Download
             </Button>
+            </div>
           );
         }
         const reason = blockedReason(r);

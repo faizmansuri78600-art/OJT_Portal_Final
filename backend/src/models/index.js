@@ -40,6 +40,8 @@ module.exports = {
     rejectReason: { type: String, default: null },
     approvedOn: { type: Date, default: null },
     logoUrl: String, proofUrl: String,
+    certificateTemplateUrl: { type: String, default: null },
+    certificateLayout: { nameY: Number, detailsY: Number, footerY: Number, color: String },
     companyType: String, industry: String, companySize: String, registrationNumber: String,
   }),
   CompanyCoordinator: make("CompanyCoordinator", "companycoordinators", {

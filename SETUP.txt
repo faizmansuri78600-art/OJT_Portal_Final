@@ -1,0 +1,4 @@
+1. Is zip ke andar ki files apne project root (OJT_Portal_Final-main) mein paste karo -> Replace.
+2. cd backend && npm install        (naya package: pdf-lib)
+3. Demo data ke missing PDFs:  node scripts/make-sample-files.js
+4. Backend aur frontend dono restart karo.

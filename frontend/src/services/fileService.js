@@ -6,8 +6,22 @@ import api from "./api.js";
 export const fetchPrivateFile = (folder, name) => api.get(`/files/${folder}/${name}`, { responseType: "blob" }).then((r) => r.data);
 
 export async function openPrivateFile(folder, name) {
-  const blob = await fetchPrivateFile(folder, name);
-  window.open(URL.createObjectURL(blob), "_blank", "noopener");
+  // The tab is opened BEFORE the download, otherwise the browser's popup blocker silently blocks it.
+  const tab = window.open("", "_blank");
+  if (tab) tab.opener = null;
+  try {
+    const blob = await fetchPrivateFile(folder, name);
+    const url = URL.createObjectURL(blob);
+    if (tab) tab.location.href = url;
+    else saveBlob(blob, name); // popups fully blocked: download instead
+  } catch (err) {
+    tab?.close();
+    // with responseType "blob" the server's error JSON is also a Blob: turn it back into JSON
+    if (err?.response?.data instanceof Blob) {
+      try { err.response.data = JSON.parse(await err.response.data.text()); } catch { /* keep as is */ }
+    }
+    throw err;
+  }
 }
 
 export function saveBlob(blob, fileName) {

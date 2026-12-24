@@ -13,6 +13,7 @@ router.use("/", require("./website-content.routes"));
 router.use("/", require("./public.routes"));
 router.use("/", require("./student.routes"));
 router.use("/", require("./student-activity.routes"));
+router.use("/", require("./company-documents.routes"));
 router.use("/", require("./company.routes"));
 router.use("/", require("./coordinator.routes"));
 router.use("/", require("./mentor.routes"));
