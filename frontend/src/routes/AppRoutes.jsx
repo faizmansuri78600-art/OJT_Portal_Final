@@ -159,6 +159,7 @@ export default function AppRoutes() {
 
       {/* AUTHENTICATION */}
       <Route path="/login" element={<AuthLogin />} />
+      <Route path="/register" element={<AuthRegister />} />{/* full-screen page, no navbar / footer */}
 
       <Route element={<AuthLayout />}>
 
@@ -166,12 +167,6 @@ export default function AppRoutes() {
         <Route
           path="/login"
           element={<AuthLogin />}
-        />
-
-        {/* Register */}
-        <Route
-          path="/register"
-          element={<AuthRegister />}
         />
 
         {/* Verify Email */}
