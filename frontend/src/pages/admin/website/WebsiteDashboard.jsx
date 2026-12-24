@@ -1,361 +1,108 @@
-
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  FileText,
-  Newspaper,
-  CircleHelp,
-  Image,
-  Handshake,
-  Mail,
-  Clock,
-  ExternalLink,
-  Eye,
-  UserRound,
-  PlusCircle,
-  Pencil,
-  Upload,
-  Trash2,
-  FileCheck2,
-  ArrowRight,
-} from "lucide-react";
-
-import { PATHS } from "../../../routes/paths.js";
-import { getWebsiteDashboard } from "../../../services/websiteService.js";
+import { FileText, Newspaper, CircleHelp, Image as ImageIcon, Users, Mail, Clock, ArrowRight, ExternalLink, Eye } from "lucide-react";
+import { Card, DataState, DataTable, Modal, PageHeader, Button } from "../../../components/common";
 import useFetch from "../../../hooks/useFetch.js";
-import DataState from "../../../components/common/DataState.jsx";
+import { getWebsiteDashboard } from "../../../services/websiteService.js";
 import { formatTimestampIST } from "../../../utils/formatDate.js";
+import { PATHS } from "../../../routes/paths.js";
 
-// Format audit action for display
-function formatAction(action = "") {
-  const value = action.split(".").pop() || action;
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
+const W = PATHS.ADMIN.WEBSITE;
+// data key, card label, icon, colour, route, quick action
+const TYPES = [
+  ["pages", "Pages", FileText, "text-link", W.PAGES, "Manage Pages"],
+  ["news", "News", Newspaper, "text-success-text", W.NEWS, "Manage News"],
+  ["faqs", "FAQs", CircleHelp, "text-info-text", W.FAQS, "Manage FAQs"],
+  ["stories", "Stories", ImageIcon, "text-warning-text", W.STORIES, "Manage Stories"],
+  ["partners", "Partners", Users, "text-danger-text", W.PARTNERS, "Manage Partners"],
+];
+// audit action is "website.<type>.<verb>"
+const ENTITY = { page: "Page", news: "News", faq: "FAQ", story: "Story", partner: "Partner", media: "Media", message: "Message", site: "Site settings" };
+const VERBS = {
+  create: ["Created", "badge-success"], update: ["Updated", "badge-info"], publish: ["Published", "badge-success"],
+  archive: ["Archived", "badge-neutral"], delete: ["Deleted", "badge-danger"], upload: ["Uploaded", "badge-success"],
+  read: ["Read", "badge-neutral"], rollback: ["Rolled back", "badge-warning"], save: ["Saved as Draft", "badge-warning"],
+};
 
-// Action badge styling
-function getActionClass(action = "") {
-  const value = action.toLowerCase();
-
-  if (value.includes("create")) return "action-created";
-  if (value.includes("update")) return "action-updated";
-  if (value.includes("publish")) return "action-published";
-  if (value.includes("draft")) return "action-draft";
-  if (value.includes("delete")) return "action-deleted";
-
-  return "action-updated";
-}
-
-// Action icon
-function ActionIcon({ action = "" }) {
-  const value = action.toLowerCase();
-
-  if (value.includes("create")) return <PlusCircle size={14} />;
-  if (value.includes("publish")) return <Upload size={14} />;
-  if (value.includes("delete")) return <Trash2 size={14} />;
-  if (value.includes("draft")) return <FileCheck2 size={14} />;
-
-  return <Pencil size={14} />;
-}
+const typeOf = (row) => row.action.split(".")[1];
+const itemName = (row) => {
+  const d = row.after || row.before || {};
+  return d.title || d.question || d.studentName || d.name || d.pageKey || d.subject || d.altText || d.collegeName || row.entityId;
+};
+const iconBox = (Icon, tone) => <span className={`inline-flex rounded-lg bg-surface-alt p-2 ${tone}`}><Icon size={22} aria-hidden="true" /></span>;
+const Count = ({ label, value }) => (
+  <div className="flex-1 text-center">
+    <p className="m-0 text-caption text-muted">{label}</p>
+    <p className="m-0 text-2xl font-bold text-heading">{value ?? "—"}</p>
+  </div>
+);
 
 export default function WebsiteDashboard() {
-  // Fetch dashboard data from existing backend API
-  const {
-    data,
-    loading,
-    error,
-    reload,
-  } = useFetch(() => getWebsiteDashboard());
-
-  // API response data
-  const pages = data?.pages || {};
-  const news = data?.news || {};
-  const faqs = data?.faqs || {};
-  const stories = data?.stories || {};
-  const partners = data?.partners || {};
-  const messages = data?.messages || {};
-
-  // Latest 10 website activity records
-  const activity = Array.isArray(data?.recentChanges)
-    ? data.recentChanges.slice(0, 10)
-    : [];
-
-  // Dashboard statistics
-  const stats = [
-    {
-      title: "Pages",
-      published: pages.published,
-      draft: pages.draftPending,
-      icon: FileText,
-      color: "blue",
-      link: PATHS.ADMIN.WEBSITE_PAGES,
-    },
-    {
-      title: "News",
-      published: news.Published,
-      draft: news.Draft,
-      icon: Newspaper,
-      color: "green",
-      link: PATHS.ADMIN.WEBSITE_NEWS,
-    },
-    {
-      title: "FAQs",
-      published: faqs.Published,
-      draft: faqs.Draft,
-      icon: CircleHelp,
-      color: "purple",
-      link: PATHS.ADMIN.WEBSITE_FAQS,
-    },
-    {
-      title: "Stories",
-      published: stories.Published,
-      draft: stories.Draft,
-      icon: Image,
-      color: "orange",
-      link: PATHS.ADMIN.WEBSITE_STORIES,
-    },
-    {
-      title: "Partners",
-      published: partners.Published,
-      draft: partners.Draft,
-      icon: Handshake,
-      color: "pink",
-      link: PATHS.ADMIN.WEBSITE_PARTNERS,
-    },
-  ];
-
-  // Quick action links
-  const quickActions = [
-    {
-      title: "Manage Pages",
-      icon: FileText,
-      color: "quick-blue",
-      link: PATHS.ADMIN.WEBSITE_PAGES,
-    },
-    {
-      title: "Manage News",
-      icon: Newspaper,
-      color: "quick-green",
-      link: PATHS.ADMIN.WEBSITE_NEWS,
-    },
-    {
-      title: "Manage FAQs",
-      icon: CircleHelp,
-      color: "quick-purple",
-      link: PATHS.ADMIN.WEBSITE_FAQS,
-    },
-    {
-      title: "Manage Stories",
-      icon: Image,
-      color: "quick-orange",
-      link: PATHS.ADMIN.WEBSITE_STORIES,
-    },
-    {
-      title: "Manage Partners",
-      icon: Handshake,
-      color: "quick-pink",
-      link: PATHS.ADMIN.WEBSITE_PARTNERS,
-    },
-    {
-      title: "Messages",
-      icon: Mail,
-      color: "quick-blue",
-      link: PATHS.ADMIN.WEBSITE_MESSAGES,
-    },
-  ];
+  const { data, loading, error, reload } = useFetch(() => getWebsiteDashboard(), []);
+  const [open, setOpen] = useState(null);
+  const rows = (data?.recentChanges || []).map((r, i) => ({ ...r, no: i + 1 }));
 
   return (
-    <div className="website-dashboard">
-      {/* PAGE HEADER */}
-      <div className="website-dashboard-header">
-        <h2>Website Dashboard</h2>
-        <p>Overview of website content and activity.</p>
-      </div>
-
-      {/* LOADING / ERROR / DASHBOARD */}
-      <DataState
-        loading={loading}
-        error={error}
-        onRetry={reload}
-      >
-        <>
-          {/* WEBSITE STATISTICS */}
-          <div className="website-dashboard-stats">
-            {stats.map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <Link
-                  to={item.link}
-                  className={`website-stat-card website-stat-${item.color}`}
-                  key={item.title}
-                >
-                  <div className="website-stat-top">
-                    <span className="website-stat-icon">
-                      <Icon size={23} />
-                    </span>
-
-                    <strong>{item.title}</strong>
-                  </div>
-
-                  <div className="website-stat-counts">
-                    <div>
-                      <span>Published</span>
-                      <strong>{item.published ?? 0}</strong>
-                    </div>
-
-                    <div>
-                      <span>Draft</span>
-                      <strong>{item.draft ?? 0}</strong>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-
-            {/* CONTACT MESSAGES */}
-            <Link
-              to={PATHS.ADMIN.WEBSITE_MESSAGES}
-              className="website-stat-card website-stat-blue"
-            >
-              <div className="website-stat-top">
-                <span className="website-stat-icon">
-                  <Mail size={23} />
-                </span>
-
-                <strong>Contact Messages</strong>
+    <>
+      <PageHeader title="Website Dashboard" subtitle="Overview of website content and activity." />
+      <DataState loading={loading} error={error} onRetry={reload} empty={!data}>
+        <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+          {TYPES.map(([key, label, Icon, tone]) => (
+            <Card key={key}>
+              <div className="mb-3 flex items-center gap-3">{iconBox(Icon, tone)}<strong className="text-heading">{label}</strong></div>
+              <div className="flex divide-x divide-line">
+                <Count label="Published" value={data?.[key]?.published ?? data?.[key]?.Published} />
+                <Count label="Draft" value={data?.[key]?.draftPending ?? data?.[key]?.Draft} />
               </div>
+            </Card>
+          ))}
+          <Card>
+            <div className="mb-3 flex items-center gap-3">{iconBox(Mail, "text-link")}<strong className="text-heading">Contact Messages</strong></div>
+            <Count label="Unread" value={data?.messages?.new} />
+          </Card>
+        </div>
 
-              <div className="website-message-count">
-                <span>Unread</span>
-                <strong>{messages.new ?? 0}</strong>
-              </div>
-            </Link>
-          </div>
-
-          {/* QUICK ACTIONS */}
-          <section className="website-quick-panel">
-            <h3>Quick Actions</h3>
-
-            <div className="website-quick-actions">
-              {quickActions.map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <Link
-                    key={item.title}
-                    to={item.link}
-                    className={`website-quick-action ${item.color}`}
-                  >
-                    <Icon size={17} />
-                    <span>{item.title}</span>
-                    <ArrowRight size={14} />
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* RECENT WEBSITE ACTIVITY */}
-          <section className="website-activity-panel">
-            <div className="website-activity-heading">
-              <div className="website-activity-title">
-                <span className="website-activity-clock">
-                  <Clock size={25} />
-                </span>
-
-                <div>
-                  <h3>Recent Website Activity</h3>
-                  <p>Latest 10 actions on website content.</p>
-                </div>
-              </div>
-
-              <Link
-                to={PATHS.ADMIN.AUDIT_LOG}
-                className="website-view-activity"
-              >
-                <ExternalLink size={16} />
-                View All Activity
+        <Card title="Quick Actions" className="mb-4">
+          <div className="flex flex-wrap gap-3">
+            {[...TYPES, ["messages", "", Mail, "text-link", W.MESSAGES, "View Messages"]].map(([key, , Icon, tone, to, text]) => (
+              <Link key={key} to={to} className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-heading">
+                <Icon size={18} className={tone} aria-hidden="true" /> {text} <ArrowRight size={16} aria-hidden="true" />
               </Link>
+            ))}
+          </div>
+        </Card>
+
+        <Card>
+          <div className="mb-3 flex flex-wrap items-center gap-3">
+            {iconBox(Clock, "text-link")}
+            <div className="flex-1">
+              <h2 className="m-0 text-lg font-bold text-heading">Recent Website Activity</h2>
+              <p className="m-0 text-sm text-muted">Latest 10 actions on website content.</p>
             </div>
-
-            {/* ACTIVITY TABLE */}
-            <div className="website-activity-scroll">
-              <table className="website-activity-table">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Timestamp (IST)</th>
-                    <th>Actor</th>
-                    <th>Action</th>
-                    <th>Content Type</th>
-                    <th>Item</th>
-                    <th>View</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {activity.length > 0 ? (
-                    activity.map((row, index) => (
-                      <tr key={row._id || row.id || index}>
-                        <td>{index + 1}</td>
-
-                        <td>
-                          {row.at
-                            ? formatTimestampIST(row.at)
-                            : "—"}
-                        </td>
-
-                        <td>
-                          <span className="website-activity-actor">
-                            <UserRound size={15} />
-                            {row.actorUserId || "—"}
-                          </span>
-                        </td>
-
-                        <td>
-                          <span
-                            className={`website-action-badge ${getActionClass(
-                              row.action || ""
-                            )}`}
-                          >
-                            <ActionIcon action={row.action || ""} />
-                            {formatAction(row.action || "")}
-                          </span>
-                        </td>
-
-                        <td>
-                          <span className="website-entity-name">
-                            <FileText size={15} />
-                            {row.entity || "—"}
-                          </span>
-                        </td>
-
-                        <td>{row.entityId || "—"}</td>
-
-                        <td>
-                          <Link
-                            to={PATHS.ADMIN.AUDIT_LOG}
-                            className="website-activity-view"
-                            title="View audit log"
-                            aria-label={`View activity ${index + 1}`}
-                          >
-                            <Eye size={17} />
-                          </Link>
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan="7" className="text-center">
-                        No recent website activity available.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </>
+            <Link to={PATHS.ADMIN.AUDIT_LOG} className="inline-flex items-center gap-2 text-sm font-semibold text-link"><ExternalLink size={16} /> View All Activity</Link>
+          </div>
+          <DataTable rows={rows} rowKey="_id" emptyTitle="No website activity yet" columns={[
+            { key: "no", header: "#" },
+            { key: "at", header: "Timestamp (IST)", render: (r) => formatTimestampIST(r.at) },
+            { key: "actorUserId", header: "Actor" },
+            { key: "action", header: "Action", render: (r) => { const [text, tone] = VERBS[r.action.split(".")[2]] || [r.action.split(".")[2], "badge-neutral"]; return <span className={`badge ${tone}`}>{text}</span>; } },
+            { key: "type", header: "Content Type", render: (r) => ENTITY[typeOf(r)] || typeOf(r) },
+            { key: "item", header: "Item", render: itemName },
+            { key: "view", header: "", render: (r) => <Button size="sm" variant="secondary" icon={Eye} aria-label={`View ${itemName(r)}`} onClick={() => setOpen(r)} /> },
+          ]} />
+        </Card>
       </DataState>
-    </div>
+
+      {open && (
+        <Modal open wide title={`${ENTITY[typeOf(open)] || typeOf(open)}: ${itemName(open)}`} onClose={() => setOpen(null)}>
+          {["before", "after"].map((k) => (
+            <div key={k}>
+              <h3 className="text-heading">{k === "before" ? "Before" : "After"}</h3>
+              <pre className="overflow-auto whitespace-pre-wrap text-sm text-body">{open[k] ? JSON.stringify(open[k], null, 2) : "—"}</pre>
+            </div>
+          ))}
+        </Modal>
+      )}
+    </>
   );
 }

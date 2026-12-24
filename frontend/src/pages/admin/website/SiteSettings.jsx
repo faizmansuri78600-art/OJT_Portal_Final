@@ -1,87 +1,120 @@
 import { useEffect, useState } from "react";
-import usePublicContent from "../../../hooks/usePublicContent.js";
-import { getSiteSettings, updateSiteSettings, listMedia } from "../../../services/websiteService.js";
-import { errorMessage } from "../../../utils/apiError.js";
-import { formatTimestampIST } from "../../../utils/formatDate.js";
-import Loader from "../../../components/common/Loader.jsx";
-import ErrorState from "../../../components/common/ErrorState.jsx";
-import Notice from "../../../components/common/Notice.jsx";
-import MediaPicker from "../../../components/common/MediaPicker.jsx";
+import { Landmark, Tag, Image as ImageIcon, MapPin, Phone, Mail, FileText, Share2, ThumbsUp, Camera, Briefcase, Play, Info, Save, UploadCloud } from "lucide-react";
+import { Button, Card, DataState, Input, Textarea, PageHeader, useToast } from "../../../components/common";
+import useFetch from "../../../hooks/useFetch.js";
+import { getErrorMessage, assetUrl } from "../../../services/api.js";
+import { getSiteSettings, updateSiteSettings, listMedia, uploadMedia } from "../../../services/websiteService.js";
+import { asItems, idOf } from "../../../utils/data.js";
 
-// OWNER: Faizan
-// Route: /admin/website/site   W2, W3: college name, tagline, logo, address, phone, email, map link, social links, footer text.
-const TEXT_FIELDS = [
-  ["collegeName", "College name", 150], ["tagline", "Tagline", 200], ["address", "Address", 300],
-  ["phone", "Phone", 30], ["email", "Email", 120], ["mapUrl", "Map link (https://...)", 300], ["footerText", "Footer text", 300],
-];
-const SOCIAL = ["facebook", "instagram", "linkedin", "youtube"];
+const FIELDS = ["collegeName", "tagline", "address", "phone", "email", "mapUrl", "footerText"];
+const SOCIAL = [["facebook", "Facebook", ThumbsUp], ["instagram", "Instagram", Camera], ["linkedin", "LinkedIn", Briefcase], ["youtube", "YouTube", Play]];
+const MAX = 2 * 1024 * 1024; // backend limit
 
 const toForm = (s) => ({
-  collegeName: s.collegeName || "", tagline: s.tagline || "", address: s.address || "", phone: s.phone || "",
-  email: s.email || "", mapUrl: s.mapUrl || "", footerText: s.footerText || "", logoMediaId: s.logoMediaId || null,
-  socialLinks: Object.fromEntries(SOCIAL.map((k) => [k, (s.socialLinks && s.socialLinks[k]) || ""])),
+  ...Object.fromEntries(FIELDS.map((k) => [k, s?.[k] || ""])),
+  logoMediaId: s?.logoMediaId || null,
+  socialLinks: Object.fromEntries(SOCIAL.map(([k]) => [k, s?.socialLinks?.[k] || ""])),
 });
 
+function Row({ icon: Icon, children }) {
+  return (
+    <div className="flex items-start gap-3">
+      <span className="mt-1 inline-flex rounded-lg bg-surface-alt p-3 text-link"><Icon size={22} aria-hidden="true" /></span>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
 export default function SiteSettings() {
-  const { data, loading, error, reload } = usePublicContent(() => getSiteSettings(), []);
-  const { data: media } = usePublicContent(() => listMedia(), []);
-  const [form, setForm] = useState(null);
-  const [saved, setSaved] = useState(null);
+  const toast = useToast();
+  const { data, loading, error, reload, setData } = useFetch(() => getSiteSettings(), []);
+  const media = useFetch(() => listMedia(), []);
+  const [form, setForm] = useState(toForm());
+  const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState({ type: "", text: "" });
+  const [uploading, setUploading] = useState(false);
+  useEffect(() => { if (data) setForm(toForm(data)); }, [data]);
 
-  useEffect(() => { if (data) { setForm(toForm(data)); setSaved(data); } }, [data]);
+  const logo = asItems(media.data).find((m) => idOf(m) === form.logoMediaId);
+  const props = (key, label, max) => ({
+    label, required: true, maxLength: max, value: form[key],
+    error: tried && !form[key].trim() ? `${label} is required` : "",
+    onChange: (e) => setForm((f) => ({ ...f, [key]: e.target.value })),
+  });
 
-  if (loading || (data && !form)) return <Loader />;
-  if (error) return <ErrorState message={error} onRetry={reload} />;
+  const upload = async (file) => {
+    if (!file || uploading) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > MAX) return toast.error("Use a JPG, PNG or WEBP image up to 2 MB.");
+    const body = new FormData();
+    body.append("file", file);
+    body.append("altText", "College logo");
+    setUploading(true);
+    try {
+      const saved = await uploadMedia(body);
+      await media.reload();
+      setForm((f) => ({ ...f, logoMediaId: idOf(saved) }));
+    } catch (err) { toast.error(getErrorMessage(err)); } finally { setUploading(false); }
+  };
 
-  const mediaById = media ? Object.fromEntries(media.map((m) => [m._id, m])) : {};
-  const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
-
-  const save = async (e) => {
-    e.preventDefault();
-    setMessage({ type: "", text: "" });
-    if (!form.collegeName.trim()) { setMessage({ type: "error", text: "College name is required." }); return; }
+  const save = async () => {
+    setTried(true);
+    if (FIELDS.some((k) => !form[k].trim()) || !form.logoMediaId) return toast.error("Fill in all required fields.");
     setSaving(true);
     try {
-      const after = await updateSiteSettings({ ...form, collegeName: form.collegeName.trim() });
-      setSaved(after);
-      setForm(toForm(after));
-      setMessage({ type: "success", text: "Site settings saved. The public navbar and footer will update within a minute." });
-    } catch (err) {
-      setMessage({ type: "error", text: errorMessage(err) });
-    } finally {
-      setSaving(false);
-    }
+      setData(await updateSiteSettings(form));
+      toast.success("Settings saved");
+    } catch (err) { toast.error(getErrorMessage(err)); } finally { setSaving(false); }
   };
 
   return (
-    <form className="stack" onSubmit={save} noValidate style={{ maxWidth: 720 }}>
-      <h1>Site settings</h1>
-      <p className="muted">Shown in the navbar and footer of every public page. Last saved: {formatTimestampIST(saved && saved.updatedAt)}.</p>
-      <Notice type={message.type || "info"}>{message.text}</Notice>
-
-      {TEXT_FIELDS.map(([id, label, max]) => (
-        <div className="field" key={id}>
-          <label htmlFor={`s-${id}`}>{label}</label>
-          <input id={`s-${id}`} value={form[id]} maxLength={max} onChange={set(id)} />
-        </div>
-      ))}
-
-      <MediaPicker label="Logo" value={form.logoMediaId} mediaById={mediaById} onChange={(id) => setForm((f) => ({ ...f, logoMediaId: id }))} />
-
-      <fieldset className="card">
-        <legend>Social links (leave empty to hide)</legend>
-        {SOCIAL.map((k) => (
-          <div className="field" key={k}>
-            <label htmlFor={`s-${k}`}>{k[0].toUpperCase() + k.slice(1)}</label>
-            <input id={`s-${k}`} value={form.socialLinks[k]} maxLength={300} placeholder="https://..."
-              onChange={(e) => setForm((f) => ({ ...f, socialLinks: { ...f.socialLinks, [k]: e.target.value } }))} />
+    <>
+      <PageHeader title="Site Settings" subtitle="Manage the portal’s public information, branding, and footer content." />
+      <DataState loading={loading} error={error} onRetry={reload} empty={!data}>
+        <Card>
+          <p className="mb-4 flex items-center gap-3 rounded-lg bg-surface-alt p-3 text-sm text-body">
+            <Info size={18} /> These settings are shown on the public website (navbar and footer).
+          </p>
+          <div className="grid gap-x-8 lg:grid-cols-2">
+            <div>
+              <Row icon={Landmark}><Input {...props("collegeName", "College Name", 150)} placeholder="Enter college name" /></Row>
+              <Row icon={Tag}><Input {...props("tagline", "Tagline", 200)} placeholder="Enter tagline (e.g., Official OJT Portal)" /></Row>
+              <Row icon={ImageIcon}>
+                <p className="label">Logo <span className="text-danger-text">*</span></p>
+                <div className="mb-4 grid grid-cols-[2fr_1fr] gap-2">
+                  <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-line p-2 text-center text-sm text-heading focus-within:ring-2"
+                    onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); upload(e.dataTransfer.files[0]); }}>
+                    <UploadCloud size={24} className="text-link" />
+                    {uploading ? "Uploading..." : "Choose Image or Drag & Drop"}
+                    <span className="text-muted">JPG, PNG, WEBP (Max 2 MB)</span>
+                    <input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp" disabled={uploading}
+                      onChange={(e) => { upload(e.target.files[0]); e.target.value = ""; }} />
+                  </label>
+                  <div className="flex items-center justify-center overflow-hidden rounded-lg border border-line bg-surface-alt">
+                    {logo ? <img src={assetUrl(logo.url)} alt={logo.altText || "Logo"} className="h-28 w-full object-contain" /> : <ImageIcon size={40} className="text-muted" />}
+                  </div>
+                </div>
+                {tried && !form.logoMediaId && <p className="error-text" role="alert">Logo is required</p>}
+              </Row>
+              <Row icon={MapPin}><Textarea {...props("address", "Address", 300)} placeholder="Enter college address" /></Row>
+            </div>
+            <div className="lg:border-l lg:border-line lg:pl-8">
+              <Row icon={Phone}><Input {...props("phone", "Phone", 30)} type="tel" placeholder="Enter phone number" /></Row>
+              <Row icon={Mail}><Input {...props("email", "Email", 120)} type="email" placeholder="Enter email address" /></Row>
+              <Row icon={MapPin}><Input {...props("mapUrl", "Map Link", 300)} type="url" placeholder="Enter Google Maps link (https://...)" /></Row>
+              <h2 className="mb-3 flex items-center gap-2 rounded-lg bg-surface-alt p-3 text-lg font-bold text-heading"><Share2 size={20} className="text-link" /> Social Links</h2>
+              {SOCIAL.map(([key, label, Icon]) => (
+                <div key={key} className="mb-2 grid items-center gap-2 sm:grid-cols-[8rem_1fr]">
+                  <label htmlFor={key} className="flex items-center gap-2 text-sm font-semibold text-heading"><Icon size={18} className="text-link" /> {label}</label>
+                  <input id={key} type="url" className="input" maxLength={300} placeholder={`Enter ${label} link`} value={form.socialLinks[key]}
+                    onChange={(e) => setForm((f) => ({ ...f, socialLinks: { ...f.socialLinks, [key]: e.target.value } }))} />
+                </div>
+              ))}
+            </div>
           </div>
-        ))}
-      </fieldset>
-
-      <div><button type="submit" className="btn btn-primary" disabled={saving}>{saving ? "Saving..." : "Save"}</button></div>
-    </form>
+          <Row icon={FileText}><Textarea {...props("footerText", "Footer Text", 300)} placeholder="Enter footer text (e.g., Copyright Year College Name. All rights reserved.)" /></Row>
+          <div className="flex justify-end"><Button icon={Save} loading={saving} disabled={uploading} onClick={save}>Save Settings</Button></div>
+        </Card>
+      </DataState>
+    </>
   );
 }
