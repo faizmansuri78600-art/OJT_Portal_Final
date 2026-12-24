@@ -5,6 +5,8 @@ const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
 const { ok, created } = require("../utils/response");
 const service = require("../services/auth.service");
+const { ROLES } = require("../constants/roles");
+const { assertRealFile } = require("../utils/fileSignature");
 
 // Optional company proof (PDF / JPG / PNG, 5 MB), sent as multipart field "proof".
 const proofUpload = upload("proof").single("proof");
@@ -26,6 +28,10 @@ function dropProofOnError(err, req, res, next) {
 }
 
 const register = asyncHandler(async (req, res) => {
+  if (req.body.role === ROLES.COMPANY) {
+    if (!req.file) throw ApiError.badRequest("Company proof letter is required", "PROOF_REQUIRED");
+    assertRealFile(req.file);
+  }
   const data = await service.register(req.body, req.file);
   return created(res, data, "Registration successful. Check your email to verify your account.");
 });

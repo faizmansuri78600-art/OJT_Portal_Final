@@ -204,6 +204,7 @@ export default function Register() {
 
   const next = () => {
     const found = check(step, data);
+    if (role === "company" && step === 1 && !file) found.proof = "Upload your company proof letter.";
     setErrors(found);
     if (!Object.keys(found).length) { setMessage(""); setStep((s) => s + 1); }
   };
@@ -420,7 +421,7 @@ export default function Register() {
 
             {step === 1 && role === "company" && (
               <div className="mt-3">
-                <label htmlFor="proof" className="label">Company Proof (optional, PDF/JPG/PNG, 5 MB)</label>
+                <label htmlFor="proof" className="label">Company Proof Letter (required, PDF/JPG/PNG, 5 MB)</label>
                 <label htmlFor="proof" className="flex cursor-pointer items-center gap-3 rounded-md border border-dashed border-line bg-surface-alt px-4 py-3 text-sm text-body">
                   <Upload size={20} aria-hidden="true" className="flex-none text-muted" />
                   <span className="min-w-0 break-words">{file ? `Selected: ${file.name}` : "Choose a file to upload"}</span>

@@ -9,6 +9,7 @@ const RULES = {
   resume: { folder: "resumes", max: 5 * 1024 * 1024, ext: [".pdf", ".docx"] },
   report: { folder: "reports", max: 10 * 1024 * 1024, ext: [".pdf", ".docx"] },
   proof: { folder: "proofs", max: 5 * 1024 * 1024, ext: [".pdf", ".jpg", ".jpeg", ".png"] },
+  template: { folder: "templates", max: 5 * 1024 * 1024, ext: [".pdf", ".jpg", ".jpeg", ".png"] },
   logo: { folder: "logos", max: 2 * 1024 * 1024, ext: [".jpg", ".jpeg", ".png"] },
   diary: { folder: "diary", max: 5 * 1024 * 1024, ext: [".pdf", ".docx", ".jpg", ".jpeg", ".png"] },
 };

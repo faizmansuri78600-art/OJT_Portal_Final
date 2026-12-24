@@ -1,4 +1,4 @@
-const { Evaluation, Certificate, Student, Company, Faculty, Setting: Settings } = require("../models");
+const { Evaluation, Certificate, Student, Company, Faculty, Application, OJTOpportunity, Setting: Settings } = require("../models");
 const crypto = require("crypto");
 const idModule = require("../utils/nextId");
 const pdfModule = require("../utils/certificatePdf"); // Junaid's util
@@ -67,7 +67,7 @@ async function issue(companyId, profileId, ojtId) {
 
   const [student, company, hours] = await Promise.all([
     Student.findById(placement.studentId).select("userId name rollNumber department").lean(),
-    Company.findById(companyId).select("companyName").lean(),
+    Company.findById(companyId).select("companyName certificateTemplateUrl certificateLayout").lean(),
     approvedHoursFor([ojtId]),
   ]);
   const approvedHours = hours.get(ojtId) || 0;
@@ -76,7 +76,11 @@ async function issue(companyId, profileId, ojtId) {
   const verifyCode = await uniqueVerifyCode();
   const issueDate = dayIST();
 
+  const application = await Application.findById(placement.applicationId).lean();
+  const opportunity = application ? await OJTOpportunity.findById(application.opportunityId).lean() : null;
+
   const certificateUrl = await buildCertificatePdf({
+    roleTitle: opportunity?.title,
     certificateId: _id,
     verifyCode,
     issueDate,
@@ -90,6 +94,8 @@ async function issue(companyId, profileId, ojtId) {
     approvedHours,
     totalMarks: evaluation.totalMarks,
     signatory: "Head of Department, BCA Science",
+    templatePath: company?.certificateTemplateUrl,
+    layout: company?.certificateLayout,
   });
 
   let created;

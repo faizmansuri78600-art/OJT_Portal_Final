@@ -58,6 +58,7 @@ describe("company wizard", () => {
     expect(screen.getByText(/step 2 of 4/i)).toBeTruthy();
     type("Contact Person Name", "Sam Patil"); type("^Official Email", "hr@acme.com"); type("Mobile Number", "9876543210");
     type("^City", "Pune"); type("^State", "Maharashtra");
+    fireEvent.change(document.querySelector("#proof"), { target: { files: [new File(["%PDF"], "proof.pdf", { type: "application/pdf" })] } });
     next();
     type("^Password", "Abcdef12"); type("Confirm password", "Abcdef12");
     next();
