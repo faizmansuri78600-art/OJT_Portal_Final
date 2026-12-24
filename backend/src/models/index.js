@@ -40,10 +40,11 @@ module.exports = {
     rejectReason: { type: String, default: null },
     approvedOn: { type: Date, default: null },
     logoUrl: String, proofUrl: String,
+    companyType: String, industry: String, companySize: String, registrationNumber: String,
   }),
   CompanyCoordinator: make("CompanyCoordinator", "companycoordinators", {
     userId: { type: String, required: true, unique: true }, companyId: { type: String, required: true, index: true },
-    name: String, designation: String,
+    name: String, designation: String, phone: String,
   }),
   Student: make("Student", "students", {
     userId: { type: String, required: true, unique: true },

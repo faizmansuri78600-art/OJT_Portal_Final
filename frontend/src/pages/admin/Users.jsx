@@ -598,6 +598,7 @@ export default function UsersPage() {
       {/* ADD / EDIT USER MODAL */}
       {showForm && (
         <Modal
+          open
           title={editingUser ? "Edit User" : "Add New User"}
           onClose={() => setShowForm(false)}
         >
@@ -694,12 +695,13 @@ export default function UsersPage() {
       {/* DELETE CONFIRMATION */}
       {toDelete && (
         <ConfirmDialog
+          open
           title="Delete User?"
           message={`Are you sure you want to remove ${toDelete.name} from this preview list?`}
           confirmLabel="Delete User"
           danger
           onConfirm={deleteUser}
-          onCancel={() => setToDelete(null)}
+          onClose={() => setToDelete(null)}
         />
       )}
 

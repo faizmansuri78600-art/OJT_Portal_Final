@@ -1,4 +1,4 @@
-const { AssignedOJT, Student, Faculty, CompanyCoordinator } = require("../models");
+const { AssignedOJT, Student, Faculty, CompanyCoordinator, Evaluation, Certificate, OJTOpportunity, Application, Setting } = require("../models");
 const { httpError } = require("./companyProfile.service"); // from Step 1
 const {
   isRealDate,
@@ -33,6 +33,21 @@ async function listOwn(companyId, { status, page, limit }) {
       .select("name")
       .lean(),
   ]);
+  // result, certificate and opportunity title (used by the company Certificates page)
+  const ids = rows.map((r) => r._id);
+  const [evaluations, certificates, applications, settings] = await Promise.all([
+    Evaluation.find({ assignedOjtId: { $in: ids } }).select("assignedOjtId resultStatus totalMarks").lean(),
+    Certificate.find({ assignedOjtId: { $in: ids } }).select("assignedOjtId").lean(),
+    Application.find({ _id: { $in: rows.map((r) => r.applicationId).filter(Boolean) } }).select("opportunityId").lean(),
+    Setting.findById("global").lean(),
+  ]);
+  const opportunities = await OJTOpportunity.find({ _id: { $in: applications.map((a) => a.opportunityId) } }).select("title").lean();
+  const evalBy = new Map(evaluations.map((e) => [e.assignedOjtId, e]));
+  const certBy = new Map(certificates.map((c) => [c.assignedOjtId, c._id]));
+  const appBy = nameMap(applications);
+  const oppBy = nameMap(opportunities);
+  const passMark = settings?.passMark ?? 40;
+
   const stuBy = nameMap(students);
   const facBy = nameMap(faculty);
   const supBy = nameMap(supervisors);
@@ -44,6 +59,11 @@ async function listOwn(companyId, { status, page, limit }) {
       student: stuBy.get(r.studentId) || null,
       mentor: facBy.get(r.facultyId) || null,
       supervisor: supBy.get(r.supervisorId) || null,
+      opportunity: oppBy.get(appBy.get(r.applicationId)?.opportunityId) || null,
+      resultStatus: evalBy.get(r._id)?.resultStatus || "Not Ready",
+      totalMarks: evalBy.get(r._id)?.totalMarks ?? null,
+      passMark,
+      certificateId: certBy.get(r._id) || null,
     })),
     page,
     limit,

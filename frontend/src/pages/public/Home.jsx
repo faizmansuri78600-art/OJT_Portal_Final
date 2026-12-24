@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Award, BarChart3, BookOpen, Briefcase, Building2, CalendarCheck, ClipboardList, FileCheck, FileText, GraduationCap, LogIn, Newspaper, Pencil, Search, ShieldCheck, Star, UserCheck, UserPlus, Users } from "lucide-react";
+import { ArrowRight, Award, BookOpen, Building2, CalendarCheck, ClipboardCheck, ClipboardList, GraduationCap, LogIn, Pencil, Search, ShieldCheck, UserCheck, UserPlus, Users } from "lucide-react";
 import usePublicContent from "../../hooks/usePublicContent.js";
 import { getPage, listPublicNews, listPublicPartners } from "../../services/publicService.js";
 import { assetUrl } from "../../services/api.js";
@@ -9,53 +9,54 @@ import { Loader, ErrorState } from "../../components/common";
 import { formatDateIST } from "../../utils/formatDate.js";
 import campus from "../../assets/login-campus.jpg";
 
-import {
-  GraduationCap,
-  Building2,
-  Users,
-  ClipboardCheck,
-  BookOpen,
-  Award,
-} from "lucide-react";
-
 // OJT Portal Overview Cards
 const OVERVIEW = [
   {
     icon: GraduationCap,
-    tone: "bg-blue-100 text-blue-600",
+    tone: "bg-tint-blue-chip text-tint-blue-icon",
     title: "Student Management",
     text: "Students can register, manage their profiles and explore available OJT opportunities.",
   },
   {
     icon: Building2,
-    tone: "bg-green-100 text-green-600",
+    tone: "bg-tint-green-chip text-tint-green-icon",
     title: "Company Management",
     text: "Companies can register, post opportunities and manage student applications.",
   },
   {
     icon: Users,
-    tone: "bg-purple-100 text-purple-600",
+    tone: "bg-tint-purple-chip text-tint-purple-icon",
     title: "Mentor Support",
     text: "Mentors guide students, review their progress and provide feedback.",
   },
   {
     icon: ClipboardCheck,
-    tone: "bg-orange-100 text-orange-600",
+    tone: "bg-tint-blue-chip text-tint-blue-icon",
     title: "Attendance Tracking",
     text: "Track student attendance and monitor completed OJT working hours.",
   },
   {
     icon: BookOpen,
-    tone: "bg-pink-100 text-pink-600",
+    tone: "bg-tint-pink-chip text-tint-pink-icon",
     title: "Weekly Reports",
     text: "Students can submit weekly diaries and reports about their OJT activities.",
   },
   {
     icon: Award,
-    tone: "bg-yellow-100 text-yellow-600",
+    tone: "bg-tint-purple-chip text-tint-purple-icon",
     title: "Certificates",
     text: "Manage student evaluations and OJT completion certificates.",
   },
+];
+
+const JOURNEY = [
+  { icon: UserPlus, title: "Register", text: "Create your student account." },
+  { icon: ShieldCheck, title: "Get Verified", text: "The coordinator verifies you." },
+  { icon: Search, title: "Apply", text: "Browse and apply for OJT." },
+  { icon: UserCheck, title: "Selection", text: "Accept the company offer." },
+  { icon: CalendarCheck, title: "Attendance", text: "Log your training hours." },
+  { icon: Pencil, title: "Diary & Report", text: "Submit weekly diary and report." },
+  { icon: Award, title: "Certificate", text: "Get evaluated and certified." },
 ];
 
 // Fixed portal names (design-system content rules). One login, five portals.
@@ -105,7 +106,7 @@ function HeroImage({ src }) {
 }
 
 function Hero() {
-  const { data, loading, reload } = usePublicContent(() => getPage("home"), []);
+  const { data, loading, error, reload } = usePublicContent(() => getPage("home"), []);
   const hero = data?.sections?.find((s) => s.key === "hero") || (!loading ? FALLBACK_HERO : null);
   const words = (hero?.title || "").split(" ");
   const split = Math.max(0, words.length - 2); // last two words get the cyan highlight
@@ -115,6 +116,7 @@ function Hero() {
       <div className="container-page relative grid items-center gap-10 pb-28 pt-14 lg:grid-cols-2">
         <div>
           {loading && <Loader text="Loading..." />}
+          {error && <ErrorState message={error} onRetry={reload} />}
           {hero && (
             <>
               <h1 className="mb-5 mt-0 font-display text-display text-white">
@@ -200,16 +202,41 @@ function Journey() {
   );
 }
 
-            <div>
-              <h3 className="mb-2 mt-0 text-base font-bold text-heading">
-                {title}
-              </h3>
+function LatestNews() {
+  const { data, loading, error, reload } = usePublicContent(() => listPublicNews({ limit: 3 }), []);
+  const items = data?.items || [];
+  if (!loading && !error && items.length === 0) return null;
+  return (
+    <section className="container-page py-14">
+      <SectionTitle action={<Link to={PATHS.PUBLIC.NEWS} className="text-sm font-bold text-link">View all</Link>}>Latest News</SectionTitle>
+      {loading && <Loader text="Loading news..." />}
+      {error && <ErrorState message={error} onRetry={reload} />}
+      <div className="grid gap-4 md:grid-cols-3">
+        {items.map((n) => (
+          <Link key={n._id} to={newsDetailPath(n._id)} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-5 no-underline shadow-card hover:shadow-card-hover hover:no-underline">
+            <span className="text-caption font-bold text-link">{n.category}{n.publishedOn ? ` \u00b7 ${formatDateIST(n.publishedOn)}` : ""}</span>
+            <span className="text-base font-bold text-heading">{n.title}</span>
+            <span className="text-sm text-muted">{n.summary}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
 
-              <p className="m-0 text-sm text-body">
-                {text}
-              </p>
-            </div>
-          </article>
+function Partners() {
+  const { data } = usePublicContent(() => listPublicPartners(), []);
+  const partners = Array.isArray(data) ? data : data?.items || [];
+  if (!partners.length) return null;
+  return (
+    <section className="container-page pb-14">
+      <SectionTitle action={<Link to={PATHS.PUBLIC.PARTNERS} className="text-sm font-bold text-link">View all</Link>}>Our Partners</SectionTitle>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {partners.map((p) => (
+          <div key={p._id || p.name} className="flex flex-col items-center gap-2 rounded-lg border border-line bg-surface p-4 text-center shadow-card">
+            {p.logoUrl ? <img src={assetUrl(p.logoUrl)} alt="" className="h-12 object-contain" /> : <Building2 size={32} aria-hidden="true" />}
+            <span className="text-sm font-bold text-heading">{p.name || p.companyName}</span>
+          </div>
         ))}
       </div>
     </section>
@@ -235,7 +262,9 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <Overview />
       <Journey />
+      <Roles />
       <LatestNews />
       <Partners />
       <FinalCta />

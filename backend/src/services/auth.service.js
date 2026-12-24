@@ -81,12 +81,14 @@ async function register(body, file) {
             [{
               _id: companyId, companyName: body.companyName, street: body.street, city: body.city, state: body.state,
               zipCode: body.zipCode, website: body.website, description: body.description, isVerified: false,
+              companyType: body.companyType, industry: body.industry, companySize: body.companySize,
+              registrationNumber: body.registrationNumber,
               approvalStatus: COMPANY.PENDING, proofUrl: file ? file.path.replace(/\\/g, "/") : undefined,
             }],
             { session }
           );
           await CompanyCoordinator.create(
-            [{ _id: await nextId("companycoordinators", session), userId, companyId, name: body.name, designation: body.designation }],
+            [{ _id: await nextId("companycoordinators", session), userId, companyId, name: body.name, designation: body.designation, phone: body.phone }],
             { session }
           );
         }

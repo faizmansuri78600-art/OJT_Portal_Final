@@ -1,403 +1,206 @@
-
+// 4-step registration (Student + Company). Field names match backend/src/validators/auth.validator.js.
 import { useState } from "react";
-import { Link } from "react-router-dom";
-
+import { Link, useSearchParams } from "react-router-dom";
 import * as authService from "../../services/authService.js";
-import { useToast } from "../../components/common/index.js";
 
-const initialStudent = {
-  name: "",
-  email: "",
-  rollNumber: "",
-  department: "",
-  year: "",
-  password: "",
-  confirmPassword: "",
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_FILE = 5 * 1024 * 1024;
+const FILE_TYPES = ["application/pdf", "image/jpeg", "image/png"];
+
+const STEPS = {
+  student: ["Personal Details", "Academic Details", "Account Setup", "Review & Register"],
+  company: ["Company Details", "Contact Details", "Account Setup", "Review & Register"],
 };
 
-const initialCompany = {
-  companyName: "",
-  address: "",
-  website: "",
-  contactPerson: "",
-  designation: "",
-  email: "",
-  password: "",
-  confirmPassword: "",
+// [name, label, type, options]
+const FIELDS = {
+  student: [
+    [["name", "Full Name"], ["email", "Email Address", "email"], ["phone", "Mobile Number", "tel"], ["dateOfBirth", "Date of Birth", "date"],
+      ["gender", "Gender", "radio", ["Male", "Female", "Other"]], ["address", "Address", "textarea"]],
+    [["rollNumber", "Roll Number"], ["department", "Department"], ["year", "Year", "select", ["First Year", "Second Year", "Third Year"]]],
+  ],
+  company: [
+    [["companyName", "Company / Organization Name"],
+      ["companyType", "Company Type", "select", ["Private Limited", "Public Limited", "LLP", "Partnership", "Proprietorship", "Startup", "NGO", "Government", "Other"]],
+      ["industry", "Industry", "select", ["IT / Software", "Finance", "Manufacturing", "Education", "Healthcare", "Retail", "Media", "Other"]],
+      ["website", "Company Website"],
+      ["companySize", "Company Size", "select", ["1-10 employees", "11-50 employees", "51-200 employees", "201-500 employees", "500+ employees"]],
+      ["registrationNumber", "Registration Number (optional)"], ["description", "About the Company", "textarea"]],
+    [["name", "Contact Person Name"], ["designation", "Designation (optional)"], ["email", "Official Email", "email"], ["phone", "Mobile Number", "tel"],
+      ["street", "Street Address (optional)"], ["city", "City"], ["state", "State"], ["zipCode", "ZIP Code (optional)"]],
+  ],
 };
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-
-const ALLOWED_FILE_TYPES = [
-  "application/pdf",
-  "image/jpeg",
-  "image/png",
-];
-
-function validatePassword(password) {
-  return password.length >= 8 &&
-    /[A-Za-z]/.test(password) &&
-    /\d/.test(password);
+export function normalizeWebsite(value) {
+  const v = String(value || "").trim();
+  if (!v) return "";
+  return /^https?:\/\//i.test(v) ? v : `https://${v}`;
 }
 
-function getErrorDetails(error) {
-  const status = error?.response?.status;
-  const data = error?.response?.data;
+const need = (errors, data, key, message) => { if (!String(data[key] || "").trim()) errors[key] = message; };
 
-  return {
-    status,
-    message:
-      data?.message ||
-      data?.error ||
-      error?.message ||
-      "Something went wrong. Please try again.",
-    errors: data?.errors || data?.fieldErrors || {},
-  };
+function checkAccount(data) {
+  const e = {};
+  const p = data.password || "";
+  if (p.length < 8 || p.length > 72 || !/[A-Za-z]/.test(p) || !/\d/.test(p)) e.password = "Use 8 to 72 characters with a letter and a number.";
+  if (!data.confirmPassword || data.confirmPassword !== p) e.confirmPassword = "Passwords do not match.";
+  return e;
 }
+
+export function validateStep(step, data) {
+  const e = {};
+  if (step === 0) {
+    need(e, data, "name", "Enter your full name.");
+    if (!EMAIL.test((data.email || "").trim())) e.email = "Enter a valid email address.";
+    if (!/^\d{7,15}$/.test((data.phone || "").trim())) e.phone = "Enter a mobile number of 7 to 15 digits.";
+    need(e, data, "dateOfBirth", "Select your date of birth.");
+    need(e, data, "gender", "Select your gender.");
+    if ((data.address || "").trim().length < 5) e.address = "Enter your address (at least 5 characters).";
+  } else if (step === 1) {
+    if (!/^[A-Za-z0-9\-/]{3,30}$/.test((data.rollNumber || "").trim())) e.rollNumber = "Use 3 to 30 letters, digits, - or /.";
+    need(e, data, "department", "Enter your department.");
+    need(e, data, "year", "Select your year.");
+  } else if (step === 2) return checkAccount(data);
+  return e;
+}
+
+export function validateCompanyStep(step, data) {
+  const e = {};
+  if (step === 0) {
+    need(e, data, "companyName", "Enter the company name.");
+    need(e, data, "companyType", "Select the company type.");
+    need(e, data, "industry", "Select the industry.");
+    need(e, data, "companySize", "Select the company size.");
+    if ((data.description || "").trim().length < 50) e.description = "Write at least 50 characters about the company.";
+  } else if (step === 1) {
+    need(e, data, "name", "Enter the contact person name.");
+    if (!EMAIL.test((data.email || "").trim())) e.email = "Enter a valid email address.";
+    if (!/^\d{7,15}$/.test((data.phone || "").trim())) e.phone = "Enter a mobile number of 7 to 15 digits.";
+    need(e, data, "city", "Enter the city.");
+    need(e, data, "state", "Enter the state.");
+  } else if (step === 2) return checkAccount(data);
+  return e;
+}
+
+const INPUT = "w-full rounded-lg border bg-surface px-3 py-2.5 text-body outline-none focus:border-primary";
 
 export default function Register() {
-  const toast = useToast();
+  const [params] = useSearchParams();
+  const [role, setRole] = useState(params.get("role") === "company" ? "company" : "student");
+  const [step, setStep] = useState(0);
+  const [data, setData] = useState({});
+  const [errors, setErrors] = useState({});
+  const [file, setFile] = useState(null);
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [done, setDone] = useState(false);
 
-  const [role, setRole] = useState("");
-  const [student, setStudent] = useState(initialStudent);
-  const [company, setCompany] = useState(initialCompany);
+  const check = role === "student" ? validateStep : validateCompanyStep;
+  const set = (name, value) => { setData((d) => ({ ...d, [name]: value })); setErrors((e) => ({ ...e, [name]: "" })); };
 
-  const [proofFile, setProofFile] = useState(null);
-  const [fileError, setFileError] = useState("");
+  const switchRole = (r) => { setRole(r); setStep(0); setData({}); setErrors({}); setFile(null); setMessage(""); };
 
-  const [fieldErrors, setFieldErrors] = useState({});
-  const [submitting, setSubmitting] = useState(false);
-  const [resending, setResending] = useState(false);
-  const [success, setSuccess] = useState(false);
-
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] =
-    useState(false);
-
-  const currentData = role === "Student" ? student : company;
-
-  const updateField = (event) => {
-    const { name, value } = event.target;
-
-    if (role === "Student") {
-      setStudent((previous) => ({
-        ...previous,
-        [name]: value,
-      }));
-    } else {
-      setCompany((previous) => ({
-        ...previous,
-        [name]: value,
-      }));
-    }
-
-    setFieldErrors((previous) => ({
-      ...previous,
-      [name]: "",
-    }));
+  const next = () => {
+    const found = check(step, data);
+    setErrors(found);
+    if (!Object.keys(found).length) { setMessage(""); setStep((s) => s + 1); }
   };
 
-  const handleRoleChange = (nextRole) => {
-    setRole(nextRole);
-    setFieldErrors({});
-    setFileError("");
-    setSuccess(false);
-  };
-
-  const validateForm = () => {
-    const errors = {};
-
-    if (role === "Student") {
-      if (!student.name.trim()) {
-        errors.name = "Name is required.";
-      }
-
-      if (!student.email.trim()) {
-        errors.email = "Email is required.";
-      }
-
-      if (!student.rollNumber.trim()) {
-        errors.rollNumber = "Roll number is required.";
-      }
-
-      if (!student.department.trim()) {
-        errors.department = "Department is required.";
-      }
-
-      if (!student.year.trim()) {
-        errors.year = "Year is required.";
-      }
-    }
-
-    if (role === "CompanyCoordinator") {
-      if (!company.companyName.trim()) {
-        errors.companyName = "Company name is required.";
-      }
-
-      if (!company.address.trim()) {
-        errors.address = "Address is required.";
-      }
-
-      if (!company.contactPerson.trim()) {
-        errors.contactPerson = "Contact person is required.";
-      }
-
-      if (!company.designation.trim()) {
-        errors.designation = "Designation is required.";
-      }
-
-      if (!company.email.trim()) {
-        errors.email = "Email is required.";
-      }
-
-      if (!proofFile) {
-        errors.file = "Please upload company proof.";
-      }
-    }
-
-    if (!currentData.password) {
-      errors.password = "Password is required.";
-    } else if (!validatePassword(currentData.password)) {
-      errors.password =
-        "Password must contain at least 8 characters, a letter and a number.";
-    }
-
-    if (!currentData.confirmPassword) {
-      errors.confirmPassword = "Confirm your password.";
-    } else if (
-      currentData.password !== currentData.confirmPassword
-    ) {
-      errors.confirmPassword = "Passwords do not match.";
-    }
-
-    if (
-      currentData.email &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(currentData.email)
-    ) {
-      errors.email = "Enter a valid email address.";
-    }
-
-    if (
-      role === "CompanyCoordinator" &&
-      company.website &&
-      !/^https?:\/\/.+/i.test(company.website)
-    ) {
-      errors.website =
-        "Website must start with http:// or https://.";
-    }
-
-    setFieldErrors(errors);
-
-    return Object.keys(errors).length === 0;
-  };
-
-  const handleFileChange = (event) => {
-    const file = event.target.files?.[0];
-
-    setProofFile(null);
-    setFileError("");
-
-    if (!file) return;
-
-    if (!ALLOWED_FILE_TYPES.includes(file.type)) {
-      setFileError("Only PDF, JPG and PNG files are allowed.");
+  const pickFile = (event) => {
+    const f = event.target.files?.[0] || null;
+    if (f && (!FILE_TYPES.includes(f.type) || f.size > MAX_FILE)) {
       event.target.value = "";
+      setFile(null);
+      setErrors((e) => ({ ...e, proof: "Only PDF, JPG or PNG up to 5 MB." }));
       return;
     }
-
-    if (file.size > MAX_FILE_SIZE) {
-      setFileError("File size must not exceed 5 MB.");
-      event.target.value = "";
-      return;
-    }
-
-    setProofFile(file);
-    setFieldErrors((previous) => ({
-      ...previous,
-      file: "",
-    }));
+    setFile(f);
+    setErrors((e) => ({ ...e, proof: "" }));
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+  const values = () => {
+    const out = {};
+    FIELDS[role].flat().forEach(([name]) => {
+      const v = String(data[name] || "").trim();
+      if (v) out[name] = name === "website" ? normalizeWebsite(v) : v;
+    });
+    return out;
+  };
 
-    if (!role) {
-      toast.error("Please select Student or Company.");
-      return;
-    }
-
-    if (!validateForm()) {
-      toast.error("Please correct the highlighted fields.");
-      return;
-    }
-
-    setSubmitting(true);
-    setFieldErrors({});
-
+  const submit = async () => {
+    setBusy(true);
+    setMessage("");
     try {
-      if (role === "Student") {
-        const payload = {
-          role: "Student",
-          name: student.name.trim(),
-          email: student.email.trim().toLowerCase(),
-          rollNumber: student.rollNumber.trim(),
-          department: student.department.trim(),
-          year: student.year.trim(),
-          password: student.password,
-        };
-
-        await authService.register(payload);
-      } else {
-        const payload = new FormData();
-
-        payload.append("role", "CompanyCoordinator");
-        payload.append("companyName", company.companyName.trim());
-        payload.append("address", company.address.trim());
-        payload.append("website", company.website.trim());
-        payload.append("contactPerson", company.contactPerson.trim());
-        payload.append("designation", company.designation.trim());
-        payload.append("email", company.email.trim().toLowerCase());
-        payload.append("password", company.password);
-        payload.append("file", proofFile);
-
-        await authService.register(payload);
+      const base = { role: role === "student" ? "Student" : "CompanyCoordinator", ...values(), password: data.password };
+      if (role === "student") await authService.register(base);
+      else {
+        const fd = new FormData();
+        Object.entries(base).forEach(([k, v]) => fd.append(k, v));
+        if (file) fd.append("proof", file);
+        await authService.register(fd);
       }
-
-      setSuccess(true);
-      toast.success("Registration submitted successfully.");
+      setDone(true);
     } catch (error) {
-      const details = getErrorDetails(error);
-
-      if (details.status === 409) {
-        const message = details.message.toLowerCase();
-
-        if (
-          message.includes("roll") &&
-          message.includes("registered")
-        ) {
-          setFieldErrors({
-            rollNumber: "Roll number already registered.",
-          });
-        } else if (
-          message.includes("email") &&
-          message.includes("registered")
-        ) {
-          setFieldErrors({
-            email: "Email already registered.",
-          });
-        } else {
-          setFieldErrors(details.errors);
-        }
-
-        toast.error(details.message);
-      } else if (details.errors && Object.keys(details.errors).length) {
-        setFieldErrors(details.errors);
-        toast.error("Please check the highlighted fields.");
-      } else {
-        toast.error(details.message);
-      }
+      setMessage(error?.response?.data?.message || "Could not register. Check the server and try again.");
     } finally {
-      setSubmitting(false);
+      setBusy(false);
     }
   };
 
-  const handleResend = async () => {
-    const email = currentData.email.trim().toLowerCase();
-
-    if (!email) {
-      toast.error("Email address is missing.");
-      return;
-    }
-
-    setResending(true);
-
+  const resend = async () => {
     try {
-      await authService.resendVerification({ email });
-      toast.success("Verification email sent. Please check your inbox.");
+      await authService.resendVerification({ email: data.email.trim() });
+      setMessage("Verification email sent again.");
     } catch (error) {
-      toast.error(getErrorDetails(error).message);
-    } finally {
-      setResending(false);
+      setMessage(error?.response?.data?.message || "Could not send the email.");
     }
   };
 
-  const renderField = ({
-    label,
-    name,
-    type = "text",
-    placeholder,
-    required = true,
-    autoComplete,
-  }) => (
-    <div className="space-y-1.5">
-      <label
-        htmlFor={name}
-        className="block text-sm font-semibold text-heading"
-      >
-        {label}
-        {required && <span className="text-red-500"> *</span>}
-      </label>
+  const errorText = (name) => errors[name] && <p className="m-0 mt-1 text-xs text-red-600">{errors[name]}</p>;
+  const cls = (name) => `${INPUT} ${errors[name] ? "border-red-500" : "border-line"}`;
 
-      <input
-        id={name}
-        name={name}
-        type={type}
-        value={currentData[name] || ""}
-        onChange={updateField}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        required={required}
-        className={`w-full h-control rounded-lg border bg-surface px-3 text-body outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 ${
-          fieldErrors[name]
-            ? "border-red-500"
-            : "border-line"
-        }`}
-      />
-
-      {fieldErrors[name] && (
-        <p className="text-xs text-red-600">
-          {fieldErrors[name]}
-        </p>
+  const field = ([name, label, type = "text", options]) => (
+    <div key={name} className={type === "textarea" ? "sm:col-span-2" : ""}>
+      {type === "radio" ? (
+        <fieldset className="m-0 border-0 p-0">
+          <legend className="mb-1.5 p-0 text-sm font-semibold text-heading">{label}</legend>
+          <div className="flex gap-5 py-2">
+            {options.map((o) => (
+              <label key={o} className="flex items-center gap-2 text-sm text-body">
+                <input type="radio" name={name} checked={data[name] === o} onChange={() => set(name, o)} />{o}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : (
+        <>
+          <label htmlFor={name} className="mb-1.5 block text-sm font-semibold text-heading">{label}</label>
+          {type === "select" ? (
+            <select id={name} className={cls(name)} value={data[name] || ""} onChange={(e) => set(name, e.target.value)}>
+              <option value="">Select</option>
+              {options.map((o) => <option key={o} value={o}>{o}</option>)}
+            </select>
+          ) : type === "textarea" ? (
+            <textarea id={name} rows={3} className={cls(name)} value={data[name] || ""} onChange={(e) => set(name, e.target.value)} />
+          ) : (
+            <input id={name} type={type} className={cls(name)} value={data[name] || ""} onChange={(e) => set(name, e.target.value)} />
+          )}
+        </>
       )}
+      {errorText(name)}
     </div>
   );
 
-  if (success) {
+  if (done) {
     return (
-      <main className="min-h-screen bg-page px-4 py-12 flex items-center justify-center">
+      <main className="flex min-h-screen items-center justify-center bg-page px-4 py-12">
         <section className="w-full max-w-md rounded-2xl border border-line bg-surface p-8 text-center shadow-sm">
-          <div className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full bg-green-100 text-3xl text-green-700">
-            ✓
-          </div>
-
-          <h1 className="text-2xl font-bold text-heading">
-            Registration Successful!
-          </h1>
-
-          <p className="mt-3 text-sm leading-6 text-muted">
-            Check your email to verify your account. Please open
-            the verification link sent to your registered email.
-          </p>
-
-          <button
-            type="button"
-            onClick={handleResend}
-            disabled={resending}
-            className="mt-5 text-sm font-semibold text-link underline disabled:opacity-50"
-          >
-            {resending
-              ? "Sending..."
-              : "Resend verification email"}
-          </button>
-
-          <div className="mt-7">
-            <Link
-              to="/login"
-              className="inline-flex h-control w-full items-center justify-center rounded-lg bg-primary px-5 font-semibold text-primary-fg hover:opacity-90"
-            >
-              Go to Login
-            </Link>
-          </div>
+          <h1 className="text-2xl font-bold text-heading">Check your email</h1>
+          <p className="text-sm text-muted">Open the verification link sent to {data.email}. The link is valid for 24 hours.</p>
+          {message && <p role="status" className="text-sm text-body">{message}</p>}
+          <button type="button" onClick={resend} className="mb-4 text-sm font-semibold text-link underline">Resend verification email</button>
+          <div><Link to="/login" className="btn btn-primary no-underline">Go to Login</Link></div>
         </section>
       </main>
     );
@@ -406,312 +209,70 @@ export default function Register() {
   return (
     <main className="min-h-screen bg-page px-4 py-10">
       <div className="mx-auto w-full max-w-3xl">
-        <header className="mb-8 text-center">
-          <Link
-            to="/"
-            className="text-sm font-bold tracking-widest text-primary"
-          >
-            AISC OJT PORTAL
-          </Link>
-
-          <h1 className="mt-4 text-3xl font-bold text-heading">
-            Create Your Account
-          </h1>
-
-          <p className="mt-2 text-sm text-muted">
-            Register to access the On Job Training portal.
-          </p>
+        <header className="mb-6 text-center">
+          <Link to="/" className="text-sm font-bold tracking-widest text-primary">AISC OJT PORTAL</Link>
+          <h1 className="mt-3 text-3xl font-bold text-heading">{role === "student" ? "Student Registration" : "Company Registration"}</h1>
+          <div className="flex justify-center gap-2">
+            {[["student", "Student"], ["company", "Company"]].map(([key, label]) => (
+              <button key={key} type="button" aria-pressed={role === key} onClick={() => switchRole(key)}
+                className={`btn ${role === key ? "btn-primary" : "btn-outline"}`}>{label}</button>
+            ))}
+          </div>
         </header>
 
         <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-8">
-          <h2 className="mb-4 text-lg font-bold text-heading">
-            Choose Account Type
-          </h2>
+          <p className="m-0 text-caption font-bold text-link">Step {step + 1} of 4</p>
+          <h2 className="mb-5 mt-1 text-xl font-bold text-heading">{STEPS[role][step]}</h2>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => handleRoleChange("Student")}
-              className={`rounded-xl border p-5 text-left transition ${
-                role === "Student"
-                  ? "border-primary bg-primary/5 ring-2 ring-primary/20"
-                  : "border-line hover:border-primary"
-              }`}
-            >
-              <span className="text-2xl">🎓</span>
-              <span className="mt-3 block font-bold text-heading">
-                Student
-              </span>
-              <span className="mt-1 block text-sm text-muted">
-                Register for OJT training and opportunities.
-              </span>
-            </button>
+          <form noValidate onSubmit={(e) => { e.preventDefault(); if (step < 3) next(); else submit(); }}>
+            {step < 2 && <div className="grid gap-4 sm:grid-cols-2">{FIELDS[role][step].map(field)}</div>}
 
-            <button
-              type="button"
-              onClick={() => handleRoleChange("CompanyCoordinator")}
-              className={`rounded-xl border p-5 text-left transition ${
-                role === "CompanyCoordinator"
-                  ? "border-primary bg-primary/5 ring-2 ring-primary/20"
-                  : "border-line hover:border-primary"
-              }`}
-            >
-              <span className="text-2xl">🏢</span>
-              <span className="mt-3 block font-bold text-heading">
-                Company
-              </span>
-              <span className="mt-1 block text-sm text-muted">
-                Register your company to participate in OJT.
-              </span>
-            </button>
-          </div>
-
-          {role && (
-            <form
-              onSubmit={handleSubmit}
-              className="mt-8 space-y-5"
-              noValidate
-            >
-              <div className="border-b border-line pb-4">
-                <h2 className="text-xl font-bold text-heading">
-                  {role === "Student"
-                    ? "Student Information"
-                    : "Company Information"}
-                </h2>
-
-                <p className="mt-1 text-sm text-muted">
-                  Fill in the details below to create your account.
-                </p>
+            {step === 1 && role === "company" && (
+              <div className="mt-4">
+                <label htmlFor="proof" className="mb-1.5 block text-sm font-semibold text-heading">Company Proof (optional, PDF/JPG/PNG, 5 MB)</label>
+                <input id="proof" type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={pickFile} />
+                {file && <p className="m-0 mt-1 text-xs text-muted">Selected: {file.name}</p>}
+                {errorText("proof")}
               </div>
+            )}
 
-              {role === "Student" ? (
-                <div className="grid gap-5 sm:grid-cols-2">
-                  {renderField({
-                    label: "Full Name",
-                    name: "name",
-                    placeholder: "Enter your full name",
-                    autoComplete: "name",
-                  })}
-
-                  {renderField({
-                    label: "Email Address",
-                    name: "email",
-                    type: "email",
-                    placeholder: "Enter your email",
-                    autoComplete: "email",
-                  })}
-
-                  {renderField({
-                    label: "Roll Number",
-                    name: "rollNumber",
-                    placeholder: "Enter your roll number",
-                  })}
-
-                  {renderField({
-                    label: "Department",
-                    name: "department",
-                    placeholder: "Enter your department",
-                  })}
-
-                  {renderField({
-                    label: "Year",
-                    name: "year",
-                    placeholder: "Enter your academic year",
-                  })}
-                </div>
-              ) : (
-                <div className="grid gap-5 sm:grid-cols-2">
-                  {renderField({
-                    label: "Company Name",
-                    name: "companyName",
-                    placeholder: "Enter company name",
-                  })}
-
-                  {renderField({
-                    label: "Email Address",
-                    name: "email",
-                    type: "email",
-                    placeholder: "Enter company email",
-                    autoComplete: "email",
-                  })}
-
-                  <div className="sm:col-span-2">
-                    {renderField({
-                      label: "Company Address",
-                      name: "address",
-                      placeholder: "Enter company address",
-                    })}
+            {step === 2 && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[["password", "Password"], ["confirmPassword", "Confirm Password"]].map(([name, label]) => (
+                  <div key={name}>
+                    <label htmlFor={name} className="mb-1.5 block text-sm font-semibold text-heading">{label}</label>
+                    <input id={name} type={show ? "text" : "password"} autoComplete="new-password" className={cls(name)}
+                      value={data[name] || ""} onChange={(e) => set(name, e.target.value)} />
+                    {errorText(name)}
                   </div>
-
-                  {renderField({
-                    label: "Website",
-                    name: "website",
-                    type: "url",
-                    placeholder: "https://example.com",
-                    required: false,
-                  })}
-
-                  {renderField({
-                    label: "Contact Person",
-                    name: "contactPerson",
-                    placeholder: "Enter contact person name",
-                  })}
-
-                  {renderField({
-                    label: "Designation",
-                    name: "designation",
-                    placeholder: "Enter designation",
-                  })}
-
-                  <div className="space-y-2 sm:col-span-2">
-                    <label
-                      htmlFor="company-proof"
-                      className="block text-sm font-semibold text-heading"
-                    >
-                      Company Proof Document
-                      <span className="text-red-500"> *</span>
-                    </label>
-
-                    <input
-                      id="company-proof"
-                      type="file"
-                      accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-                      onChange={handleFileChange}
-                      className="block w-full rounded-lg border border-line bg-surface p-3 text-sm text-body"
-                    />
-
-                    <p className="text-xs text-muted">
-                      Accepted formats: PDF, JPG, PNG. Maximum size: 5 MB.
-                    </p>
-
-                    {proofFile && (
-                      <p className="text-xs text-green-600">
-                        Selected: {proofFile.name}
-                      </p>
-                    )}
-
-                    {(fileError || fieldErrors.file) && (
-                      <p className="text-xs text-red-600">
-                        {fileError || fieldErrors.file}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="password"
-                    className="block text-sm font-semibold text-heading"
-                  >
-                    Password <span className="text-red-500">*</span>
-                  </label>
-
-                  <div className="relative">
-                    <input
-                      id="password"
-                      name="password"
-                      type={showPassword ? "text" : "password"}
-                      value={currentData.password}
-                      onChange={updateField}
-                      placeholder="Create password"
-                      autoComplete="new-password"
-                      className="h-control w-full rounded-lg border border-line bg-surface px-3 pr-16 text-body outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowPassword((previous) => !previous)
-                      }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-link"
-                    >
-                      {showPassword ? "Hide" : "Show"}
-                    </button>
-                  </div>
-
-                  <p className="text-xs text-muted">
-                    Minimum 8 characters, including a letter and a number.
-                  </p>
-
-                  {fieldErrors.password && (
-                    <p className="text-xs text-red-600">
-                      {fieldErrors.password}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="confirmPassword"
-                    className="block text-sm font-semibold text-heading"
-                  >
-                    Confirm Password
-                    <span className="text-red-500"> *</span>
-                  </label>
-
-                  <div className="relative">
-                    <input
-                      id="confirmPassword"
-                      name="confirmPassword"
-                      type={showConfirmPassword ? "text" : "password"}
-                      value={currentData.confirmPassword}
-                      onChange={updateField}
-                      placeholder="Confirm password"
-                      autoComplete="new-password"
-                      className="h-control w-full rounded-lg border border-line bg-surface px-3 pr-16 text-body outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowConfirmPassword((previous) => !previous)
-                      }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-link"
-                    >
-                      {showConfirmPassword ? "Hide" : "Show"}
-                    </button>
-                  </div>
-
-                  {fieldErrors.confirmPassword && (
-                    <p className="text-xs text-red-600">
-                      {fieldErrors.confirmPassword}
-                    </p>
-                  )}
-                </div>
+                ))}
+                <label className="flex items-center gap-2 text-sm text-body"><input type="checkbox" checked={show} onChange={() => setShow(!show)} />Show characters</label>
               </div>
+            )}
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="h-control w-full rounded-lg bg-primary px-5 font-bold text-primary-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {submitting ? "Creating Account..." : "Create Account"}
-              </button>
-            </form>
-          )}
+            {step === 3 && (
+              <dl className="m-0 grid gap-3 sm:grid-cols-2">
+                {FIELDS[role].flat().filter(([name]) => values()[name]).map(([name, label]) => (
+                  <div key={name}>
+                    <dt className="text-caption text-muted">{label}</dt>
+                    <dd className="m-0 break-words text-sm font-semibold text-heading">{values()[name]}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
 
-          {!role && (
-            <p className="mt-6 text-center text-sm text-muted">
-              Select an account type to continue registration.
-            </p>
-          )}
+            {message && <p role="alert" className="mt-4 text-sm text-red-600">{message}</p>}
 
-          <div className="mt-7 border-t border-line pt-5 text-center text-sm text-muted">
-            Already have an account?{" "}
-            <Link
-              to="/login"
-              className="font-bold text-link hover:underline"
-            >
-              Sign In
-            </Link>
-          </div>
+            <div className="mt-6 flex justify-between gap-3">
+              {step > 0 ? <button type="button" className="btn btn-outline" onClick={() => { setStep(step - 1); setErrors({}); setMessage(""); }}>Back</button> : <span />}
+              {step < 3
+                ? <button key="next" type="button" className="btn btn-primary" onClick={next}>Next</button>
+                : <button key="register" type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Registering..." : "Register"}</button>}
+            </div>
+          </form>
+
+          <p className="mb-0 mt-6 text-center text-sm text-muted">Already have an account? <Link to="/login" className="font-bold text-link">Sign In</Link></p>
         </section>
-
-        <p className="mt-6 text-center text-xs text-muted">
-          © {new Date().getFullYear()} AISC OJT Portal. All rights reserved.
-        </p>
       </div>
     </main>
   );

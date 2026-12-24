@@ -99,6 +99,16 @@ export const PATHS = {
   },
 };
 
+// Public website menu (same pages as PUBLIC_NAV in navConfig.js)
+export const PUBLIC_MENU = [
+  { label: "Home", path: PATHS.PUBLIC.HOME },
+  { label: "About OJT", path: PATHS.PUBLIC.ABOUT },
+  { label: "News", path: PATHS.PUBLIC.NEWS },
+  { label: "FAQ", path: PATHS.PUBLIC.FAQ },
+  { label: "Success Stories", path: PATHS.PUBLIC.SUCCESS_STORIES },
+  { label: "Contact", path: PATHS.PUBLIC.CONTACT },
+];
+
 // Main Admin Menu
 export const ADMIN_MENU = [
   { label: "Dashboard", path: PATHS.ADMIN.DASHBOARD, end: true },

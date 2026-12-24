@@ -39,6 +39,14 @@ import { useToast } from "../../../components/common/Toast.jsx";
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
+// Returns "" when the file is acceptable, else the message to show.
+export function checkFile(file) {
+  if (!file) return "Select an image first.";
+  if (!/\.(jpe?g|png|webp)$/i.test(file.name) || (file.type && !ALLOWED_TYPES.includes(file.type))) return "Only JPG, PNG and WebP images are supported.";
+  if (file.size > MAX_FILE_SIZE) return "Image size must not exceed 2 MB.";
+  return "";
+}
+
 function formatFileSize(bytes = 0) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -75,14 +83,7 @@ export default function MediaLibrary() {
     loading,
     error,
     reload,
-  } = useFetch(
-    () =>
-      listMedia({
-        page: pagination.page,
-        limit: pagination.limit,
-      }),
-    [pagination.page, pagination.limit]
-  );
+  } = useFetch(() => listMedia(), []); // the API returns the whole list, paging is done here
 
   const mediaItems = useMemo(() => {
     const items = asItems(data);
@@ -95,9 +96,10 @@ export default function MediaLibrary() {
     );
   }, [data, search]);
 
-  const total = Number(data?.total ?? asItems(data).length);
-  const page = Number(data?.page ?? pagination.page);
-  const limit = Number(data?.limit ?? pagination.limit);
+  const total = mediaItems.length;
+  const limit = pagination.limit;
+  const page = Math.min(pagination.page, Math.max(1, Math.ceil(total / limit)));
+  const pageItems = mediaItems.slice((page - 1) * limit, page * limit);
 
   const openUpload = () => {
     setSelectedFile(null);
@@ -111,14 +113,9 @@ export default function MediaLibrary() {
 
     if (!file) return;
 
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      setUploadError("Only JPG, PNG and WebP images are supported.");
-      setSelectedFile(null);
-      return;
-    }
-
-    if (file.size > MAX_FILE_SIZE) {
-      setUploadError("Image size must not exceed 2 MB.");
+    const problem = checkFile(file);
+    if (problem) {
+      setUploadError(problem);
       setSelectedFile(null);
       return;
     }
@@ -266,7 +263,7 @@ export default function MediaLibrary() {
                 : "space-y-3"
             }
           >
-            {mediaItems.map((item) => {
+            {pageItems.map((item) => {
               const itemId = idOf(item);
               const usedCount = Number(item.usedCount || 0);
 

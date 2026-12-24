@@ -41,7 +41,7 @@ const EMPTY_FORM = {
   website: "",
 };
 
-function validateContact(form) {
+export function validateContact(form) {
   const errors = {};
 
   const name = form.name.trim();

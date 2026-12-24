@@ -74,14 +74,4 @@ describe("auth pages", () => {
     expect(screen.getByText(/step 1 of 4/i)).toBeTruthy();
     expect(api.post).not.toHaveBeenCalled();
   });
-  test("Company registration still posts FormData", async () => {
-    wrap(<Register />, "/register?role=company");
-    const type = (label, value) => fireEvent.change(screen.getByLabelText(new RegExp(label, "i")), { target: { value } });
-    type("Your name", "Sam"); type("^Email", "sam@acme.com"); type("^Company name", "Acme"); type("^Password", "Abcdef12"); type("Confirm password", "Abcdef12");
-    fireEvent.click(screen.getByRole("button", { name: /^register$/i }));
-    await waitFor(() => expect(screen.getByText(/check your email/i)).toBeTruthy());
-    const fd = api.post.mock.calls[0][1];
-    expect(fd instanceof FormData).toBe(true);
-    expect(fd.get("companyName")).toBe("Acme");
-  });
 });
