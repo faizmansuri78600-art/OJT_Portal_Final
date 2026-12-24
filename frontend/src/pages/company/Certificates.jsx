@@ -13,7 +13,7 @@ import {
   StatusBadge,
   useToast,
 } from "../../components/common";
-
+import usePagination from "../../hooks/usePagination.js";
 import { studentLabel } from "../../components/company/companyHelpers.js";
 import useFetch from "../../hooks/useFetch.js";
 import { getErrorMessage } from "../../services/api.js";
