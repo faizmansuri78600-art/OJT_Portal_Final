@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { Avatar, Button, Card, ConfirmDialog, DataTable, PageHeader, StatusBadge, Tabs, useToast } from "../../components/common";
 import useFetch from "../../hooks/useFetch.js";
@@ -27,7 +28,9 @@ const EMPTY_TEXT = {
 export default function Students() {
   const toast = useToast();
   const pg = usePagination(10);
-  const [tab, setTab] = useState("Pending");
+  // The Dashboard links here with ?tab=Verified. Anything that is not a real tab falls back to Pending.
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(() => (TABS.some((t) => t.key === params.get("tab")) ? params.get("tab") : "Pending"));
   const [action, setAction] = useState(null); // { type: "Verify" | "Reject", row }
 
   const { data, loading, error, reload } = useFetch(

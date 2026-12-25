@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react";
-import { CalendarPlus, Eye, OctagonX, XCircle } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { Award, CalendarPlus, Eye, OctagonX, XCircle } from "lucide-react";
 import { Avatar, Button, Card, ConfirmDialog, DataTable, FilterBar, IconButton, Modal, PageHeader, ProgressBar, Select, StatusBadge, useToast } from "../../components/common";
 import DatePicker from "../../components/coordinator/DatePicker.jsx";
 import MonthCalendar, { LegendDot } from "../../components/coordinator/MonthCalendar.jsx";
 import useFetch from "../../hooks/useFetch.js";
 import usePagination from "../../hooks/usePagination.js";
 import { getErrorMessage, getErrorStatus } from "../../services/api.js";
-import { listCompanies, listMentors, listTracking, updatePlacement } from "../../services/coordinatorService.js";
+import { finalizeResult, listCompanies, listMentors, listResults, listTracking, updatePlacement } from "../../services/coordinatorService.js";
 import { asItems, idOf } from "../../utils/data.js";
 import { formatDateOnly, formatHours } from "../../utils/formatDate.js";
 
@@ -14,6 +15,8 @@ import { formatDateOnly, formatHours } from "../../utils/formatDate.js";
 // Route: /coordinator/tracking
 // Data: GET /coordinator/ojt?status&companyId&facultyId&page&limit
 //   -> { items: [{ id, status, student, company, mentor, startDate, endDate, requiredHours, approvedHours, lastDiary, terminateReason, terminationRequestStatus }], page, limit, total }
+// Results: GET /coordinator/results?resultStatus=Ready -> items[{ ojtId, student, company, companyMarks.subtotal (of 50), collegeMarks.subtotal (of 50), totalMarks, passMark, passed }]
+//   POST /coordinator/results/:ojtId/finalize (no body: the server adds up the marks, completes the placement and notifies the student and mentor)
 // Actions: PATCH /coordinator/ojt/:id
 //   { action: "extend", endDate }  Ongoing only, the new date must be after the current end date
 //   { action: "terminate", reason } Ongoing only, reason required
@@ -90,18 +93,23 @@ function ExtendModal({ row, onSubmit, onClose }) {
 export default function Tracking() {
   const toast = useToast();
   const pg = usePagination(10);
-  const [status, setStatus] = useState("");
+  // The Dashboard links here with ?status=Ongoing. Anything that is not a real status shows all placements.
+  const [params] = useSearchParams();
+  const [status, setStatus] = useState(() => (STATUSES.includes(params.get("status")) ? params.get("status") : ""));
   const [companyId, setCompanyId] = useState("");
   const [facultyId, setFacultyId] = useState("");
   const [view, setView] = useState(null);
   const [extend, setExtend] = useState(null);
   const [terminate, setTerminate] = useState(null);
   const [cancel, setCancel] = useState(null);
+  const [finalise, setFinalise] = useState(null);
+  const resultsPg = usePagination(5);
 
   const list = useFetch(
     () => listTracking({ page: pg.page, limit: pg.limit, ...(status && { status }), ...(companyId && { companyId }), ...(facultyId && { facultyId }) }),
     [pg.page, status, companyId, facultyId],
   );
+  const results = useFetch(() => listResults({ resultStatus: "Ready", page: resultsPg.page, limit: resultsPg.limit }), [resultsPg.page]);
   const companies = useFetch(() => listCompanies({ approvalStatus: "Approved", limit: 100 }), []);
   const mentors = useFetch(() => listMentors(), []);
 
@@ -147,6 +155,49 @@ export default function Tracking() {
     close(null);
     refresh();
   };
+
+  const resultRows = asItems(results.data);
+
+  // Finalising completes the placement, so both lists change. A 409 means someone else already finalised it or it is not ready any more.
+  const doFinalise = async () => {
+    const row = finalise;
+    try {
+      await finalizeResult(row.ojtId);
+      toast.success("Result finalised.");
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+      if (getErrorStatus(err) !== 409) return;
+    }
+    setFinalise(null);
+    if (resultRows.length === 1 && resultsPg.page > 1) resultsPg.setPage(resultsPg.page - 1);
+    else results.reload();
+    list.reload();
+  };
+
+  const resultColumns = [
+    { key: "student", header: "Student", render: (row) => <Person name={row.student?.name} caption={[row.student?.rollNumber, row.student?.department].filter(Boolean).join(" - ")} /> },
+    { key: "company", header: "Company", render: (row) => row.company?.companyName || "-" },
+    { key: "companyMarks", header: "Company Marks", className: "whitespace-nowrap", render: (row) => `${row.companyMarks?.subtotal ?? "-"} / 50` },
+    { key: "collegeMarks", header: "College Marks", className: "whitespace-nowrap", render: (row) => `${row.collegeMarks?.subtotal ?? "-"} / 50` },
+    {
+      key: "total",
+      header: "Total",
+      className: "whitespace-nowrap",
+      render: (row) => (
+        <span className="font-semibold text-heading">
+          {row.totalMarks ?? "-"} / 100
+          <span className={row.passed ? "ml-2 text-success-text" : "ml-2 text-danger-text"}>{row.passed ? "Pass" : "Below pass mark"}</span>
+        </span>
+      ),
+    },
+    {
+      key: "actions",
+      header: "Action",
+      align: "right",
+      className: "whitespace-nowrap",
+      render: (row) => <Button size="sm" icon={Award} onClick={() => setFinalise(row)}>Finalise</Button>,
+    },
+  ];
 
   const columns = [
     { key: "no", header: "#", render: (row) => (pg.page - 1) * pg.limit + rows.indexOf(row) + 1 },
@@ -198,6 +249,25 @@ export default function Tracking() {
   return (
     <>
       <PageHeader title="OJT Tracking" subtitle="Monitor student OJT placements, progress, and completion status." />
+
+      <div className="mb-5">
+        <Card title="Results ready to finalise">
+          <DataTable
+            columns={resultColumns}
+            rows={resultRows}
+            rowKey="ojtId"
+            loading={results.loading}
+            error={results.error}
+            onRetry={results.reload}
+            page={results.data?.page}
+            limit={results.data?.limit}
+            total={results.data?.total}
+            onPageChange={resultsPg.setPage}
+            emptyTitle="No results are waiting"
+            emptyText="A result appears here once the company and the mentor have both submitted their marks."
+                      />
+        </Card>
+      </div>
 
       <Card>
         <FilterBar>
@@ -273,6 +343,15 @@ export default function Tracking() {
         needReason
         onConfirm={(reason) => run(terminate, { action: "terminate", reason }, "OJT terminated.", setTerminate).catch((err) => toast.error(getErrorMessage(err)))}
         onClose={() => setTerminate(null)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(finalise)}
+        title="Finalise result"
+        message={`Finalise the result of ${finalise?.student?.name ?? "this student"}? Total ${finalise?.totalMarks ?? "-"} / 100 (pass mark ${finalise?.passMark ?? "-"}). This completes the OJT and cannot be undone. The student and mentor are notified.`}
+        confirmLabel="Finalise"
+        onConfirm={doFinalise}
+        onClose={() => setFinalise(null)}
       />
 
       <ConfirmDialog
