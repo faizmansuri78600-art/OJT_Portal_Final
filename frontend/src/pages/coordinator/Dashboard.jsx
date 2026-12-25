@@ -31,6 +31,14 @@ const QUEUES = [
   { key: "resultsToFinalize", label: "Results ready", action: "Finalise results", icon: Award, to: K.TRACKING },
 ];
 
+// Program overview cards. Each one opens the page that lists exactly those records.
+const OVERVIEW = [
+  { key: "verifiedStudents", label: "Verified students", icon: UserCheck, to: `${K.STUDENTS}?tab=Verified`, action: "View students" },
+  { key: "approvedCompanies", label: "Approved companies", icon: Building2, to: `${K.COMPANIES}?tab=Approved`, action: "View companies" },
+  { key: "assignedOjts", label: "Mentor assignments", icon: UsersRound, to: `${K.TRACKING}?status=Assigned`, action: "View placements", hint: "Placements with a mentor, not started" },
+  { key: "ongoingOjts", label: "OJT in progress", icon: Briefcase, to: `${K.TRACKING}?status=Ongoing`, action: "View placements" },
+];
+
 const SHORTCUTS = [
   { label: "OJT tracking", icon: ListChecks, to: K.TRACKING },
   { label: "Create announcement", icon: Megaphone, to: K.ANNOUNCEMENTS },
@@ -89,10 +97,25 @@ export default function Dashboard() {
         <section aria-labelledby="dash-overview" className="mb-6">
           <h2 id="dash-overview" className="mb-3 mt-0 text-h3">Program overview</h2>
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Verified students" value={stats.verifiedStudents ?? 0} icon={UserCheck} />
-            <StatCard label="Approved companies" value={stats.approvedCompanies ?? 0} icon={Building2} />
-            <StatCard label="Mentor assignments" value={stats.assignedOjts ?? 0} icon={UsersRound} hint="Placements with a mentor, not started" />
-            <StatCard label="OJT in progress" value={stats.ongoingOjts ?? 0} icon={Briefcase} />
+            {OVERVIEW.map(({ key, label, icon, to, action, hint }) => (
+              <Link key={key} to={to} className="block rounded-lg" aria-label={`${label}: ${stats[key] ?? 0}. ${action}`}>
+                <StatCard
+                  className="card-hover h-full"
+                  label={label}
+                  value={stats[key] ?? 0}
+                  icon={icon}
+                  hint={
+                    <span className="flex flex-col gap-0.5">
+                      {hint && <span className="text-muted">{hint}</span>}
+                      <span className="inline-flex items-center gap-1 font-semibold text-link">
+                        {action}
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </span>
+                    </span>
+                  }
+                />
+              </Link>
+            ))}
           </div>
         </section>
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Ban, CheckCircle2, Eye, FileText, XCircle } from "lucide-react";
 import { Avatar, Button, ConfirmDialog, DataTable, IconButton, Modal, PageHeader, Card, StatusBadge, Tabs, useToast } from "../../components/common";
 import useFetch from "../../hooks/useFetch.js";
@@ -45,7 +46,9 @@ function DetailRow({ label, children }) {
 export default function Companies() {
   const toast = useToast();
   const pg = usePagination(10);
-  const [tab, setTab] = useState("Pending");
+  // The Dashboard links here with ?tab=Approved. Anything that is not a real tab falls back to Pending.
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(() => (TABS.some((t) => t.key === params.get("tab")) ? params.get("tab") : "Pending"));
   const [action, setAction] = useState(null); // { decision: "Approve" | "Reject" | "Suspend", row }
   const [detail, setDetail] = useState(null); // company row shown in the details modal
 
