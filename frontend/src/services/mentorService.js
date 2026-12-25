@@ -13,6 +13,9 @@ export const listAssignedStudents = (params) => api.get("/mentor/students", { pa
 // GET /mentor/students/:ojtId
 export const getAssignedStudent = (ojtId) => api.get(`/mentor/students/${ojtId}`).then(unwrap);
 
+// GET /mentor/students/:ojtId/pdf  (file download, returns a Blob)
+export const downloadStudentPdf = (ojtId) => api.get(`/mentor/students/${ojtId}/pdf`, { responseType: "blob" }).then((r) => r.data);
+
 // GET /mentor/diary
 export const listSubmittedDiaries = (params) => api.get("/mentor/diary", { params }).then(unwrap);
 

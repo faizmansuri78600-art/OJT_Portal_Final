@@ -117,4 +117,50 @@ async function getStudentDetail(facultyId, ojtId) {
   };
 }
 
-module.exports = { getDashboard, getStudents, getStudentDetail };
+// Everything that goes into the student PDF. Returns null if the student is not this mentor's.
+async function getStudentReport(facultyId, ojtId) {
+  const p = await model("AssignedOJT")
+    .findOne({ _id: ojtId, facultyId, status: { $in: VIEWABLE } })
+    .lean();
+  if (!p) return null;
+
+  const [student, company, supervisor, mentor, attendance, diaries, finalReport, evaluation, certificate, setting] =
+    await Promise.all([
+      model("Student").findById(p.studentId).lean(),
+      model("Company").findById(p.companyId).lean(),
+      p.supervisorId ? model("CompanyCoordinator").findById(p.supervisorId).lean() : null,
+      model("Faculty").findById(p.facultyId).lean(),
+      model("Attendance").find({ assignedOjtId: p._id }).lean(),
+      model("WeeklyReport").find({ assignedOjtId: p._id, status: { $ne: "Draft" } }).sort({ weekNumber: 1 }).lean(),
+      model("FinalReport").findOne({ assignedOjtId: p._id }).lean(),
+      model("Evaluation").findOne({ assignedOjtId: p._id }).lean(),
+      model("Certificate").findOne({ assignedOjtId: p._id }).lean(),
+      model("Setting").findOne({}).lean(),
+    ]);
+  const user = student?.userId ? await model("User").findById(student.userId).lean() : null;
+
+  const countBy = (field, value) => attendance.filter((a) => a[field] === value).length;
+
+  return {
+    generatedOn: new Date(),
+    student: { ...(student || {}), email: user?.email },
+    placement: { ojtId: p._id, status: p.status, startDate: p.startDate, endDate: p.endDate },
+    company: company || {},
+    supervisor: supervisor || {},
+    mentor: mentor || {},
+    hours: { approved: approvedHours(attendance), required: p.requiredHours },
+    attendance: {
+      present: countBy("status", "Present"),
+      halfDay: countBy("status", "Half Day"),
+      absent: countBy("status", "Absent"),
+      pendingApproval: countBy("approvalStatus", "Pending"),
+    },
+    diaries,
+    finalReport,
+    evaluation,
+    certificate,
+    passMark: setting?.passMark ?? null,
+  };
+}
+
+module.exports = { getDashboard, getStudents, getStudentDetail, getStudentReport };

@@ -24,6 +24,9 @@ router.get("/mentor/students", ...mentorOnly, noInput, mentor.students);
 // Student detail: company, supervisor, hours, diary status.
 router.get("/mentor/students/:ojtId", ...mentorOnly, ojtIdParam, mentor.studentDetail);
 
+// Full OJT report of one student as a PDF download.
+router.get("/mentor/students/:ojtId/pdf", ...mentorOnly, ojtIdParam, mentor.studentPdf);
+
 // Submitted diaries of assigned students; late flag.
 router.get("/mentor/diary", ...mentorOnly, noInput, diary.list);
 
