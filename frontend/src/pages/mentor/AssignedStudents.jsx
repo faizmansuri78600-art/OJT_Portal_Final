@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Download, Eye, Search, Users, Activity, CircleCheck, CircleDashed } from "lucide-react";
-import { Avatar, Button, DataState } from "../../components/common";
+import { ChevronLeft, ChevronRight, Download, Eye, FileDown, Loader2, Search, Users, Activity, CircleCheck, CircleDashed } from "lucide-react";
+import { Avatar, Button, DataState, useToast } from "../../components/common";
 import useFetch from "../../hooks/useFetch.js";
 import { PATHS, buildPath } from "../../routes/paths.js";
-import { listAssignedStudents } from "../../services/mentorService.js";
+import { getErrorMessage } from "../../services/api.js";
+import { saveBlob } from "../../services/fileService.js";
+import { downloadStudentPdf, listAssignedStudents } from "../../services/mentorService.js";
 import { asItems } from "../../utils/data.js";
 import { cn } from "../../utils/cn.js";
 
@@ -111,6 +113,19 @@ export default function AssignedStudents() {
   const [company, setCompany] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
+  const [downloading, setDownloading] = useState("");
+  const toast = useToast();
+
+  const downloadPdf = async (s) => {
+    setDownloading(s.ojtId);
+    try {
+      saveBlob(await downloadStudentPdf(s.ojtId), `OJT-Report-${s.rollNumber || s.ojtId}.pdf`);
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Could not download the PDF. Please try again."));
+    } finally {
+      setDownloading("");
+    }
+  };
 
   const students = useMemo(() => asItems(data).map((s) => ({ ...s, ojtStatus: ojtStatus(s) })), [data]);
   const companies = useMemo(() => [...new Set(students.map((s) => s.companyName).filter(Boolean))].sort(), [students]);
@@ -207,11 +222,16 @@ export default function AssignedStudents() {
                         <span className="w-11 text-right text-sm font-bold">{pctOf(s)}%</span>
                       </div>
                     </td>
-                    <td className="px-5 py-3 text-center">
+                    <td className="whitespace-nowrap px-5 py-3 text-center">
                       <Link to={buildPath(PATHS.MENTOR.STUDENT_DETAIL, { id: s.ojtId })} aria-label={`View ${s.name}`} title="View details"
                         className="inline-flex h-10 w-14 items-center justify-center rounded-pill bg-tint-blue-chip text-tint-blue-icon transition-colors hover:bg-tint-blue-bg hover:no-underline">
                         <Eye size={22} aria-hidden="true" />
                       </Link>
+                      <button type="button" onClick={() => downloadPdf(s)} disabled={downloading === s.ojtId}
+                        aria-label={`Download PDF of ${s.name}`} title="Download PDF"
+                        className="ml-2 inline-flex h-10 w-14 items-center justify-center rounded-pill bg-tint-green-chip text-tint-green-icon transition-opacity hover:opacity-80 disabled:cursor-wait">
+                        {downloading === s.ojtId ? <Loader2 size={22} className="animate-spin" aria-hidden="true" /> : <FileDown size={22} aria-hidden="true" />}
+                      </button>
                     </td>
                   </tr>
                 ))}

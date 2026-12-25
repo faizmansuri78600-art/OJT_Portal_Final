@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Building2, ChevronRight, ClipboardList, FileText, LineChart, User } from "lucide-react";
-import { Avatar, DataState, StatusBadge } from "../../components/common";
+import { Building2, ChevronRight, ClipboardList, Download, FileText, LineChart, User } from "lucide-react";
+import { Avatar, Button, DataState, StatusBadge, useToast } from "../../components/common";
 import useFetch from "../../hooks/useFetch.js";
 import { PATHS } from "../../routes/paths.js";
-import { getAssignedStudent, getCollegeEvaluation, listFinalReports } from "../../services/mentorService.js";
+import { getErrorMessage } from "../../services/api.js";
+import { saveBlob } from "../../services/fileService.js";
+import { downloadStudentPdf, getAssignedStudent, getCollegeEvaluation, listFinalReports } from "../../services/mentorService.js";
 import { asItems, idOf } from "../../utils/data.js";
 import { formatDateIST } from "../../utils/formatDate.js";
 import { cn } from "../../utils/cn.js";
@@ -189,16 +191,32 @@ function Detail({ id }) {
   const { data: d, loading, error, reload } = useFetch(() => getAssignedStudent(id));
   const [tab, setTab] = useState("overview");
   const status = d ? ojtStatus(d.hours) : "";
+  const [downloading, setDownloading] = useState(false);
+  const toast = useToast();
+
+  const downloadPdf = async () => {
+    setDownloading(true);
+    try {
+      saveBlob(await downloadStudentPdf(d.ojtId), `OJT-Report-${d.student?.rollNumber || d.ojtId}.pdf`);
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Could not download the PDF. Please try again."));
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   return (
     <div>
-      <header className="mb-4">
+      <header className="mb-4 flex flex-wrap items-end justify-between gap-4">
+        <div>
         <h1 className="m-0 text-[34px] font-extrabold leading-tight">Student Detail</h1>
         <nav aria-label="Breadcrumb" className="mt-1 flex items-center gap-2 text-lg">
           <Link to={M.ASSIGNED_STUDENTS} className="font-medium text-link no-underline hover:underline">Assigned Students</Link>
           <ChevronRight size={18} className="text-muted" aria-hidden="true" />
           <span className="text-heading" aria-current="page">Student Detail</span>
         </nav>
+        </div>
+        {d && <Button icon={Download} loading={downloading} onClick={downloadPdf}>Download PDF</Button>}
       </header>
 
       <DataState loading={loading} error={error} onRetry={reload} empty={!d} emptyIcon={User} emptyTitle="Student not found" emptyText="This student is not assigned to you.">
